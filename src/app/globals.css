@@ -23,7 +23,7 @@
   --color-ielts: #e9f5d3;
   --color-ielts-ink: #4a7413;
   --color-ec: #ffe8d9;
-  --color-ec-ink: #b0501a;
+  --color-ec-ink: #9e4716; /* контраст 5.1:1 на bg-ec */
   --color-essay: #e1edfa;
   --color-essay-ink: #2c66a3;
 
