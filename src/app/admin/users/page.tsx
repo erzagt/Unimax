@@ -11,7 +11,7 @@ import { userFiltersSchema, type UserFilters } from "@/lib/validation/admin";
 import { InviteForm } from "./InviteForm";
 
 export const metadata: Metadata = {
-  title: "Пользователи — админка UniPath",
+  title: "Пользователи — админка UniMax",
   robots: { index: false, follow: false },
 };
 

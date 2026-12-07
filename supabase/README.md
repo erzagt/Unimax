@@ -1,9 +1,9 @@
-# Supabase для UniPath — настройка
+# Supabase для UniMax — настройка
 
 Один раз, примерно 10 минут. Всё делается в веб-интерфейсе supabase.com.
 
 ## 1. Проект
-1. supabase.com → **New project**. Name: `unipath`, Region: **Central EU (Frankfurt)**.
+1. supabase.com → **New project**. Name: `unimax`, Region: **Central EU (Frankfurt)**.
 2. Database password — придумать и сохранить у себя (в код и чат не нужен).
 
 ## 2. Таблицы и права (миграция)

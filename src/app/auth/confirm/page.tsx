@@ -6,7 +6,7 @@ import { AuthCard } from "@/components/auth/AuthCard";
 import { confirmEmailLink } from "@/app/login/actions";
 
 export const metadata: Metadata = {
-  title: "Подтверждение входа — UniPath",
+  title: "Подтверждение входа — UniMax",
   robots: { index: false, follow: false },
 };
 
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
  */
 export default function ConfirmPage({ searchParams }: PageProps<"/auth/confirm">) {
   return (
-    <AuthCard title="Подтвердите" italic="вход." subtitle="Нажмите кнопку, чтобы войти в UniPath.">
+    <AuthCard title="Подтвердите" italic="вход." subtitle="Нажмите кнопку, чтобы войти в UniMax.">
       <Suspense>
         <ConfirmForm searchParams={searchParams} />
       </Suspense>

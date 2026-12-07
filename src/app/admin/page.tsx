@@ -20,7 +20,7 @@ import { LeadAccountForm } from "./LeadAccountForm";
 import { deleteLead } from "./users/actions";
 
 export const metadata: Metadata = {
-  title: "Заявки — админка UniPath",
+  title: "Заявки — админка UniMax",
   robots: { index: false, follow: false },
 };
 

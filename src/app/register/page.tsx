@@ -4,7 +4,7 @@ import { AuthCard } from "@/components/auth/AuthCard";
 import { AuthFlow } from "@/components/auth/AuthFlow";
 
 export const metadata: Metadata = {
-  title: "Регистрация — UniPath",
+  title: "Регистрация — UniMax",
   robots: { index: false, follow: false },
 };
 

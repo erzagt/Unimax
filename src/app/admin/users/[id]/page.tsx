@@ -15,7 +15,7 @@ import { deleteUser, sendLink, setBlocked } from "../actions";
 import { NotesForm, ProfileForm, RoleAccessForm } from "./UserForms";
 
 export const metadata: Metadata = {
-  title: "Пользователь — админка UniPath",
+  title: "Пользователь — админка UniMax",
   robots: { index: false, follow: false },
 };
 

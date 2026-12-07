@@ -22,7 +22,7 @@ import { Logo } from "@/components/layout/Logo";
 import { getSession, type Session } from "@/lib/auth";
 
 export const metadata: Metadata = {
-  title: "Личный кабинет — UniPath",
+  title: "Личный кабинет — UniMax",
   robots: { index: false, follow: false },
 };
 
@@ -211,7 +211,7 @@ function FreeView({ hello }: { hello: string }) {
         ))}
       </ul>
 
-      <h2 className="mt-12 text-xs font-medium tracking-[0.16em] text-muted uppercase">Для учеников UniPath</h2>
+      <h2 className="mt-12 text-xs font-medium tracking-[0.16em] text-muted uppercase">Для учеников UniMax</h2>
       <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {sections.map(({ icon: Icon, title }) => (
           <li key={title}>

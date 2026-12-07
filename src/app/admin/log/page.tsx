@@ -7,7 +7,7 @@ import { ACCESS_LABELS, ROLE_LABELS, type Access, type Role } from "@/lib/auth";
 import { formatDate, statusLabel } from "@/lib/leads-format";
 
 export const metadata: Metadata = {
-  title: "Журнал — админка UniPath",
+  title: "Журнал — админка UniMax",
   robots: { index: false, follow: false },
 };
 

@@ -52,7 +52,7 @@ export async function GET(request: NextRequest) {
   return new NextResponse(csv, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="unipath-leads-${date}.csv"`,
+      "Content-Disposition": `attachment; filename="unimax-leads-${date}.csv"`,
       "Cache-Control": "no-store",
     },
   });

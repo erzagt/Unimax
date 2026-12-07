@@ -6,8 +6,8 @@
 const WHATSAPP_NUMBER = "77076691509";
 
 export const site = {
-  name: "UniPath",
-  logo: "UniPath",
+  name: "UniMax",
+  logo: "UniMax",
   description:
     "Подготовка учеников 9–10 классов к поступлению в зарубежные вузы: SAT, IELTS, внеклассные активности и эссе.",
 
@@ -17,9 +17,9 @@ export const site = {
     whatsappNumber: WHATSAPP_NUMBER,
     whatsappHref: `https://wa.me/${WHATSAPP_NUMBER}`,
     instagramHandle: "[ЗАГЛУШКА: @instagram]",
-    instagramHref: null as string | null, // например "https://instagram.com/unipath"
+    instagramHref: null as string | null, // например "https://instagram.com/unimax"
     email: "[ЗАГЛУШКА: email]",
-    emailHref: null as string | null, // например "mailto:hello@unipath.kz"
+    emailHref: null as string | null, // например "mailto:hello@unimax.kz"
   },
 
   nav: [

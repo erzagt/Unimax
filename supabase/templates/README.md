@@ -4,8 +4,8 @@
 
 | Шаблон в Supabase | Файл | Тема письма (Subject) |
 |---|---|---|
-| Magic link or OTP | `magic-link.html` | `Код для входа в UniPath: {{ .Token }}` |
-| Confirm signup | `confirm-signup.html` | `Добро пожаловать в UniPath — код {{ .Token }}` |
+| Magic link or OTP | `magic-link.html` | `Код для входа в UniMax: {{ .Token }}` |
+| Confirm signup | `confirm-signup.html` | `Добро пожаловать в UniMax — код {{ .Token }}` |
 
 Кнопка ведёт на `{{ .SiteURL }}/auth/confirm?token_hash=…` — работает на любом
 устройстве. Код `{{ .Token }}` можно ввести на странице входа.
