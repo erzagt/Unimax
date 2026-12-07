@@ -25,7 +25,7 @@ export default function PrivacyPage() {
         <Container className="max-w-[760px]">
           <Heading as="h1" title="Политика" italic="конфиденциальности." className="text-4xl sm:text-5xl" />
           <p className="mt-3 text-sm text-muted">
-            Редакция от <Placeholder>[ВСТАВИТЬ: дата]</Placeholder>
+            Редакция от 7 декабря 2026 г.
           </p>
 
           <div className="mt-10 flex flex-col gap-8 text-[15px] leading-relaxed text-ink [&_h2]:font-serif [&_h2]:text-2xl [&_h2]:font-medium [&_li]:ml-5 [&_li]:list-disc [&_p]:text-muted [&_ul]:flex [&_ul]:flex-col [&_ul]:gap-1.5 [&_ul]:text-muted">
@@ -76,8 +76,8 @@ export default function PrivacyPage() {
             <section>
               <h2>6. Сколько храним</h2>
               <p className="mt-3">
-                Пока это нужно для целей выше, но не дольше <Placeholder>[ВСТАВИТЬ: срок]</Placeholder> после последнего
-                обращения, если закон не требует иного.
+                Пока это нужно для целей выше, но не дольше 1 года после последнего обращения, если закон не требует
+                иного.
               </p>
             </section>
 

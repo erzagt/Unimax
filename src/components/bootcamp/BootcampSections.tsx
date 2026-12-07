@@ -227,10 +227,10 @@ export function BootcampFounder() {
           {founder.photo ? (
             <Image
               src={founder.photo}
-              alt={`${founder.name}, основатель UniMax`}
+              alt={`${founder.name}, основатель UniMax, на Модели ООН`}
               fill
               sizes="260px"
-              className="object-cover"
+              className="object-cover object-top"
             />
           ) : (
             <div className="flex size-full flex-col items-center justify-center gap-2 text-muted">
