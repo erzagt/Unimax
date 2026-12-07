@@ -275,11 +275,11 @@ export async function deleteLead(_prev: ActionState, fd: FormData): Promise<Acti
   const id = String(fd.get("id") ?? "");
   if (!/^[0-9a-f-]{36}$/i.test(id)) return { status: "error", message: "Некорректные данные" };
 
-  const { data: lead } = await auth.supabase.from("leads").select("name, phone").eq("id", id).maybeSingle();
+  const { data: lead } = await auth.supabase.from("leads").select("name, phone, telegram").eq("id", id).maybeSingle();
   const { error } = await auth.supabase.from("leads").delete().eq("id", id);
   if (error) return { status: "error", message: "Не удалось удалить" };
 
-  await audit(auth.user, "lead_delete", { type: "lead", id, label: lead ? `${lead.name} · +${lead.phone}` : id });
+  await audit(auth.user, "lead_delete", { type: "lead", id, label: lead ? `${lead.name} · ${lead.phone ? `+${lead.phone}` : `@${lead.telegram}`}` : id });
   refresh();
   return { status: "ok", message: "Заявка удалена" };
 }

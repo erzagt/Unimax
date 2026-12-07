@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Download, MessageCircle, Phone, Trash2, UserRound } from "lucide-react";
+import { Download, MessageCircle, Phone, Send, Trash2, UserRound } from "lucide-react";
 import { sectionOptions } from "@content/lead-form";
 import { Badge, Button, Card, Container, Heading, Select, type Tone } from "@/components/ui";
 import { WhatsAppIcon } from "@/components/icons";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { AdminFrame, type AdminAuth } from "@/components/admin/AdminFrame";
 import { LEAD_COLUMNS, type LeadRow } from "@/lib/leads";
-import { formatDate, formatPhone, gradeLabel, sectionLabel, sourceLabel } from "@/lib/leads-format";
+import { countryLabel, formatDate, formatPhone, gradeLabel, sectionLabel, sourceLabel } from "@/lib/leads-format";
 import {
   LEAD_SOURCES,
   LEAD_STATUSES,
@@ -157,29 +157,45 @@ async function LeadsView({
                   </div>
                   <p className="mt-1 text-sm text-muted">
                     {formatDate(lead.created_at)} · {gradeLabel(lead.grade)} · {sectionLabel(lead.section)}
+                    {lead.country ? ` · ${countryLabel(lead.country)}` : ""}
                   </p>
                   {lead.comment && (
                     <p className="mt-3 max-w-2xl text-[15px] leading-relaxed whitespace-pre-line text-ink">{lead.comment}</p>
                   )}
                 </div>
                 <div className="flex shrink-0 flex-wrap gap-2">
-                  <Button
-                    href={`https://wa.me/${lead.phone}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    size="sm"
-                    iconLeft={<WhatsAppIcon className="size-4" />}
-                  >
-                    {formatPhone(lead.phone)}
-                  </Button>
-                  <Button
-                    href={`tel:+${lead.phone}`}
-                    size="sm"
-                    variant="secondary"
-                    iconLeft={<Phone className="size-4" aria-hidden="true" />}
-                  >
-                    Позвонить
-                  </Button>
+                  {lead.telegram && (
+                    <Button
+                      href={`https://t.me/${lead.telegram}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      size="sm"
+                      iconLeft={<Send className="size-4" aria-hidden="true" />}
+                    >
+                      @{lead.telegram}
+                    </Button>
+                  )}
+                  {lead.phone && (
+                    <>
+                      <Button
+                        href={`https://wa.me/${lead.phone}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        size="sm"
+                        iconLeft={<WhatsAppIcon className="size-4" />}
+                      >
+                        {formatPhone(lead.phone)}
+                      </Button>
+                      <Button
+                        href={`tel:+${lead.phone}`}
+                        size="sm"
+                        variant="secondary"
+                        iconLeft={<Phone className="size-4" aria-hidden="true" />}
+                      >
+                        Позвонить
+                      </Button>
+                    </>
+                  )}
                 </div>
               </div>
               <div className="mt-5 border-t border-line pt-5">

@@ -2,6 +2,7 @@ import "server-only";
 import type { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { leadRequestSchema, LeadStatus } from "@/lib/validation/lead";
+import type { BootcampLead } from "@/lib/validation/bootcamp";
 
 /** Заявка как она хранится в таблице public.leads. */
 export type LeadRow = {
@@ -9,7 +10,9 @@ export type LeadRow = {
   created_at: string;
   updated_at: string;
   name: string;
-  phone: string;
+  phone: string | null;
+  telegram: string | null;
+  country: string | null;
   grade: string;
   section: string;
   comment: string;
@@ -20,7 +23,7 @@ export type LeadRow = {
 };
 
 export const LEAD_COLUMNS =
-  "id, created_at, updated_at, name, phone, grade, section, comment, source, status, notes, consent_at";
+  "id, created_at, updated_at, name, phone, telegram, country, grade, section, comment, source, status, notes, consent_at";
 
 type ValidLead = z.output<typeof leadRequestSchema>;
 
@@ -40,6 +43,25 @@ export async function insertLead(lead: ValidLead) {
       comment: lead.comment,
       source: lead.source,
       consent_at: new Date().toISOString(),
+    });
+  if (error) throw error;
+}
+
+/** Заявка на буткэмп: контакт — телефон или Telegram, плюс страна и согласия. */
+export async function insertBootcampLead(lead: BootcampLead) {
+  const now = new Date().toISOString();
+  const { error } = await createAdminClient()
+    .from("leads")
+    .insert({
+      name: lead.name,
+      phone: lead.contact.phone,
+      telegram: lead.contact.telegram,
+      grade: lead.grade,
+      section: "bootcamp",
+      country: lead.country,
+      source: "bootcamp",
+      consent_at: now,
+      pd_consent_at: now,
     });
   if (error) throw error;
 }

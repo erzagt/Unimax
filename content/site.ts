@@ -9,29 +9,33 @@ export const site = {
   name: "UniMax",
   logo: "UniMax",
   description:
-    "Подготовка учеников 9–10 классов к поступлению в зарубежные вузы: SAT, IELTS, внеклассные активности и эссе.",
+    "Очный 3-месячный буткэмп по поступлению в зарубежные вузы в Семее: SAT, внеклассные активности и эссе. В первую очередь для 10 класса.",
 
   contacts: {
     phoneDisplay: "+7 707 669 15 09",
     phoneHref: "tel:+77076691509",
     whatsappNumber: WHATSAPP_NUMBER,
     whatsappHref: `https://wa.me/${WHATSAPP_NUMBER}`,
-    instagramHandle: "[ЗАГЛУШКА: @instagram]",
-    instagramHref: null as string | null, // например "https://instagram.com/unimax"
-    email: "[ЗАГЛУШКА: email]",
-    emailHref: null as string | null, // например "mailto:hello@unimax.kz"
+    telegramHandle: "@yizziyo",
+    telegramHref: "https://t.me/yizziyo",
+    // Пока не заданы — в футере не показываются
+    instagramHandle: null as string | null, // например "@unimax.kz"
+    instagramHref: null as string | null, // например "https://instagram.com/unimax.kz"
+    email: null as string | null, // например "hello@unimax.kz"
+    emailHref: null as string | null,
   },
 
+  // Навигация главной (буткэмп)
   nav: [
-    { label: "Направления", href: "/#directions" },
-    { label: "Бесплатно", href: "/#free" },
-    { label: "Наставники", href: "/#mentors" },
-    { label: "Вопросы", href: "/#faq" },
+    { label: "Программа", href: "/#program" },
+    { label: "Цена", href: "/#price" },
+    { label: "FAQ", href: "/#faq" },
   ],
 
-  cta: { label: "Пробный урок", href: "/#apply" },
+  cta: { label: "Подать заявку", href: "/#apply" },
   login: { label: "Войти", href: "/login" },
 
+  // Hero онлайн-версии сайта (сейчас не на главной, см. src/components/sections/Hero.tsx)
   hero: {
     title: "Твой путь в топ-вуз",
     italic: "начинается сейчас.",

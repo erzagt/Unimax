@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getAuth } from "@/lib/auth";
 import { LEAD_COLUMNS, type LeadRow } from "@/lib/leads";
-import { formatDate, gradeLabel, sectionLabel, sourceLabel, statusLabel } from "@/lib/leads-format";
+import { countryLabel, formatDate, gradeLabel, sectionLabel, sourceLabel, statusLabel } from "@/lib/leads-format";
 import { leadFiltersSchema } from "@/lib/validation/lead";
 
 /** Ячейка CSV: кавычки + защита от формул в Excel (=, +, -, @). */
@@ -29,14 +29,16 @@ export async function GET(request: NextRequest) {
     return new NextResponse("Ошибка выгрузки", { status: 500 });
   }
 
-  const header = ["Дата", "Имя", "Телефон", "Класс", "Направление", "Источник", "Статус", "Комментарий", "Заметки"];
+  const header = ["Дата", "Имя", "Телефон", "Telegram", "Класс", "Направление", "Страна", "Источник", "Статус", "Комментарий", "Заметки"];
   const rows = data.map((l) =>
     [
       formatDate(l.created_at),
       l.name,
-      `+${l.phone}`,
+      l.phone ? `+${l.phone}` : "",
+      l.telegram ? `@${l.telegram}` : "",
       gradeLabel(l.grade),
       sectionLabel(l.section),
+      countryLabel(l.country),
       sourceLabel(l.source),
       statusLabel(l.status),
       l.comment,

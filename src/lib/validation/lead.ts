@@ -38,7 +38,8 @@ export type Lead = z.output<typeof leadSchema>;
 
 /** Откуда пришла заявка: лендинг или бесплатные инструменты (этап 3). */
 export const LEAD_SOURCES = {
-  landing: "Лендинг",
+  bootcamp: "Буткэмп",
+  landing: "Лендинг (онлайн)",
   "essay-check": "Проверка эссе",
   "sat-mini": "Мини-тест SAT",
   chances: "Калькулятор шансов",
@@ -60,7 +61,7 @@ const statusValues = Object.keys(LEAD_STATUSES) as [LeadStatus, ...LeadStatus[]]
 
 /** Тело запроса POST /api/leads: заявка + источник + поле-ловушка для ботов. */
 export const leadRequestSchema = leadSchema.extend({
-  source: z.enum(sourceValues).optional().default("landing"),
+  source: z.enum(sourceValues).exclude(["bootcamp"]).optional().default("landing"),
   // honeypot: скрытое поле, люди его не видят и не заполняют
   website: z.string().max(200).optional().default(""),
 });

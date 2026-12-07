@@ -1,9 +1,13 @@
 import { gradeOptions, sectionOptions } from "@content/lead-form";
+import { bootcamp } from "@content/bootcamp";
 import { LEAD_SOURCES, LEAD_STATUSES } from "@/lib/validation/lead";
 
 /** Подписи для значений из таблицы leads (админка, CSV). */
 export const gradeLabel = (v: string) => gradeOptions.find((o) => o.value === v)?.label ?? v;
-export const sectionLabel = (v: string) => sectionOptions.find((o) => o.value === v)?.label ?? v;
+export const sectionLabel = (v: string) =>
+  v === "bootcamp" ? "Буткэмп" : (sectionOptions.find((o) => o.value === v)?.label ?? v);
+export const countryLabel = (v: string | null) =>
+  v ? (bootcamp.apply.countries.find((c) => c.value === v)?.label ?? v) : "";
 export const sourceLabel = (v: string) => LEAD_SOURCES[v as keyof typeof LEAD_SOURCES] ?? v;
 export const statusLabel = (v: string) => LEAD_STATUSES[v as keyof typeof LEAD_STATUSES] ?? v;
 
