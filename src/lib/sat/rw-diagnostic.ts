@@ -1,5 +1,5 @@
 import "server-only";
-import type { PublicQuestion, Question } from "./types";
+import type { Question } from "./types";
 
 /**
  * Диагностический пробник SAT Reading & Writing, модуль 1 (27 заданий, 32 минуты).
@@ -10,7 +10,7 @@ import type { PublicQuestion, Question } from "./types";
  * на общеизвестные факты без ссылок на конкретных учёных.
  *
  * Модуль только серверный: ответы и разборы не попадают в браузер,
- * клиенту уходит toPublic().
+ * клиенту уходит toPublic() из tests.ts.
  */
 
 export const RW_DIAGNOSTIC_ID = "rw-diagnostic-1";
@@ -20,6 +20,7 @@ export const rwDiagnostic: Question[] = [
   // ─── Craft and Structure ───────────────────────────────────────────────
   {
     id: "rw1-01",
+    section: "rw",
     domain: "craft",
     skill: "words",
     difficulty: "easy",
@@ -36,6 +37,7 @@ export const rwDiagnostic: Question[] = [
   },
   {
     id: "rw1-02",
+    section: "rw",
     domain: "craft",
     skill: "words",
     difficulty: "medium",
@@ -52,6 +54,7 @@ export const rwDiagnostic: Question[] = [
   },
   {
     id: "rw1-03",
+    section: "rw",
     domain: "craft",
     skill: "words",
     difficulty: "medium",
@@ -68,6 +71,7 @@ export const rwDiagnostic: Question[] = [
   },
   {
     id: "rw1-04",
+    section: "rw",
     domain: "craft",
     skill: "words",
     difficulty: "hard",
@@ -84,6 +88,7 @@ export const rwDiagnostic: Question[] = [
   },
   {
     id: "rw1-05",
+    section: "rw",
     domain: "craft",
     skill: "words",
     difficulty: "hard",
@@ -100,6 +105,7 @@ export const rwDiagnostic: Question[] = [
   },
   {
     id: "rw1-06",
+    section: "rw",
     domain: "craft",
     skill: "structure",
     difficulty: "medium",
@@ -121,6 +127,7 @@ export const rwDiagnostic: Question[] = [
   },
   {
     id: "rw1-07",
+    section: "rw",
     domain: "craft",
     skill: "structure",
     difficulty: "medium",
@@ -142,6 +149,7 @@ export const rwDiagnostic: Question[] = [
   },
   {
     id: "rw1-08",
+    section: "rw",
     domain: "craft",
     skill: "cross-text",
     difficulty: "hard",
@@ -170,6 +178,7 @@ export const rwDiagnostic: Question[] = [
   // ─── Information and Ideas ─────────────────────────────────────────────
   {
     id: "rw1-09",
+    section: "rw",
     domain: "ideas",
     skill: "central-idea",
     difficulty: "easy",
@@ -191,6 +200,7 @@ export const rwDiagnostic: Question[] = [
   },
   {
     id: "rw1-10",
+    section: "rw",
     domain: "ideas",
     skill: "central-idea",
     difficulty: "medium",
@@ -213,6 +223,7 @@ export const rwDiagnostic: Question[] = [
   },
   {
     id: "rw1-11",
+    section: "rw",
     domain: "ideas",
     skill: "evidence-text",
     difficulty: "medium",
@@ -234,6 +245,7 @@ export const rwDiagnostic: Question[] = [
   },
   {
     id: "rw1-12",
+    section: "rw",
     domain: "ideas",
     skill: "evidence-text",
     difficulty: "hard",
@@ -255,6 +267,7 @@ export const rwDiagnostic: Question[] = [
   },
   {
     id: "rw1-13",
+    section: "rw",
     domain: "ideas",
     skill: "evidence-data",
     difficulty: "easy",
@@ -281,6 +294,7 @@ export const rwDiagnostic: Question[] = [
   },
   {
     id: "rw1-14",
+    section: "rw",
     domain: "ideas",
     skill: "evidence-data",
     difficulty: "medium",
@@ -312,6 +326,7 @@ export const rwDiagnostic: Question[] = [
   },
   {
     id: "rw1-15",
+    section: "rw",
     domain: "ideas",
     skill: "inference",
     difficulty: "medium",
@@ -333,6 +348,7 @@ export const rwDiagnostic: Question[] = [
   },
   {
     id: "rw1-16",
+    section: "rw",
     domain: "ideas",
     skill: "inference",
     difficulty: "hard",
@@ -356,6 +372,7 @@ export const rwDiagnostic: Question[] = [
   // ─── Standard English Conventions ──────────────────────────────────────
   {
     id: "rw1-17",
+    section: "rw",
     domain: "conventions",
     skill: "boundaries",
     difficulty: "easy",
@@ -372,6 +389,7 @@ export const rwDiagnostic: Question[] = [
   },
   {
     id: "rw1-18",
+    section: "rw",
     domain: "conventions",
     skill: "boundaries",
     difficulty: "medium",
@@ -388,6 +406,7 @@ export const rwDiagnostic: Question[] = [
   },
   {
     id: "rw1-19",
+    section: "rw",
     domain: "conventions",
     skill: "boundaries",
     difficulty: "hard",
@@ -404,6 +423,7 @@ export const rwDiagnostic: Question[] = [
   },
   {
     id: "rw1-20",
+    section: "rw",
     domain: "conventions",
     skill: "form",
     difficulty: "medium",
@@ -420,6 +440,7 @@ export const rwDiagnostic: Question[] = [
   },
   {
     id: "rw1-21",
+    section: "rw",
     domain: "conventions",
     skill: "form",
     difficulty: "medium",
@@ -436,6 +457,7 @@ export const rwDiagnostic: Question[] = [
   },
   {
     id: "rw1-22",
+    section: "rw",
     domain: "conventions",
     skill: "form",
     difficulty: "hard",
@@ -459,6 +481,7 @@ export const rwDiagnostic: Question[] = [
   // ─── Expression of Ideas ───────────────────────────────────────────────
   {
     id: "rw1-23",
+    section: "rw",
     domain: "expression",
     skill: "transitions",
     difficulty: "easy",
@@ -475,6 +498,7 @@ export const rwDiagnostic: Question[] = [
   },
   {
     id: "rw1-24",
+    section: "rw",
     domain: "expression",
     skill: "transitions",
     difficulty: "medium",
@@ -491,6 +515,7 @@ export const rwDiagnostic: Question[] = [
   },
   {
     id: "rw1-25",
+    section: "rw",
     domain: "expression",
     skill: "transitions",
     difficulty: "hard",
@@ -507,6 +532,7 @@ export const rwDiagnostic: Question[] = [
   },
   {
     id: "rw1-26",
+    section: "rw",
     domain: "expression",
     skill: "synthesis",
     difficulty: "medium",
@@ -531,6 +557,7 @@ export const rwDiagnostic: Question[] = [
   },
   {
     id: "rw1-27",
+    section: "rw",
     domain: "expression",
     skill: "synthesis",
     difficulty: "hard",
@@ -554,18 +581,3 @@ export const rwDiagnostic: Question[] = [
       "Нужно объяснить, КАК тихоходки выжили, то есть назвать причину. Только D связывает выживание в космосе с состоянием «tun» и объясняет, что это за состояние. C сообщает, что выжили, но не почему; A и B не связывают свойства тихоходок с полётом.",
   },
 ];
-
-/** Вопросы без ответов и разборов — для отправки в браузер. */
-export function toPublic(questions: Question[]): PublicQuestion[] {
-  return questions.map((q) => ({
-    id: q.id,
-    domain: q.domain,
-    skill: q.skill,
-    difficulty: q.difficulty,
-    passages: q.passages,
-    table: q.table,
-    notes: q.notes,
-    prompt: q.prompt,
-    choices: q.choices,
-  }));
-}

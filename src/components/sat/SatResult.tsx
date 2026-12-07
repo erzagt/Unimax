@@ -6,8 +6,8 @@ import { AlertCircle, ArrowRight, Check, Loader2, Lock, RotateCcw, X } from "luc
 import { gradeOptions } from "@content/lead-form";
 import { site } from "@content/site";
 import { unlockSatReview, type UnlockResult } from "@/app/tools/sat-mini/actions";
-import type { Domain, PublicQuestion } from "@/lib/sat/types";
-import { DOMAIN_LABELS, LETTERS, SKILL_LABELS } from "@/lib/sat/types";
+import type { PublicQuestion, PublicSection } from "@/lib/sat/types";
+import { DOMAIN_LABELS, DOMAIN_RU, LETTERS, SECTION_TITLES, SKILL_LABELS } from "@/lib/sat/types";
 import type { ReviewItem, SkillStat } from "@/lib/sat/score";
 import { satUnlockSchema } from "@/lib/validation/sat";
 import { Badge, Button, Card, Checkbox, Container, GlassCard, Heading, Input, Select } from "@/components/ui";
@@ -20,22 +20,18 @@ import type { Finished } from "./SatTest";
 
 export type Unlocked = { review: ReviewItem[]; skills: SkillStat[] };
 
-const DOMAIN_RU: Record<Domain, string> = {
-  craft: "лексика, структура текста, сравнение текстов",
-  ideas: "главная мысль, доказательства, данные, выводы",
-  conventions: "пунктуация и грамматика",
-  expression: "связки и синтез по заметкам",
-};
-
 type Props = {
-  questions: PublicQuestion[];
+  sections: PublicSection[];
   finished: Finished;
   onUnlocked: (u: Unlocked) => void;
   onRestart: () => void;
 };
 
-export function SatResult({ questions, finished, onUnlocked, onRestart }: Props) {
+export function SatResult({ sections, finished, onUnlocked, onRestart }: Props) {
   const { summary, unlocked } = finished;
+  const full = summary.sections.length > 1;
+  const max = full ? 1600 : 800;
+  const title = full ? "Мини-пробник SAT" : `Мини-пробник SAT · ${SECTION_TITLES[summary.sections[0]?.section ?? "rw"]}`;
 
   return (
     <div className="min-h-dvh">
@@ -52,60 +48,74 @@ export function SatResult({ questions, finished, onUnlocked, onRestart }: Props)
         <Container className="max-w-[860px] space-y-6 pt-6 sm:pt-10">
           {/* Итог */}
           <Card tone="dark" padding="lg">
-            <p className="text-sm text-white/70">Мини-пробник SAT · Reading and Writing</p>
+            <p className="text-sm text-white/70">{title}</p>
             <div className="mt-4 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <p className="font-serif text-6xl font-medium sm:text-7xl">
-                  {summary.correct}
-                  <span className="text-3xl text-white/60 sm:text-4xl"> / {summary.total}</span>
-                </p>
-                <p className="mt-1 text-sm text-white/70">верных ответов</p>
-              </div>
-              <div className="sm:text-right">
-                <p className="font-serif text-4xl font-medium italic sm:text-5xl">
+                <p className="font-serif text-5xl font-medium italic sm:text-6xl">
                   ≈ {summary.range.low}–{summary.range.high}
                 </p>
-                <p className="mt-1 text-sm text-white/70">ориентировочный балл секции (из 800)</p>
+                <p className="mt-1 text-sm text-white/70">ориентировочный балл (из {max})</p>
               </div>
+              <dl className={cn("grid gap-5", full && "grid-cols-2")}>
+                {summary.sections.map((s) => (
+                  <div key={s.section} className="sm:text-right">
+                    <dt className="text-sm text-white/70">{SECTION_TITLES[s.section]}</dt>
+                    <dd className="font-serif text-3xl font-medium">
+                      {s.correct}
+                      <span className="text-xl text-white/60"> / {s.total}</span>
+                    </dd>
+                    {full && (
+                      <dd className="text-xs text-white/70">
+                        ≈ {s.range.low}–{s.range.high}
+                      </dd>
+                    )}
+                  </div>
+                ))}
+              </dl>
             </div>
             <p className="mt-6 border-t border-white/15 pt-5 text-xs leading-relaxed text-white/70">
-              Это грубая оценка по одному модулю. На настоящем SAT два адаптивных модуля, а итог считается по шкале College
-              Board, поэтому реальный балл может отличаться.
+              Это грубая оценка по одному модулю каждого раздела. На настоящем SAT модули адаптивные, а итог считается по
+              шкале College Board, поэтому реальный балл может отличаться.
             </p>
           </Card>
 
           {/* По разделам */}
           <GlassCard padding="lg">
-            <h2 className="font-serif text-2xl font-medium text-ink">По разделам</h2>
-            <ul className="mt-6 space-y-5">
-              {summary.domains.map((d) => (
-                <li key={d.domain}>
-                  <div className="flex items-baseline justify-between gap-4">
-                    <div>
-                      <p className="text-[15px] font-medium text-ink">{DOMAIN_LABELS[d.domain]}</p>
-                      <p className="text-xs text-muted">{DOMAIN_RU[d.domain]}</p>
-                    </div>
-                    <p className="shrink-0 text-sm font-semibold text-ink tabular-nums">
-                      {d.correct} / {d.total}
-                    </p>
-                  </div>
-                  <Bar value={d.correct} total={d.total} label={DOMAIN_LABELS[d.domain]} />
-                </li>
-              ))}
-            </ul>
+            <h2 className="font-serif text-2xl font-medium text-ink">По темам</h2>
+            {summary.sections.map((s) => (
+              <div key={s.section} className="mt-6">
+                {full && <p className="mb-4 text-xs font-semibold tracking-wide text-muted uppercase">{SECTION_TITLES[s.section]}</p>}
+                <ul className="space-y-5">
+                  {s.domains.map((d) => (
+                    <li key={d.domain}>
+                      <div className="flex items-baseline justify-between gap-4">
+                        <div>
+                          <p className="text-[15px] font-medium text-ink">{DOMAIN_LABELS[d.domain]}</p>
+                          <p className="text-xs text-muted">{DOMAIN_RU[d.domain]}</p>
+                        </div>
+                        <p className="shrink-0 text-sm font-semibold text-ink tabular-nums">
+                          {d.correct} / {d.total}
+                        </p>
+                      </div>
+                      <Bar value={d.correct} total={d.total} label={DOMAIN_LABELS[d.domain]} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </GlassCard>
 
           {unlocked ? (
-            <Review questions={questions} finished={finished} unlocked={unlocked} />
+            <Review sections={sections} finished={finished} unlocked={unlocked} />
           ) : (
             <UnlockForm attemptId={finished.attemptId} onUnlocked={onUnlocked} />
           )}
 
           {/* Что дальше */}
           <Card padding="lg" className="text-center">
-            <Heading as="h2" title="Хочешь поднять балл" italic="вживую?" className="text-3xl sm:text-4xl" />
+            <Heading as="h2" title="Хочешь поднять балл" italic="с наставником?" className="text-3xl sm:text-4xl" />
             <p className="mx-auto mt-3 max-w-lg text-[15px] leading-relaxed text-muted">
-              На очном буткэмпе в Семее разбираем такие задания по темам, а пробник в формате SAT — каждую неделю.
+              На буткэмпе разбираем такие задания по темам, а пробник в формате SAT — каждую неделю.
             </p>
             <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Button href="/" icon={<ArrowRight aria-hidden="true" className="size-4" />}>
@@ -285,15 +295,16 @@ function UnlockForm({ attemptId, onUnlocked }: { attemptId: string | null; onUnl
 }
 
 /** Слабые темы и разбор каждого вопроса. */
-function Review({ questions, finished, unlocked }: { questions: PublicQuestion[]; finished: Finished; unlocked: Unlocked }) {
+function Review({ sections, finished, unlocked }: { sections: PublicSection[]; finished: Finished; unlocked: Unlocked }) {
   const byId = new Map(unlocked.review.map((r) => [r.id, r]));
   const skills = [...unlocked.skills].sort((a, b) => a.correct / a.total - b.correct / b.total);
+  const taken = sections.filter((s) => s.questions.some((q) => byId.has(q.id)));
 
   return (
     <>
       <GlassCard padding="lg">
         <h2 className="font-serif text-2xl font-medium text-ink">
-          Темы — от <em>слабых</em> к сильным
+          Навыки — от <em>слабых</em> к сильным
         </h2>
         <ul className="mt-6 grid gap-x-8 gap-y-4 sm:grid-cols-2">
           {skills.map((s) => (
@@ -310,81 +321,93 @@ function Review({ questions, finished, unlocked }: { questions: PublicQuestion[]
         </ul>
       </GlassCard>
 
-      <section aria-labelledby="review-title" className="space-y-3">
-        <h2 id="review-title" className="px-1 pt-4 font-serif text-3xl font-medium text-ink">
-          Разбор <em>вопросов</em>
-        </h2>
-        {questions.map((q, i) => {
-          const r = byId.get(q.id);
-          if (!r) return null;
-          const chosen = finished.answers[q.id] ?? r.chosen;
-          const ok = chosen === r.answer;
-          return (
-            <details key={q.id} className="group rounded-card border border-line/70 bg-surface shadow-soft">
-              <summary className="flex cursor-pointer list-none items-center gap-3 p-4 sm:p-5 [&::-webkit-details-marker]:hidden">
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-ink text-sm font-semibold text-white">
-                  {i + 1}
-                </span>
-                <span className="min-w-0 flex-1 text-[15px] text-ink">{SKILL_LABELS[q.skill]}</span>
-                <Badge tone={ok ? "ielts" : chosen ? "ec" : "outline"} className="shrink-0">
-                  {ok ? (
-                    <Check aria-hidden="true" className="size-3.5" />
-                  ) : chosen ? (
-                    <X aria-hidden="true" className="size-3.5" />
-                  ) : null}
-                  {ok ? "Верно" : chosen ? "Ошибка" : "Без ответа"}
-                </Badge>
-              </summary>
-              <div className="border-t border-line px-4 pt-5 pb-6 sm:px-6">
-                <Stimulus q={q} />
-                <p className="mt-6 text-[15px] font-medium text-ink">{q.prompt}</p>
-                <ul className="mt-4 grid gap-2">
-                  {q.choices.map((c, k) => {
-                    const l = LETTERS[k];
-                    const isAnswer = l === r.answer;
-                    const isChosen = l === chosen;
-                    return (
-                      <li
-                        key={l}
-                        className={cn(
-                          "flex items-start gap-3 rounded-2xl border px-4 py-3 text-[15px] leading-relaxed",
-                          isAnswer ? "border-ink bg-canvas" : "border-line",
-                        )}
-                      >
-                        <span
-                          aria-hidden="true"
-                          className={cn(
-                            "flex size-7 shrink-0 items-center justify-center rounded-full border text-sm font-semibold",
-                            isAnswer ? "border-ink bg-ink text-white" : "border-ink/40 text-muted",
-                          )}
-                        >
-                          {l}
-                        </span>
-                        <span className="flex-1 text-ink">
-                          <RichText text={c} />
-                          {(isAnswer || isChosen) && (
-                            <span className="mt-1 block text-xs font-medium text-muted">
-                              {isAnswer && isChosen
-                                ? "Твой ответ — верный"
-                                : isAnswer
-                                  ? "Правильный ответ"
-                                  : "Твой ответ"}
-                            </span>
-                          )}
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ul>
-                <div className="mt-5 rounded-2xl bg-canvas p-4 text-[15px] leading-relaxed text-ink">
-                  <p className="mb-1 text-xs font-semibold tracking-wide text-muted uppercase">Объяснение</p>
-                  {r.explanation}
-                </div>
-              </div>
-            </details>
-          );
-        })}
-      </section>
+      {taken.map((section) => (
+        <section key={section.id} aria-labelledby={`review-${section.id}`} className="space-y-3">
+          <h2 id={`review-${section.id}`} className="px-1 pt-4 font-serif text-3xl font-medium text-ink">
+            Разбор: <em>{section.title}</em>
+          </h2>
+          {section.questions.map((q, i) => {
+            const r = byId.get(q.id);
+            if (!r) return null;
+            return <ReviewCard key={q.id} q={q} number={i + 1} r={r} chosen={finished.answers[q.id] ?? r.chosen} />;
+          })}
+        </section>
+      ))}
     </>
+  );
+}
+
+function ReviewCard({ q, number, r, chosen }: { q: PublicQuestion; number: number; r: ReviewItem; chosen: string | null }) {
+  const ok = r.correct;
+  return (
+    <details className="group rounded-card border border-line/70 bg-surface shadow-soft">
+      <summary className="flex cursor-pointer list-none items-center gap-3 p-4 sm:p-5 [&::-webkit-details-marker]:hidden">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-ink text-sm font-semibold text-white">
+          {number}
+        </span>
+        <span className="min-w-0 flex-1 text-[15px] text-ink">{SKILL_LABELS[q.skill]}</span>
+        <Badge tone={ok ? "ielts" : chosen ? "ec" : "outline"} className="shrink-0">
+          {ok ? <Check aria-hidden="true" className="size-3.5" /> : chosen ? <X aria-hidden="true" className="size-3.5" /> : null}
+          {ok ? "Верно" : chosen ? "Ошибка" : "Без ответа"}
+        </Badge>
+      </summary>
+      <div className="border-t border-line px-4 pt-5 pb-6 sm:px-6">
+        <Stimulus q={q} />
+        <p className="mt-6 text-[15px] font-medium text-ink">
+          <RichText text={q.prompt} />
+        </p>
+        {q.choices ? (
+          <ul className="mt-4 grid gap-2">
+            {q.choices.map((c, k) => {
+              const l = LETTERS[k];
+              const isAnswer = l === r.answer;
+              const isChosen = l === chosen;
+              return (
+                <li
+                  key={l}
+                  className={cn(
+                    "flex items-start gap-3 rounded-2xl border px-4 py-3 text-[15px] leading-relaxed",
+                    isAnswer ? "border-ink bg-canvas" : "border-line",
+                  )}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "flex size-7 shrink-0 items-center justify-center rounded-full border text-sm font-semibold",
+                      isAnswer ? "border-ink bg-ink text-white" : "border-ink/40 text-muted",
+                    )}
+                  >
+                    {l}
+                  </span>
+                  <span className="flex-1 text-ink">
+                    <RichText text={c} />
+                    {(isAnswer || isChosen) && (
+                      <span className="mt-1 block text-xs font-medium text-muted">
+                        {isAnswer && isChosen ? "Твой ответ — верный" : isAnswer ? "Правильный ответ" : "Твой ответ"}
+                      </span>
+                    )}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <dl className="mt-4 grid grid-cols-2 gap-3 text-[15px]">
+            <div className="rounded-2xl border border-line px-4 py-3">
+              <dt className="text-xs font-medium text-muted">Твой ответ</dt>
+              <dd className="mt-1 font-semibold text-ink tabular-nums">{chosen ?? "—"}</dd>
+            </div>
+            <div className="rounded-2xl border border-ink bg-canvas px-4 py-3">
+              <dt className="text-xs font-medium text-muted">Правильный ответ</dt>
+              <dd className="mt-1 font-semibold text-ink tabular-nums">{r.answer}</dd>
+            </div>
+          </dl>
+        )}
+        <div className="mt-5 rounded-2xl bg-canvas p-4 text-[15px] leading-relaxed text-ink">
+          <p className="mb-1 text-xs font-semibold tracking-wide text-muted uppercase">Объяснение</p>
+          {r.explanation}
+        </div>
+      </div>
+    </details>
   );
 }

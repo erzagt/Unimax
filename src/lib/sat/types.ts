@@ -1,13 +1,30 @@
 /**
  * Типы мини-пробника SAT. Разметка в текстах: <u>…</u> — подчёркнуто,
- * <i>…</i> — курсив, ______ — пропуск.
+ * <i>…</i> — курсив, <sup>…</sup> — степень, <frac>a|b</frac> — дробь,
+ * ______ — пропуск.
  */
 
 export type Letter = "A" | "B" | "C" | "D";
 
-export type Domain = "craft" | "ideas" | "conventions" | "expression";
+export type SectionId = "rw" | "math";
+
+/** Режим пробника: полный SAT или один раздел. */
+export type Mode = "full" | "rw" | "math";
+
+export type Domain =
+  // Reading and Writing
+  | "craft"
+  | "ideas"
+  | "conventions"
+  | "expression"
+  // Math
+  | "algebra"
+  | "advanced"
+  | "data"
+  | "geometry";
 
 export type Skill =
+  // Reading and Writing
   | "words"
   | "structure"
   | "cross-text"
@@ -18,7 +35,21 @@ export type Skill =
   | "boundaries"
   | "form"
   | "transitions"
-  | "synthesis";
+  | "synthesis"
+  // Math
+  | "linear"
+  | "systems"
+  | "inequalities"
+  | "expressions"
+  | "quadratics"
+  | "functions"
+  | "exponential"
+  | "percent"
+  | "probability"
+  | "statistics"
+  | "area-volume"
+  | "triangles"
+  | "circles";
 
 export type Difficulty = "easy" | "medium" | "hard";
 
@@ -26,21 +57,76 @@ export type Passage = { label?: string; intro?: string; text: string };
 
 export type DataTable = { title: string; headers: string[]; rows: string[][]; note?: string };
 
-/** Вопрос без ответа — то, что уходит в браузер. */
+/** График на координатной плоскости. */
+export type PlaneFigure = {
+  kind: "plane";
+  x: [number, number];
+  y: [number, number];
+  /** Прямые/ломаные: точки соединяются по порядку. */
+  lines?: [number, number][][];
+  /** Отмеченные точки. */
+  dots?: [number, number][];
+  alt: string;
+};
+
+/** Многоугольник с подписями вершин и сторон (не в масштабе). */
+export type ShapeFigure = {
+  kind: "shape";
+  width: number;
+  height: number;
+  points: [number, number][];
+  /** Подписи: текст и позиция. */
+  labels: { text: string; at: [number, number] }[];
+  /** Вершина с отметкой прямого угла (индекс в points). */
+  rightAngle?: number;
+  note?: string;
+  alt: string;
+};
+
+export type Figure = PlaneFigure | ShapeFigure;
+
+/** Вопрос без ответа — то, что уходит в браузер. Без choices — ответ вписывается. */
 export type PublicQuestion = {
   id: string;
+  section: SectionId;
   domain: Domain;
   skill: Skill;
   difficulty: Difficulty;
   passages: Passage[];
   table?: DataTable;
   notes?: string[];
+  figure?: Figure;
   prompt: string;
-  choices: [string, string, string, string];
+  choices?: [string, string, string, string];
 };
 
 /** Полный вопрос — только на сервере. */
-export type Question = PublicQuestion & { answer: Letter; explanation: string };
+export type Question = PublicQuestion & {
+  /** Буква для вопросов с вариантами, текст ответа (как показать) — для вписываемых. */
+  answer: string;
+  /** Числовое значение для вписываемого ответа. */
+  value?: number;
+  explanation: string;
+};
+
+/** Публичные данные раздела для клиента. */
+export type PublicSection = {
+  id: SectionId;
+  title: string;
+  minutes: number;
+  questions: PublicQuestion[];
+};
+
+export const SECTION_TITLES: Record<SectionId, string> = {
+  rw: "Reading and Writing",
+  math: "Math",
+};
+
+export const MODE_SECTIONS: Record<Mode, SectionId[]> = {
+  full: ["rw", "math"],
+  rw: ["rw"],
+  math: ["math"],
+};
 
 export const SKILL_LABELS: Record<Skill, string> = {
   words: "Слово по контексту",
@@ -54,6 +140,19 @@ export const SKILL_LABELS: Record<Skill, string> = {
   form: "Грамматика: форма и согласование",
   transitions: "Связки",
   synthesis: "Синтез по заметкам",
+  linear: "Линейные уравнения и функции",
+  systems: "Системы уравнений",
+  inequalities: "Неравенства",
+  expressions: "Преобразование выражений",
+  quadratics: "Квадратные уравнения",
+  functions: "Функции и графики",
+  exponential: "Экспоненциальный рост и спад",
+  percent: "Проценты и пропорции",
+  probability: "Вероятность",
+  statistics: "Статистика: среднее",
+  "area-volume": "Площадь и объём",
+  triangles: "Треугольники и тригонометрия",
+  circles: "Окружности",
 };
 
 export const DOMAIN_LABELS: Record<Domain, string> = {
@@ -61,6 +160,21 @@ export const DOMAIN_LABELS: Record<Domain, string> = {
   ideas: "Information and Ideas",
   conventions: "Standard English Conventions",
   expression: "Expression of Ideas",
+  algebra: "Algebra",
+  advanced: "Advanced Math",
+  data: "Problem-Solving and Data Analysis",
+  geometry: "Geometry and Trigonometry",
+};
+
+export const DOMAIN_RU: Record<Domain, string> = {
+  craft: "лексика, структура текста, сравнение текстов",
+  ideas: "главная мысль, доказательства, данные, выводы",
+  conventions: "пунктуация и грамматика",
+  expression: "связки и синтез по заметкам",
+  algebra: "линейные уравнения, системы, неравенства",
+  advanced: "квадратные уравнения, функции, выражения",
+  data: "проценты, вероятность, статистика",
+  geometry: "площади, объёмы, треугольники, окружности",
 };
 
 export const LETTERS: Letter[] = ["A", "B", "C", "D"];

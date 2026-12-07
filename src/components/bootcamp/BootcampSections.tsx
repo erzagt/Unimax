@@ -353,7 +353,7 @@ export function BootcampApply({ form }: { form: ReactNode }) {
             <Badge tone="sat">Бесплатно</Badge>
             <h3 className="mt-4 text-lg font-semibold text-ink">Проверь себя до заявки</h3>
             <p className="mt-2 text-[15px] leading-relaxed text-muted">
-              Мини-пробник SAT: 27 вопросов Reading &amp; Writing за 32 минуты. Балл — сразу, разбор — на русском.
+              Мини-пробник SAT: Reading &amp; Writing и Math, можно по одному разделу. Балл — сразу, разбор — на русском.
             </p>
             <Button
               href="/tools/sat-mini"

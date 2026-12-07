@@ -1,23 +1,41 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AlertCircle, ArrowLeft, ArrowRight, Bookmark, ChevronDown, Clock, Eye, EyeOff, Loader2, X } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowLeft,
+  ArrowRight,
+  Bookmark,
+  Calculator,
+  ChevronDown,
+  Clock,
+  Coffee,
+  Eye,
+  EyeOff,
+  Loader2,
+  X,
+} from "lucide-react";
 import type { SubmitResult } from "@/app/tools/sat-mini/actions";
 import { submitSatTest } from "@/app/tools/sat-mini/actions";
 import type { Answers, Summary } from "@/lib/sat/score";
-import type { Letter, PublicQuestion } from "@/lib/sat/types";
+import type { Mode, PublicQuestion, PublicSection, SectionId } from "@/lib/sat/types";
+import { MODE_SECTIONS } from "@/lib/sat/types";
 import { Button, Container } from "@/components/ui";
-import { cn } from "@/lib/utils";
-import { QuestionPanel, Stimulus } from "./QuestionView";
+import { cn, plural } from "@/lib/utils";
+import { QuestionPanel, Stimulus, hasStimulus } from "./QuestionView";
 import { SatIntro } from "./SatIntro";
 import { SatResult, type Unlocked } from "./SatResult";
 
 type Progress = {
-  phase: "test" | "check";
+  mode: Mode;
+  /** Номер текущего раздела в MODE_SECTIONS[mode]. */
+  sectionIdx: number;
+  phase: "test" | "check" | "break";
   answers: Answers;
   marked: string[];
   index: number;
   startedAt: number;
+  /** Конец времени текущего раздела (0 — раздел ещё не начат). */
   deadline: number;
 };
 
@@ -30,22 +48,22 @@ export type Finished = {
 
 type Stored = { progress?: Progress; finished?: Finished };
 
-type Props = { testId: string; minutes: number; questions: PublicQuestion[] };
+const STORAGE_KEY = "unimax:sat:v2";
+const DESMOS = "https://www.desmos.com/calculator";
+const VALID_ANSWER = /^(?:[ABCD]|-?[0-9.,/]{1,5})$/;
 
-const keyOf = (testId: string) => `unimax:sat:${testId}`;
-
-function load(testId: string): Stored {
+function load(): Stored {
   try {
-    const raw = window.sessionStorage.getItem(keyOf(testId));
+    const raw = window.sessionStorage.getItem(STORAGE_KEY);
     return raw ? (JSON.parse(raw) as Stored) : {};
   } catch {
     return {};
   }
 }
 
-function save(testId: string, value: Stored) {
+function save(value: Stored) {
   try {
-    window.sessionStorage.setItem(keyOf(testId), JSON.stringify(value));
+    window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(value));
   } catch {
     // приватный режим или переполнение — прогресс просто не сохранится
   }
@@ -58,8 +76,8 @@ function formatTime(ms: number) {
   return `${m}:${String(s).padStart(2, "0")}`;
 }
 
-/** Мини-пробник: вступление → тест с таймером → проверка → результат. */
-export function SatTest({ testId, minutes, questions }: Props) {
+/** Мини-пробник: выбор режима → раздел(ы) с таймером → проверка → результат. */
+export function SatTest({ sections }: { sections: PublicSection[] }) {
   const [progress, setProgress] = useState<Progress | null>(null);
   const [finished, setFinished] = useState<Finished | null>(null);
   const [now, setNow] = useState(0);
@@ -67,25 +85,29 @@ export function SatTest({ testId, minutes, questions }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [timerHidden, setTimerHidden] = useState(false);
   const navRef = useRef<HTMLDialogElement>(null);
-  const autoSubmitted = useRef(false);
+  const timeoutHandled = useRef<string | null>(null);
+
+  const byId = new Map(sections.map((s) => [s.id, s]));
+  const sectionIds: SectionId[] = progress ? MODE_SECTIONS[progress.mode] : [];
+  const section = progress ? byId.get(sectionIds[progress.sectionIdx]) : undefined;
+  const isLastSection = progress ? progress.sectionIdx === sectionIds.length - 1 : false;
 
   // Восстановление после перезагрузки вкладки
   useEffect(() => {
-    const stored = load(testId);
+    const stored = load();
     /* eslint-disable react-hooks/set-state-in-effect -- sessionStorage доступен только в браузере */
     if (stored.finished) setFinished(stored.finished);
     else if (stored.progress) setProgress(stored.progress);
     setNow(Date.now());
     /* eslint-enable react-hooks/set-state-in-effect */
-  }, [testId]);
+  }, []);
 
-  // Сохраняем прогресс на каждом шаге
   useEffect(() => {
-    if (finished) save(testId, { finished });
-    else if (progress) save(testId, { progress });
-  }, [testId, progress, finished]);
+    if (finished) save({ finished });
+    else if (progress) save({ progress });
+  }, [progress, finished]);
 
-  const running = progress !== null && finished === null;
+  const running = progress !== null && finished === null && progress.phase !== "break";
 
   useEffect(() => {
     if (!running) return;
@@ -93,21 +115,23 @@ export function SatTest({ testId, minutes, questions }: Props) {
     return () => window.clearInterval(t);
   }, [running]);
 
-  // Новый вопрос — наверх страницы
   const index = progress?.index ?? 0;
   const phase = progress?.phase;
+  const sectionIdx = progress?.sectionIdx;
   useEffect(() => {
-    if (running) window.scrollTo({ top: 0 });
-  }, [index, phase, running]);
+    if (progress) window.scrollTo({ top: 0 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- прокрутка только при смене вопроса/экрана
+  }, [index, phase, sectionIdx]);
 
   const submit = useCallback(async () => {
     if (!progress || submitting) return;
     setSubmitting(true);
     setError(null);
-    const durationSec = Math.round((Math.min(Date.now(), progress.deadline) - progress.startedAt) / 1000);
+    const answers = Object.fromEntries(Object.entries(progress.answers).filter(([, v]) => VALID_ANSWER.test(v)));
+    const durationSec = Math.max(0, Math.round((Math.min(Date.now(), progress.deadline) - progress.startedAt) / 1000));
     let res: SubmitResult;
     try {
-      res = await submitSatTest({ answers: progress.answers, durationSec: Math.max(0, durationSec) });
+      res = await submitSatTest({ mode: progress.mode, answers, durationSec });
     } catch {
       res = { ok: false, error: "Нет соединения. Проверь интернет и нажми «Сдать тест» ещё раз." };
     }
@@ -117,34 +141,59 @@ export function SatTest({ testId, minutes, questions }: Props) {
       setProgress({ ...progress, phase: "check" });
       return;
     }
-    setFinished({ attemptId: res.attemptId, summary: res.summary, answers: progress.answers });
+    setFinished({ attemptId: res.attemptId, summary: res.summary, answers });
     setProgress(null);
   }, [progress, submitting]);
 
+  /** Завершить текущий раздел: следующий раздел через перерыв или сдача. */
+  const finishSection = useCallback(() => {
+    if (!progress) return;
+    if (isLastSection) void submit();
+    else setProgress({ ...progress, phase: "break", sectionIdx: progress.sectionIdx + 1, index: 0, deadline: 0 });
+  }, [progress, isLastSection, submit]);
+
   const remaining = progress ? progress.deadline - now : 0;
 
-  // Время вышло — сдаём автоматически (один раз)
+  // Время раздела вышло — завершаем раздел (один раз на раздел)
   useEffect(() => {
-    if (running && now > 0 && remaining <= 0 && !autoSubmitted.current) {
-      autoSubmitted.current = true;
-      void submit();
-    }
-  }, [running, now, remaining, submit]);
+    if (!running || !progress || now === 0 || remaining > 0) return;
+    const key = `${progress.startedAt}:${progress.sectionIdx}`;
+    if (timeoutHandled.current === key) return;
+    timeoutHandled.current = key;
+    finishSection();
+  }, [running, progress, now, remaining, finishSection]);
 
-  function start() {
+  function start(mode: Mode) {
     const t = Date.now();
-    autoSubmitted.current = false;
+    const first = byId.get(MODE_SECTIONS[mode][0]);
+    if (!first) return;
     setNow(t);
     setFinished(null);
     setError(null);
-    setProgress({ phase: "test", answers: {}, marked: [], index: 0, startedAt: t, deadline: t + minutes * 60_000 });
+    setProgress({
+      mode,
+      sectionIdx: 0,
+      phase: "test",
+      answers: {},
+      marked: [],
+      index: 0,
+      startedAt: t,
+      deadline: t + first.minutes * 60_000,
+    });
+  }
+
+  function startSection() {
+    if (!progress || !section) return;
+    const t = Date.now();
+    setNow(t);
+    setProgress({ ...progress, phase: "test", index: 0, deadline: t + section.minutes * 60_000 });
   }
 
   function restart() {
     setFinished(null);
     setProgress(null);
     try {
-      window.sessionStorage.removeItem(keyOf(testId));
+      window.sessionStorage.removeItem(STORAGE_KEY);
     } catch {
       // ничего страшного
     }
@@ -153,7 +202,7 @@ export function SatTest({ testId, minutes, questions }: Props) {
   if (finished) {
     return (
       <SatResult
-        questions={questions}
+        sections={sections}
         finished={finished}
         onUnlocked={(unlocked) => setFinished({ ...finished, unlocked })}
         onRestart={restart}
@@ -161,17 +210,54 @@ export function SatTest({ testId, minutes, questions }: Props) {
     );
   }
 
-  if (!progress) return <SatIntro minutes={minutes} total={questions.length} onStart={start} />;
+  if (!progress || !section) return <SatIntro sections={sections} onStart={start} />;
 
-  const q = questions[progress.index];
-  const answeredCount = Object.keys(progress.answers).length;
+  if (progress.phase === "break") {
+    return (
+      <main className="flex min-h-dvh items-center py-16">
+        <Container className="max-w-[640px] text-center">
+          <Coffee aria-hidden="true" className="mx-auto size-8 text-muted" />
+          <h1 className="mt-5 font-serif text-4xl font-medium text-ink sm:text-5xl">
+            Раздел {progress.sectionIdx} <em>сдан</em>
+          </h1>
+          <p className="mx-auto mt-4 max-w-md text-[15px] leading-relaxed text-muted">
+            Можно передохнуть — таймер стоит. Дальше {section.title}: {section.questions.length}{" "}
+            {plural(section.questions.length, ["вопрос", "вопроса", "вопросов"])}, {section.minutes}{" "}
+            {plural(section.minutes, ["минута", "минуты", "минут"])}. На настоящем SAT между разделами 10 минут перерыва.
+          </p>
+          {section.id === "math" && (
+            <p className="mx-auto mt-4 max-w-md text-[15px] leading-relaxed text-muted">
+              В разделе Math можно пользоваться калькулятором: своим или{" "}
+              <a href={DESMOS} target="_blank" rel="noopener noreferrer" className="font-medium text-ink underline underline-offset-4">
+                Desmos
+              </a>{" "}
+              — он встроен и в настоящий экзамен. Черновик тоже пригодится.
+            </p>
+          )}
+          <Button size="lg" className="mt-8" onClick={startSection} icon={<ArrowRight aria-hidden="true" className="size-4" />}>
+            Начать {section.title}
+          </Button>
+        </Container>
+      </main>
+    );
+  }
+
+  const questions = section.questions;
+  const q: PublicQuestion = questions[Math.min(progress.index, questions.length - 1)];
+  const answeredCount = questions.filter((x) => progress.answers[x.id]).length;
   const lowTime = remaining <= 5 * 60_000;
+  const moduleLabel = sectionIds.length > 1 ? `Раздел ${progress.sectionIdx + 1} из ${sectionIds.length}` : "Модуль 1";
 
   const goTo = (i: number) => {
     navRef.current?.close();
     setProgress({ ...progress, phase: "test", index: i });
   };
-  const select = (l: Letter) => setProgress({ ...progress, answers: { ...progress.answers, [q.id]: l } });
+  const select = (value: string) => {
+    const answers = { ...progress.answers };
+    if (value) answers[q.id] = value;
+    else delete answers[q.id];
+    setProgress({ ...progress, answers });
+  };
   const toggleMark = () =>
     setProgress({
       ...progress,
@@ -184,9 +270,21 @@ export function SatTest({ testId, minutes, questions }: Props) {
       <header className="sticky top-0 z-40 border-b border-line bg-canvas/90 backdrop-blur-md">
         <Container className="flex h-14 items-center justify-between gap-3">
           <p className="min-w-0 truncate text-sm font-medium text-ink">
-            Reading and Writing <span className="text-muted max-sm:hidden">· Модуль 1</span>
+            {section.title} <span className="text-muted max-sm:hidden">· {moduleLabel}</span>
           </p>
           <div className="flex items-center gap-1">
+            {section.id === "math" && (
+              <a
+                href={DESMOS}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Калькулятор Desmos (откроется в новой вкладке)"
+                className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-sm text-muted transition-colors hover:bg-ink/5 hover:text-ink focus-visible:outline-2 focus-visible:outline-ink"
+              >
+                <Calculator aria-hidden="true" className="size-4" />
+                <span className="max-sm:hidden">Калькулятор</span>
+              </a>
+            )}
             {!timerHidden && (
               <span
                 role="timer"
@@ -203,10 +301,11 @@ export function SatTest({ testId, minutes, questions }: Props) {
             <button
               type="button"
               onClick={() => setTimerHidden((v) => !v)}
+              aria-label={timerHidden ? "Показать таймер" : "Скрыть таймер"}
               className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-sm text-muted transition-colors hover:bg-ink/5 hover:text-ink focus-visible:outline-2 focus-visible:outline-ink"
             >
               {timerHidden ? <Eye aria-hidden="true" className="size-4" /> : <EyeOff aria-hidden="true" className="size-4" />}
-              {timerHidden ? "Показать" : "Скрыть"}
+              <span className="max-sm:hidden">{timerHidden ? "Показать" : "Скрыть"}</span>
             </button>
           </div>
         </Container>
@@ -214,29 +313,44 @@ export function SatTest({ testId, minutes, questions }: Props) {
 
       <main className="flex-1 pb-28">
         {progress.phase === "test" ? (
-          <Container className="grid gap-6 py-6 lg:grid-cols-2 lg:gap-0 lg:py-10">
-            <section aria-label="Текст задания" className="lg:border-r lg:border-line-strong lg:pr-10">
-              {q.passages.length > 0 || q.table || q.notes ? <Stimulus q={q} /> : null}
-            </section>
-            <section aria-label={`Вопрос ${progress.index + 1}`} className="lg:pl-10">
-              <QuestionPanel
-                q={q}
-                number={progress.index + 1}
-                selected={progress.answers[q.id] ?? null}
-                marked={progress.marked.includes(q.id)}
-                onSelect={select}
-                onToggleMark={toggleMark}
-              />
-            </section>
-          </Container>
+          hasStimulus(q) ? (
+            <Container className="grid gap-6 py-6 lg:grid-cols-2 lg:gap-0 lg:py-10">
+              <section aria-label="Условие" className="lg:border-r lg:border-line-strong lg:pr-10">
+                <Stimulus q={q} />
+              </section>
+              <section aria-label={`Вопрос ${progress.index + 1}`} className="lg:pl-10">
+                <QuestionPanel
+                  q={q}
+                  number={progress.index + 1}
+                  selected={progress.answers[q.id] ?? null}
+                  marked={progress.marked.includes(q.id)}
+                  onSelect={select}
+                  onToggleMark={toggleMark}
+                />
+              </section>
+            </Container>
+          ) : (
+            <Container className="max-w-[720px] py-6 lg:py-10">
+              <section aria-label={`Вопрос ${progress.index + 1}`}>
+                <QuestionPanel
+                  q={q}
+                  number={progress.index + 1}
+                  selected={progress.answers[q.id] ?? null}
+                  marked={progress.marked.includes(q.id)}
+                  onSelect={select}
+                  onToggleMark={toggleMark}
+                />
+              </section>
+            </Container>
+          )
         ) : (
           <Container className="max-w-[760px] py-10 text-center">
             <h1 className="font-serif text-3xl font-medium text-ink sm:text-4xl">
               Проверь <em>ответы</em>
             </h1>
             <p className="mx-auto mt-3 max-w-md text-[15px] text-muted">
-              Отвечено {answeredCount} из {questions.length}. За неотвеченные вопросы баллы не снимаются — лучше выбрать
-              хоть что-то. Нажми на номер, чтобы вернуться к вопросу.
+              {section.title}: отвечено {answeredCount} из {questions.length}. За неверные ответы баллы не снимаются — лучше
+              ответить на всё. Нажми на номер, чтобы вернуться к вопросу.
             </p>
             <QuestionGrid
               questions={questions}
@@ -252,17 +366,22 @@ export function SatTest({ testId, minutes, questions }: Props) {
                 <p>{error}</p>
               </div>
             )}
+            {!isLastSection && (
+              <p className="mx-auto mt-6 max-w-md text-sm text-muted">
+                После перехода к следующему разделу вернуться к этому будет нельзя — как на настоящем SAT.
+              </p>
+            )}
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Button variant="secondary" onClick={() => goTo(questions.length - 1)} iconLeft={<ArrowLeft aria-hidden="true" className="size-4" />}>
                 К вопросам
               </Button>
               <Button
-                onClick={() => void submit()}
+                onClick={finishSection}
                 disabled={submitting}
                 aria-busy={submitting}
                 icon={submitting ? <Loader2 aria-hidden="true" className="size-4 animate-spin" /> : <ArrowRight aria-hidden="true" className="size-4" />}
               >
-                {submitting ? "Проверяем…" : "Сдать тест"}
+                {submitting ? "Проверяем…" : isLastSection ? "Сдать тест" : "Следующий раздел"}
               </Button>
             </div>
           </Container>
@@ -294,9 +413,7 @@ export function SatTest({ testId, minutes, questions }: Props) {
             <Button
               size="sm"
               onClick={() =>
-                progress.index === questions.length - 1
-                  ? setProgress({ ...progress, phase: "check" })
-                  : goTo(progress.index + 1)
+                progress.index === questions.length - 1 ? setProgress({ ...progress, phase: "check" }) : goTo(progress.index + 1)
               }
               icon={<ArrowRight aria-hidden="true" className="size-4" />}
             >
@@ -314,7 +431,7 @@ export function SatTest({ testId, minutes, questions }: Props) {
       >
         <div className="flex items-center justify-between gap-4">
           <h2 id="sat-nav-title" className="font-serif text-2xl font-medium">
-            Все вопросы
+            {section.title}
           </h2>
           <button
             type="button"

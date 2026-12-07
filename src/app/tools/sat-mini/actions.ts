@@ -3,8 +3,9 @@
 import { insertSatLead } from "@/lib/leads";
 import { clientIp, hashKey, rateLimit } from "@/lib/rate-limit";
 import { grade } from "@/lib/sat/grade";
-import { RW_DIAGNOSTIC_ID, rwDiagnostic } from "@/lib/sat/rw-diagnostic";
 import type { Answers, ReviewItem, SkillStat, Summary } from "@/lib/sat/score";
+import { modeOfTestId, sectionsFor, TEST_IDS } from "@/lib/sat/tests";
+import { SECTION_TITLES, type Mode } from "@/lib/sat/types";
 import { createAdminClient, isServiceRoleConfigured } from "@/lib/supabase/admin";
 import { satSubmitSchema, satUnlockRequestSchema } from "@/lib/validation/sat";
 
@@ -16,11 +17,15 @@ export type UnlockResult =
   | { ok: true; review: ReviewItem[]; skills: SkillStat[] }
   | { ok: false; error: string; fieldErrors?: Record<string, string> };
 
-const KNOWN_IDS = new Set(rwDiagnostic.map((q) => q.id));
+/** Оставляет только ответы на вопросы выбранных разделов. */
+function clean(mode: Mode, answers: Answers): Answers {
+  const known = new Set(sectionsFor(mode).flatMap((s) => s.questions.map((q) => q.id)));
+  return Object.fromEntries(Object.entries(answers).filter(([id]) => known.has(id)));
+}
 
-/** Оставляет только ответы на вопросы этого теста. */
-function clean(answers: Answers): Answers {
-  return Object.fromEntries(Object.entries(answers).filter(([id]) => KNOWN_IDS.has(id)));
+function summaryOf(result: Summary): Summary {
+  const { mode, sections, range, correct, total } = result;
+  return { mode, sections, range, correct, total };
 }
 
 /**
@@ -36,27 +41,23 @@ export async function submitSatTest(input: unknown): Promise<SubmitResult> {
     return { ok: false, error: "Слишком много попыток подряд. Попробуй через час." };
   }
 
-  const answers = clean(parsed.data.answers);
-  const result = grade(rwDiagnostic, answers);
-  const summary: Summary = {
-    correct: result.correct,
-    total: result.total,
-    range: result.range,
-    domains: result.domains,
-  };
+  const { mode } = parsed.data;
+  const answers = clean(mode, parsed.data.answers);
+  const summary = summaryOf(grade(mode, sectionsFor(mode), answers));
 
   if (!isServiceRoleConfigured()) return { ok: true, attemptId: null, summary };
 
   const { data, error } = await createAdminClient()
     .from("sat_attempts")
     .insert({
-      test_id: RW_DIAGNOSTIC_ID,
+      test_id: TEST_IDS[mode],
       answers,
-      correct: result.correct,
-      total: result.total,
-      score_low: result.range.low,
-      score_high: result.range.high,
+      correct: summary.correct,
+      total: summary.total,
+      score_low: summary.range.low,
+      score_high: summary.range.high,
       duration_sec: parsed.data.durationSec,
+      details: { sections: summary.sections },
     })
     .select("id")
     .single();
@@ -76,6 +77,31 @@ function fieldErrorsOf(issues: { path: PropertyKey[]; message: string }[]) {
 
 const UNLOCK_FAILED = "Не удалось открыть разбор. Попробуй ещё раз или напиши нам в Telegram/WhatsApp.";
 
+type AttemptRow = {
+  id: string;
+  test_id: string;
+  answers: Answers;
+  score_low: number;
+  score_high: number;
+  duration_sec: number | null;
+  lead_id: string | null;
+  details: { sections?: Summary["sections"] } | null;
+};
+
+/** Комментарий к заявке: результат по разделам, балл и время. */
+function leadComment(mode: Mode, a: AttemptRow) {
+  const parts = (a.details?.sections ?? []).map(
+    (s) => `${SECTION_TITLES[s.section]} ${s.correct}/${s.total} (≈${s.range.low}–${s.range.high})`,
+  );
+  const minutes = a.duration_sec == null ? null : Math.max(1, Math.round(a.duration_sec / 60));
+  const title = mode === "full" ? "Мини-пробник SAT (полный)" : `Мини-пробник SAT ${SECTION_TITLES[mode]}`;
+  return (
+    `${title}: ${parts.join(", ")}` +
+    (mode === "full" ? `; итого ≈${a.score_low}–${a.score_high}` : "") +
+    (minutes ? `; время ${minutes} мин.` : ".")
+  );
+}
+
 /** Открывает разбор: сохраняет заявку (source = sat-mini) и привязывает к ней попытку. */
 export async function unlockSatReview(input: unknown): Promise<UnlockResult> {
   const parsed = satUnlockRequestSchema.safeParse(input);
@@ -93,25 +119,21 @@ export async function unlockSatReview(input: unknown): Promise<UnlockResult> {
   if (!ipOk || !contactOk) return { ok: false, error: "Слишком много запросов. Попробуй позже." };
 
   const db = createAdminClient();
-  const { data: attempt, error } = await db
+  const { data, error } = await db
     .from("sat_attempts")
-    .select("id, answers, correct, total, score_low, score_high, duration_sec, lead_id")
+    .select("id, test_id, answers, score_low, score_high, duration_sec, lead_id, details")
     .eq("id", req.attemptId)
-    .eq("test_id", RW_DIAGNOSTIC_ID)
     .maybeSingle();
-  if (error || !attempt) {
+  const attempt = data as AttemptRow | null;
+  const mode = attempt ? modeOfTestId(attempt.test_id) : null;
+  if (error || !attempt || !mode) {
     if (error) console.error("[sat] попытка не найдена:", error);
     return { ok: false, error: "Результат не найден. Пройди тест ещё раз." };
   }
 
   if (!attempt.lead_id) {
     try {
-      const minutes = attempt.duration_sec == null ? null : Math.max(1, Math.round(attempt.duration_sec / 60));
-      const comment =
-        `Мини-пробник SAT Reading & Writing: ${attempt.correct} из ${attempt.total}, ` +
-        `ориентировочно ${attempt.score_low}–${attempt.score_high}` +
-        (minutes ? `, время ${minutes} мин.` : ".");
-      const leadId = await insertSatLead(req, comment);
+      const leadId = await insertSatLead(req, leadComment(mode, attempt));
       const { error: linkError } = await db
         .from("sat_attempts")
         .update({ lead_id: leadId, unlocked_at: new Date().toISOString() })
@@ -123,6 +145,6 @@ export async function unlockSatReview(input: unknown): Promise<UnlockResult> {
     }
   }
 
-  const result = grade(rwDiagnostic, attempt.answers as Answers);
+  const result = grade(mode, sectionsFor(mode), attempt.answers);
   return { ok: true, review: result.review, skills: result.skills };
 }

@@ -2,15 +2,18 @@ import { z } from "zod";
 import { gradeOptions } from "@content/lead-form";
 import { parseContact } from "./bootcamp";
 
-const letter = z.enum(["A", "B", "C", "D"]);
 const gradeValues = gradeOptions.map((o) => o.value) as [string, ...string[]];
 
-/** Ответы: { "rw1-01": "A", … }. Неизвестные id отбрасываются при проверке. */
+/** Ответ: буква A–D или вписанное число (до 6 символов: цифры, точка, запятая, дробь, минус). */
+const answerValue = z.string().regex(/^(?:[ABCD]|-?[0-9.,/]{1,5})$/);
+
+/** Ответы: { "rw1-01": "A", "m1-02": "148", … }. Неизвестные id отбрасываются при проверке. */
 export const satAnswersSchema = z
-  .record(z.string().regex(/^[a-z0-9-]{1,20}$/), letter)
+  .record(z.string().regex(/^[a-z0-9-]{1,20}$/), answerValue)
   .refine((v) => Object.keys(v).length <= 100, "Слишком много ответов");
 
 export const satSubmitSchema = z.object({
+  mode: z.enum(["full", "rw", "math"]),
   answers: satAnswersSchema,
   durationSec: z.number().int().min(0).max(86400),
 });

@@ -143,7 +143,7 @@ NEXT_PUBLIC_SITE_URL=
 | 0 | CLAUDE.md, план, уточняющие вопросы | готово |
 | 1 | Дизайн-токены, базовые компоненты, лендинг `/` | готово |
 | 2 | Заявки (Supabase `leads`) + `/admin` для заявок | готово |
-| 3 | Бесплатные инструменты: эссе (ИИ), мини-тест SAT, калькулятор шансов | в работе: мини-пробник SAT RW готов |
+| 3 | Бесплатные инструменты: эссе (ИИ), мини-тест SAT, калькулятор шансов | в работе: мини-пробник SAT (RW + Math) готов |
 | 4 | Личный кабинет ученика `/dashboard` | — |
 | 5 | Панели учителя и админа, отчёт для родителя | — |
 | 6 | Запуск: SEO, аналитика, политика, README, Lighthouse 90+ | — |
@@ -158,7 +158,7 @@ NEXT_PUBLIC_SITE_URL=
 - Доступ к кабинету: `profiles.access` (`free` после регистрации → `active` выдаёт админ). Блокировка: `profiles.blocked_at` + бан в Supabase Auth.
 - Действия админа над пользователями — `src/app/admin/users/actions.ts`, каждое пишет в `admin_audit_log` через `audit()`.
 - Заявки буткэмпа: контакт — телефон **или** Telegram (`leads.telegram`), страна (`leads.country`), согласие на обработку ПД (`leads.pd_consent_at`). Схема — `src/lib/validation/bootcamp.ts`.
-- Мини-пробник SAT (`/tools/sat-mini`): задания — `src/lib/sat/rw-diagnostic.ts` (**только сервер**, ответы не уходят в браузер, клиенту — `toPublic()`), проверка — `grade()` в `src/lib/sat/grade.ts`, server actions — `src/app/tools/sat-mini/actions.ts`. Попытки — таблица `sat_attempts`; разбор открывается после контакта → заявка `source = sat-mini` с баллом в комментарии. Все задания оригинальные; новые модули — отдельными файлами в `src/lib/sat/`.
+- Мини-пробник SAT (`/tools/sat-mini`): режимы «полный» (RW + Math, балл из 1600), «только RW», «только Math». Задания — `src/lib/sat/rw-diagnostic.ts` и `math-diagnostic.ts` (**только сервер**, ответы не уходят в браузер; реестр разделов и `publicSections()` — `src/lib/sat/tests.ts`), проверка (включая вписываемые ответы Math) — `grade()` в `src/lib/sat/grade.ts`, server actions — `src/app/tools/sat-mini/actions.ts`. Попытки — таблица `sat_attempts`; разбор открывается после контакта → заявка `source = sat-mini` с баллом в комментарии. Все задания оригинальные; новые модули — отдельными файлами в `src/lib/sat/`.
 - Шаблоны писем Auth — `supabase/templates/*.html`, вставляются вручную: Authentication → Emails → Templates.
 
 ## Деплой
