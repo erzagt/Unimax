@@ -3,6 +3,7 @@ import type { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { leadRequestSchema, LeadStatus } from "@/lib/validation/lead";
 import type { BootcampLead } from "@/lib/validation/bootcamp";
+import type { SatUnlock } from "@/lib/validation/sat";
 
 /** Заявка как она хранится в таблице public.leads. */
 export type LeadRow = {
@@ -64,4 +65,26 @@ export async function insertBootcampLead(lead: BootcampLead) {
       pd_consent_at: now,
     });
   if (error) throw error;
+}
+
+/** Заявка из мини-пробника SAT. Возвращает id, чтобы привязать попытку. */
+export async function insertSatLead(lead: SatUnlock, comment: string) {
+  const now = new Date().toISOString();
+  const { data, error } = await createAdminClient()
+    .from("leads")
+    .insert({
+      name: lead.name,
+      phone: lead.contact.phone,
+      telegram: lead.contact.telegram,
+      grade: lead.grade,
+      section: "sat",
+      comment,
+      source: "sat-mini",
+      consent_at: now,
+      pd_consent_at: now,
+    })
+    .select("id")
+    .single();
+  if (error) throw error;
+  return data.id as string;
 }

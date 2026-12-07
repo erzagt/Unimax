@@ -14,7 +14,8 @@ import { Footer } from "@/components/layout/Footer";
  */
 
 export function generateStaticParams() {
-  return freeTools.map((t) => ({ tool: t.id }));
+  // sat-mini — отдельная страница (src/app/tools/sat-mini)
+  return freeTools.filter((t) => t.id !== "sat-mini").map((t) => ({ tool: t.id }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/tools/[tool]">): Promise<Metadata> {

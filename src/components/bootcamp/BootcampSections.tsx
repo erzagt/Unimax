@@ -320,34 +320,51 @@ export function BootcampApply({ form }: { form: ReactNode }) {
     <Section id="apply" eyebrow="Запись" title={apply.title} italic={apply.italic} description={apply.subtitle}>
       <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr] lg:items-start">
         {form}
-        <Card padding="lg">
-          <h3 className="text-lg font-semibold text-ink">Есть вопросы?</h3>
-          <p className="mt-2 text-[15px] leading-relaxed text-muted">
-            Напиши напрямую — ответим про программу, отбор и оплату.
-          </p>
-          <div className="mt-6 flex flex-col gap-3">
+        <div className="grid gap-4">
+          <Card padding="lg">
+            <h3 className="text-lg font-semibold text-ink">Есть вопросы?</h3>
+            <p className="mt-2 text-[15px] leading-relaxed text-muted">
+              Напиши напрямую — ответим про программу, отбор и оплату.
+            </p>
+            <div className="mt-6 flex flex-col gap-3">
+              <Button
+                href={site.contacts.telegramHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                iconLeft={<TelegramIcon className="size-5" />}
+              >
+                Telegram {site.contacts.telegramHandle}
+              </Button>
+              <Button
+                href={site.contacts.whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                variant="secondary"
+                iconLeft={<WhatsAppIcon className="size-5" />}
+              >
+                WhatsApp {site.contacts.phoneDisplay}
+              </Button>
+            </div>
+            <p className="mt-6 border-t border-line pt-4 text-sm text-muted">
+              {bootcamp.school.short} · {bootcamp.school.address}
+            </p>
+          </Card>
+          <Card padding="lg">
+            <Badge tone="sat">Бесплатно</Badge>
+            <h3 className="mt-4 text-lg font-semibold text-ink">Проверь себя до заявки</h3>
+            <p className="mt-2 text-[15px] leading-relaxed text-muted">
+              Мини-пробник SAT: 27 вопросов Reading &amp; Writing за 32 минуты. Балл — сразу, разбор — на русском.
+            </p>
             <Button
-              href={site.contacts.telegramHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              iconLeft={<TelegramIcon className="size-5" />}
-            >
-              Telegram {site.contacts.telegramHandle}
-            </Button>
-            <Button
-              href={site.contacts.whatsappHref}
-              target="_blank"
-              rel="noopener noreferrer"
+              href="/tools/sat-mini"
               variant="secondary"
-              iconLeft={<WhatsAppIcon className="size-5" />}
+              className="mt-6 w-full"
+              icon={<ArrowRight className="size-4" aria-hidden="true" />}
             >
-              WhatsApp {site.contacts.phoneDisplay}
+              Пройти пробник
             </Button>
-          </div>
-          <p className="mt-6 border-t border-line pt-4 text-sm text-muted">
-            {bootcamp.school.short} · {bootcamp.school.address}
-          </p>
-        </Card>
+          </Card>
+        </div>
       </div>
     </Section>
   );

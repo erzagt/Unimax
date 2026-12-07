@@ -15,11 +15,12 @@ export const freeTools: FreeTool[] = [
   {
     id: "sat-mini",
     href: "/tools/sat-mini",
-    title: "Мини-тест SAT",
-    description: "20 оригинальных вопросов в стиле SAT: Math и Reading & Writing. В конце — ориентировочный диапазон балла.",
+    title: "Мини-пробник SAT",
+    description:
+      "27 оригинальных вопросов Reading & Writing в формате цифрового SAT. В конце — ориентировочный балл и разбор каждого вопроса.",
     icon: "timer",
     tone: "sat",
-    meta: "25 минут",
+    meta: "32 минуты",
   },
   {
     id: "chances",

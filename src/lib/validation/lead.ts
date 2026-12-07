@@ -41,7 +41,7 @@ export const LEAD_SOURCES = {
   bootcamp: "Буткэмп",
   landing: "Лендинг (онлайн)",
   "essay-check": "Проверка эссе",
-  "sat-mini": "Мини-тест SAT",
+  "sat-mini": "Мини-пробник SAT",
   chances: "Калькулятор шансов",
 } as const;
 export type LeadSource = keyof typeof LEAD_SOURCES;

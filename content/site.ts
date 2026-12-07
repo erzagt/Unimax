@@ -30,6 +30,7 @@ export const site = {
     { label: "Программа", href: "/#program" },
     { label: "Цена", href: "/#price" },
     { label: "FAQ", href: "/#faq" },
+    { label: "Пробник SAT", href: "/tools/sat-mini" },
   ],
 
   cta: { label: "Подать заявку", href: "/#apply" },
