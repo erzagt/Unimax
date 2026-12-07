@@ -17,7 +17,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: `${site.name} — подготовка к поступлению в зарубежные вузы`,
+  title: `${site.name} — буткэмп по поступлению в зарубежные вузы · Семей`,
   description: site.description,
 };
 

@@ -4,6 +4,12 @@
 
 ## О проекте
 
+> **Сейчас (декабрь 2026) главная — лендинг очного буткэмпа в Семее** (`content/bootcamp.ts`,
+> `src/components/bootcamp/*`): 3 месяца (SAT → EC → эссе), 120 000 ₸, старт 1 января, набор до 29 декабря,
+> 10–15 мест, ведёт основатель Ерзат. В первую очередь для 10 класса. Заявки — `source = bootcamp`.
+> Онлайн-версия сайта (8 курсов, инструменты, наставники, пазл) **не удалена**: код в `src/components/sections/*`
+> и `content/*`, просто не выводится на главной.
+
 **UniMax** — образовательный стартап: подготовка учеников 9–10 классов к поступлению в зарубежные вузы.
 Четыре направления: **SAT**, **IELTS**, **EC** (внеклассные активности, extracurriculars) и **эссе**.
 
@@ -123,7 +129,7 @@ NEXT_PUBLIC_SITE_URL=
 
 Контакты (телефон/WhatsApp, Instagram, email) — в `content/site.ts`.
 
-## Курсы и цены (утверждено, ноябрь 2026)
+## Курсы и цены онлайн-версии (утверждено, ноябрь 2026; сейчас не на главной)
 
 - 8 курсов, по 2 на направление: SAT Intensive / SAT Pro, IELTS Base / IELTS 7.0+, EC Roadmap / Project Lab, Storytelling / Essay Review. Данные — `content/directions.ts`.
 - На сайте цены показываются как «от» (нижняя граница утверждённой вилки).
@@ -151,6 +157,7 @@ NEXT_PUBLIC_SITE_URL=
 - Rate limit — `rateLimit()` из `src/lib/rate-limit.ts` (Postgres-функция `rate_limit_hit`).
 - Доступ к кабинету: `profiles.access` (`free` после регистрации → `active` выдаёт админ). Блокировка: `profiles.blocked_at` + бан в Supabase Auth.
 - Действия админа над пользователями — `src/app/admin/users/actions.ts`, каждое пишет в `admin_audit_log` через `audit()`.
+- Заявки буткэмпа: контакт — телефон **или** Telegram (`leads.telegram`), страна (`leads.country`), согласие на обработку ПД (`leads.pd_consent_at`). Схема — `src/lib/validation/bootcamp.ts`.
 - Шаблоны писем Auth — `supabase/templates/*.html`, вставляются вручную: Authentication → Emails → Templates.
 
 ## Деплой

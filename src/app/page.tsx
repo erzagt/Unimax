@@ -1,13 +1,22 @@
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import { Hero } from "@/components/sections/Hero";
-import { RouteTimeline } from "@/components/sections/RouteTimeline";
-import { Directions } from "@/components/sections/Directions";
-import { FreeTools } from "@/components/sections/FreeTools";
-import { Mentors } from "@/components/sections/Mentors";
-import { Faq } from "@/components/sections/Faq";
-import { Apply } from "@/components/sections/Apply";
+import {
+  BootcampApply,
+  BootcampFaq,
+  BootcampFit,
+  BootcampFormat,
+  BootcampFounder,
+  BootcampHero,
+  BootcampPrice,
+  BootcampProgram,
+} from "@/components/bootcamp/BootcampSections";
+import { BootcampForm } from "@/components/bootcamp/BootcampForm";
 
+/**
+ * Главная = лендинг буткэмпа.
+ * Онлайн-версия (Hero с пазлом, курсы, инструменты, наставники) осталась
+ * в src/components/sections/* и content/* — её можно вернуть отдельной страницей.
+ */
 export default function HomePage() {
   return (
     <>
@@ -19,13 +28,14 @@ export default function HomePage() {
       </a>
       <Navbar />
       <main id="main">
-        <Hero />
-        <RouteTimeline />
-        <Directions />
-        <FreeTools />
-        <Mentors />
-        <Faq />
-        <Apply />
+        <BootcampHero />
+        <BootcampFit />
+        <BootcampProgram />
+        <BootcampFormat />
+        <BootcampFounder />
+        <BootcampPrice />
+        <BootcampFaq />
+        <BootcampApply form={<BootcampForm />} />
       </main>
       <Footer />
     </>

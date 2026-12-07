@@ -1,11 +1,13 @@
 import Link from "next/link";
-import { Mail, Phone } from "lucide-react";
+import { Mail, MapPin, Phone } from "lucide-react";
+import { bootcamp } from "@content/bootcamp";
 import { site } from "@content/site";
 import { Button, Container } from "@/components/ui";
-import { InstagramIcon, WhatsAppIcon } from "@/components/icons";
+import { InstagramIcon, TelegramIcon, WhatsAppIcon } from "@/components/icons";
 import { Logo } from "./Logo";
 
 const { contacts } = site;
+const linkCls = "inline-flex items-center gap-3 hover:text-white";
 
 export function Footer() {
   return (
@@ -17,14 +19,14 @@ export function Footer() {
               <Logo inverse />
               <p className="mt-5 text-[15px] leading-relaxed text-white/70">{site.description}</p>
               <Button
-                href={contacts.whatsappHref}
+                href={contacts.telegramHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 variant="inverse"
                 className="mt-8"
-                iconLeft={<WhatsAppIcon className="size-5" />}
+                iconLeft={<TelegramIcon className="size-5" />}
               >
-                Написать в WhatsApp
+                Написать в Telegram
               </Button>
             </div>
 
@@ -39,8 +41,13 @@ export function Footer() {
                   </li>
                 ))}
                 <li>
-                  <Link href="/auth/home" prefetch={false} className="text-[15px] text-white/85 hover:text-white">
-                    Личный кабинет
+                  <Link href="/privacy" className="text-[15px] text-white/85 hover:text-white">
+                    Политика конфиденциальности
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/auth/home" prefetch={false} className="text-sm text-white/60 hover:text-white">
+                    Войти в кабинет
                   </Link>
                 </li>
               </ul>
@@ -50,52 +57,46 @@ export function Footer() {
               <p className="text-xs font-medium tracking-[0.16em] text-white/60 uppercase">Контакты</p>
               <ul className="mt-5 flex flex-col gap-4 text-[15px] text-white/85">
                 <li>
-                  <a href={contacts.phoneHref} className="inline-flex items-center gap-3 hover:text-white">
-                    <Phone aria-hidden="true" className="size-4" />
-                    {contacts.phoneDisplay}
+                  <a href={contacts.telegramHref} target="_blank" rel="noopener noreferrer" className={linkCls}>
+                    <TelegramIcon className="size-4" />
+                    {contacts.telegramHandle}
                   </a>
                 </li>
                 <li>
-                  <a
-                    href={contacts.whatsappHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-3 hover:text-white"
-                  >
+                  <a href={contacts.whatsappHref} target="_blank" rel="noopener noreferrer" className={linkCls}>
                     <WhatsAppIcon className="size-4" />
                     WhatsApp
                   </a>
                 </li>
                 <li>
-                  {contacts.instagramHref ? (
-                    <a
-                      href={contacts.instagramHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-3 hover:text-white"
-                    >
-                      <InstagramIcon className="size-4" />
-                      {contacts.instagramHandle}
-                    </a>
-                  ) : (
-                    <span className="inline-flex items-center gap-3">
-                      <InstagramIcon className="size-4" />
-                      {contacts.instagramHandle}
-                    </span>
-                  )}
+                  <a href={contacts.phoneHref} className={linkCls}>
+                    <Phone aria-hidden="true" className="size-4" />
+                    {contacts.phoneDisplay}
+                  </a>
                 </li>
-                <li>
-                  {contacts.emailHref ? (
-                    <a href={contacts.emailHref} className="inline-flex items-center gap-3 hover:text-white">
+                {contacts.instagramHref && contacts.instagramHandle && (
+                  <li>
+                    <a href={contacts.instagramHref} target="_blank" rel="noopener noreferrer" className={linkCls}>
+                      <InstagramIcon className="size-4" />
+                      {contacts.instagramHandle}
+                    </a>
+                  </li>
+                )}
+                {contacts.emailHref && contacts.email && (
+                  <li>
+                    <a href={contacts.emailHref} className={linkCls}>
                       <Mail aria-hidden="true" className="size-4" />
                       {contacts.email}
                     </a>
-                  ) : (
-                    <span className="inline-flex items-center gap-3">
-                      <Mail aria-hidden="true" className="size-4" />
-                      {contacts.email}
-                    </span>
-                  )}
+                  </li>
+                )}
+                <li className="flex items-start gap-3 text-white/70">
+                  <MapPin aria-hidden="true" className="mt-1 size-4 shrink-0" />
+                  <span>
+                    {bootcamp.school.short}
+                    <br />
+                    {bootcamp.school.address}
+                  </span>
                 </li>
               </ul>
             </div>
@@ -103,7 +104,7 @@ export function Footer() {
 
           <div className="mt-14 flex flex-col gap-3 border-t border-white/15 pt-6 text-sm text-white/60 sm:flex-row sm:justify-between">
             <p>© {site.name}. Все права защищены.</p>
-            <p>Поступление без паники.</p>
+            <p>Не гарантируем поступление — даём систему подготовки.</p>
           </div>
         </Container>
       </div>

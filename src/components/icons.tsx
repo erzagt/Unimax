@@ -59,3 +59,12 @@ export function InstagramIcon(props: SVGProps<SVGSVGElement>) {
     </svg>
   );
 }
+
+/** Логотип Telegram. */
+export function TelegramIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
+      <path d="M21.94 4.3 18.7 19.6c-.24 1.08-.88 1.35-1.78.84l-4.93-3.63-2.38 2.29c-.26.26-.48.48-.99.48l.35-5.02 9.14-8.26c.4-.35-.09-.55-.62-.2l-11.3 7.12-4.87-1.52c-1.06-.33-1.08-1.06.22-1.57l19.04-7.34c.88-.33 1.65.2 1.36 1.51Z" />
+    </svg>
+  );
+}

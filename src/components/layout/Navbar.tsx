@@ -12,9 +12,10 @@ import { useAccount } from "./useAccount";
 export function Navbar() {
   const [open, setOpen] = useState(false);
   const account = useAccount();
+  // «Войти» для гостей — в футере; в шапке показываем только вошедшим
   const accountLink = account.signedIn
     ? { href: "/auth/home", label: account.isAdmin ? "Админка" : "Кабинет" }
-    : { href: site.login.href, label: site.login.label };
+    : null;
 
   useEffect(() => {
     if (!open) return;
@@ -50,16 +51,19 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Button
-            href={accountLink.href}
-            variant={account.signedIn ? "secondary" : "ghost"}
-            size="sm"
-            iconLeft={<UserRound className="size-4" aria-hidden="true" />}
-            className="hidden sm:inline-flex"
-          >
-            {accountLink.label}
-          </Button>
-          <Button href={site.cta.href} size="sm" icon={<ArrowUpRight className="size-4" aria-hidden="true" />} className="hidden sm:inline-flex">
+          {accountLink && (
+            <Button
+              href={accountLink.href}
+              variant="secondary"
+              size="sm"
+              iconLeft={<UserRound className="size-4" aria-hidden="true" />}
+              className="hidden sm:inline-flex"
+            >
+              {accountLink.label}
+            </Button>
+          )}
+          {/* Кнопка заявки видна всегда, в том числе на телефоне */}
+          <Button href={site.cta.href} size="sm" icon={<ArrowUpRight className="size-4" aria-hidden="true" />}>
             {site.cta.label}
           </Button>
           <button
@@ -105,16 +109,18 @@ export function Navbar() {
           >
             {site.cta.label}
           </Button>
-          <Button
-            href={accountLink.href}
-            variant="secondary"
-            onClick={() => setOpen(false)}
-            className="mt-3 w-full"
-            size="lg"
-            iconLeft={<UserRound className="size-4" aria-hidden="true" />}
-          >
-            {accountLink.label}
-          </Button>
+          {accountLink && (
+            <Button
+              href={accountLink.href}
+              variant="secondary"
+              onClick={() => setOpen(false)}
+              className="mt-3 w-full"
+              size="lg"
+              iconLeft={<UserRound className="size-4" aria-hidden="true" />}
+            >
+              {accountLink.label}
+            </Button>
+          )}
         </Container>
       </div>
     </header>
