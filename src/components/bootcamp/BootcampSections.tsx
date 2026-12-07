@@ -242,7 +242,7 @@ export function BootcampFounder() {
         <div>
           <h3 className="font-serif text-4xl font-medium text-ink">{founder.name}</h3>
           <p className="mt-1 text-[15px] text-muted">{founder.role}</p>
-          <dl className="mt-6 grid grid-cols-3 gap-3">
+          <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {founder.facts.map((f) => (
               <div key={f.label} className="rounded-2xl border border-line p-3 sm:p-4">
                 <dt className="text-xs text-muted sm:text-sm">{f.label}</dt>
