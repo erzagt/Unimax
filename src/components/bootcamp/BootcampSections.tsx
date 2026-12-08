@@ -47,17 +47,13 @@ export function BootcampHero() {
     <section aria-labelledby="hero-title" className="relative overflow-hidden">
       <Container className="grid gap-10 pt-8 pb-14 sm:pt-12 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:gap-14 lg:pt-16 lg:pb-20">
         <div>
-          <p className="flex items-center gap-3 text-xs font-medium tracking-[0.16em] text-muted uppercase">
-            <span aria-hidden="true" className="h-px w-8 bg-line-strong" />
-            {hero.eyebrow}
-          </p>
           <Heading
             as="h1"
             id="hero-title"
             title={hero.title}
             italic={hero.italic}
             breakBeforeItalic
-            className="mt-5 text-[2.6rem] leading-[1.02] tracking-[-0.03em] sm:text-6xl lg:text-[4.4rem]"
+            className="text-[2.6rem] leading-[1.02] tracking-[-0.03em] sm:text-6xl lg:text-[4.4rem]"
           />
           <p className="mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">{hero.subtitle}</p>
 

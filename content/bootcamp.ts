@@ -18,7 +18,6 @@ export const bootcamp = {
   seatsMax: 15,
 
   hero: {
-    eyebrow: "Очный буткэмп · Семей",
     title: "SAT, активности и эссе —",
     italic: "за 3 месяца.",
     subtitle:
