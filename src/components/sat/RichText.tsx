@@ -1,10 +1,10 @@
 import { Fragment, type ReactNode } from "react";
 
-const TOKEN = /(<frac>.*?<\/frac>|<u>.*?<\/u>|<i>.*?<\/i>|<sup>.*?<\/sup>|_{4,})/g;
+const TOKEN = /(<frac>.*?<\/frac>|<u>.*?<\/u>|<i>.*?<\/i>|<sup>.*?<\/sup>|<sub>.*?<\/sub>|_{4,})/g;
 
 /**
  * Рендерит простую разметку заданий без dangerouslySetInnerHTML:
- * <u>…</u> — подчёркнуто, <i>…</i> — курсив, <sup>…</sup> — степень,
+ * <u>…</u> — подчёркнуто, <i>…</i> — курсив, <sup>…</sup> — степень, <sub>…</sub> — индекс,
  * <frac>числитель|знаменатель</frac> — дробь, ______ — пропуск.
  */
 export function RichText({ text }: { text: string }) {
@@ -38,6 +38,7 @@ function render(text: string): ReactNode[] {
       }
       if (part.startsWith("<i>")) return <i key={i}>{part.slice(3, -4)}</i>;
       if (part.startsWith("<sup>")) return <sup key={i}>{part.slice(5, -6)}</sup>;
+      if (part.startsWith("<sub>")) return <sub key={i}>{part.slice(5, -6)}</sub>;
       if (/^_{4,}$/.test(part)) {
         return (
           <span key={i} className="mx-0.5 inline-block w-16 border-b-2 border-ink align-baseline" role="img" aria-label="пропуск">

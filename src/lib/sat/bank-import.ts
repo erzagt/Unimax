@@ -172,8 +172,10 @@ function splitBlocks(lines: string[]): { blocks: Block[]; keyLines: string[] } {
     if (h) {
       const n = Number(h[1] ?? h[2] ?? h[3]);
       const explicit = Boolean(h[1]);
-      // «2.» внутри текста — не новый вопрос, если номер не следующий и у текущего ещё нет вариантов/ответа
-      if (!cur || explicit || n === lastN + 1 || hasChoicesOrAnswer(cur)) {
+      // «2.» внутри текста — не новый вопрос, если номер не следующий и у текущего ещё нет вариантов/ответа.
+      // Номер первой строкой после «---» — всегда заголовок (нумерация может идти не с 1).
+      const fresh = !cur || !cur.lines.some((l) => l.trim());
+      if (fresh || explicit || n === lastN + 1 || hasChoicesOrAnswer(cur!)) {
         if (cur && cur.lines.some((l) => l.trim())) blocks.push(cur);
         cur = { n, lines: h[4] ? [h[4]] : [] };
         lastN = n;
@@ -223,6 +225,8 @@ const LABEL_LINE_RE = /^(?:text|текст)\s*\d\s*:?$/i;
 
 /** Склеивает строки, разорванные при копировании из PDF. Маркеры «• » и «Text 1» — с новой строки. */
 function unwrap(lines: string[]): string {
+  // Стихи: от трёх строк, и каждая следующая начинается с заглавной — переносы сохраняем
+  if (lines.length >= 3 && lines.slice(1).every((l) => /^[\p{Lu}"“«'‘(\[]/u.test(l))) return lines.join("\n");
   return lines.reduce(
     (acc, l, i) => (i === 0 ? l : KEEP_BREAK_RE.test(l) || LABEL_LINE_RE.test(lines[i - 1]) ? `${acc}\n${l}` : `${acc} ${l}`),
     "",
