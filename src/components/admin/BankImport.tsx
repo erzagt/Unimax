@@ -7,14 +7,24 @@ import { ActionStatus } from "@/components/admin/ActionForm";
 import { useFormAction } from "@/components/cabinet/useFormAction";
 import { QuestionPanel, Stimulus, hasStimulus } from "@/components/sat/QuestionView";
 import { importQuestions } from "@/app/admin/bank/actions";
-import { DIFFICULTY_LABELS, DOMAIN_SKILLS, SECTION_DOMAINS, type Difficulty } from "@/lib/sat/bank-shared";
+import {
+  DIFFICULTY_LABELS,
+  DOMAIN_SKILLS,
+  MODULE_LABELS,
+  MODULES,
+  SECTION_DOMAINS,
+  SECTION_LIMITS,
+  type Difficulty,
+  type ModuleId,
+} from "@/lib/sat/bank-shared";
 import { IMPORT_EXAMPLE, parseImport, type ImportDraft, type ImportItem } from "@/lib/sat/bank-import";
 import { DOMAIN_LABELS, LETTERS, SKILL_LABELS, type Domain, type PublicQuestion, type SectionId, type Skill } from "@/lib/sat/types";
 import { cn } from "@/lib/utils";
 
-type Meta = { domain: Domain; skill: Skill; difficulty: Difficulty };
+type Meta = { domain: Domain; skill: Skill; difficulty: Difficulty; module: ModuleId };
 
 const FORMAT_HELP: [string, string][] = [
+  ["=== BASELINE ===  === EASY ===  === HARD ===", "метки модулей: модуль 1 и лёгкий/сложный модуль 2; нумерация в каждом своя"],
   ["1.  или  Question 1", "начало вопроса (или разделитель ---)"],
   ["текст, пустая строка, вопрос", "последний абзац перед вариантами — вопрос, всё выше — текст (passage)"],
   ["A) … B) … C) … D) …", "варианты: каждый с новой строки или все в одну; подходят A) A. (A)"],
@@ -33,14 +43,29 @@ function plain(text: string) {
     .trim();
 }
 
-export function QuestionImport({ mockId, section, taken }: { mockId: string; section: SectionId; taken: number }) {
+export function QuestionImport({
+  mockId,
+  section,
+  taken,
+  initialModule,
+}: {
+  mockId: string;
+  section: SectionId;
+  /** Сколько вопросов уже в каждом модуле. */
+  taken: Record<ModuleId, number>;
+  initialModule: ModuleId;
+}) {
   const { state, pending, form } = useFormAction(importQuestions);
-  const limit = section === "rw" ? 27 : 22;
-  const free = limit - taken;
+  const limit = SECTION_LIMITS[section];
   const firstDomain = SECTION_DOMAINS[section][0];
 
   const [text, setText] = useState("");
-  const [defaults, setDefaults] = useState<Meta>({ domain: firstDomain, skill: DOMAIN_SKILLS[firstDomain][0], difficulty: "medium" });
+  const [defaults, setDefaults] = useState<Meta>({
+    domain: firstDomain,
+    skill: DOMAIN_SKILLS[firstDomain][0],
+    difficulty: "medium",
+    module: initialModule,
+  });
   const [overrides, setOverrides] = useState<Record<number, Partial<Meta>>>({});
   const deferred = useDeferredValue(text);
   const parsed = useMemo(() => parseImport(deferred, section), [deferred, section]);
@@ -51,7 +76,12 @@ export function QuestionImport({ mockId, section, taken }: { mockId: string; sec
     const domain = o.domain ?? d.domain ?? defaults.domain;
     const fromText = d.skill && DOMAIN_SKILLS[domain].includes(d.skill) ? d.skill : null;
     const fallback = DOMAIN_SKILLS[domain].includes(defaults.skill) ? defaults.skill : DOMAIN_SKILLS[domain][0];
-    return { domain, skill: o.skill ?? fromText ?? fallback, difficulty: o.difficulty ?? d.difficulty ?? defaults.difficulty };
+    return {
+      domain,
+      skill: o.skill ?? fromText ?? fallback,
+      difficulty: o.difficulty ?? d.difficulty ?? defaults.difficulty,
+      module: o.module ?? d.module ?? defaults.module,
+    };
   }
 
   // Ошибки «тема/навык не найдены» снимаются, когда выбрано вручную
@@ -68,7 +98,14 @@ export function QuestionImport({ mockId, section, taken }: { mockId: string; sec
     explanation: d.explanation,
     ...metaOf(d, i),
   }));
-  const tooMany = drafts.length > free;
+  // Группы по модулям: сколько вопросов идёт в каждый и хватает ли мест
+  const groups = MODULES.map((m) => ({
+    module: m,
+    rows: drafts.map((d, i) => ({ d, i })).filter(({ i }) => items[i].module === m),
+    free: limit - taken[m],
+  })).filter((g) => g.rows.length > 0);
+  const overflow = groups.filter((g) => g.rows.length > g.free);
+  const tooMany = overflow.length > 0;
   const canSubmit = drafts.length > 0 && bad === 0 && !tooMany && !pending;
   const stale = text !== deferred;
 
@@ -141,6 +178,14 @@ export function QuestionImport({ mockId, section, taken }: { mockId: string; sec
           <fieldset className="grid gap-3 rounded-card border border-line/70 bg-surface p-4 shadow-soft">
             <legend className="px-1 text-sm font-medium text-ink">Если в тексте не указано</legend>
             <Select
+              name="defaultModule"
+              id="import-module"
+              label="Модуль"
+              value={defaults.module}
+              onChange={(e) => setDefaults({ ...defaults, module: e.target.value as ModuleId })}
+              options={MODULES.map((m) => ({ value: m, label: `${MODULE_LABELS[m]} · занято ${taken[m]}/${limit}` }))}
+            />
+            <Select
               name="defaultDomain"
               id="import-domain"
               label="Тема"
@@ -185,7 +230,6 @@ export function QuestionImport({ mockId, section, taken }: { mockId: string; sec
             </h2>
             <p className="text-sm text-muted" aria-live="polite">
               {bad > 0 ? <span className="font-medium text-danger">С ошибками: {bad}</span> : drafts.length > 0 && "Ошибок нет"}
-              {" · "}свободно мест: {free} из {limit}
             </p>
           </div>
           {drafts.length === 0 && (
@@ -193,11 +237,29 @@ export function QuestionImport({ mockId, section, taken }: { mockId: string; sec
               Не нашли ни одного вопроса. Пронумеруйте их («1.», «2.») или разделите строкой «---».
             </Card>
           )}
-          <ol className="grid gap-3">
-            {drafts.map((d, i) => (
-              <DraftCard key={i} d={d} index={i} position={taken + i + 1} section={section} meta={metaOf(d, i)} onMeta={setMeta} />
-            ))}
-          </ol>
+          {groups.map((g) => (
+            <div key={g.module} className="grid gap-3">
+              <h3 className="mt-2 flex flex-wrap items-baseline gap-x-3 text-lg font-semibold text-ink">
+                {MODULE_LABELS[g.module]}
+                <span className={cn("text-sm font-normal", g.rows.length > g.free ? "font-medium text-danger" : "text-muted")}>
+                  {g.rows.length} {g.rows.length > g.free ? `— а свободно только ${g.free}` : `из ${g.free} свободных`}
+                </span>
+              </h3>
+              <ol className="grid gap-3">
+                {g.rows.map(({ d, i }, k) => (
+                  <DraftCard
+                    key={i}
+                    d={d}
+                    index={i}
+                    position={taken[g.module] + k + 1}
+                    section={section}
+                    meta={metaOf(d, i)}
+                    onMeta={setMeta}
+                  />
+                ))}
+              </ol>
+            </div>
+          ))}
         </section>
       )}
 
@@ -207,11 +269,11 @@ export function QuestionImport({ mockId, section, taken }: { mockId: string; sec
         </Button>
         <p className="text-sm text-muted">
           {tooMany
-            ? `В разделе свободно ${free} — уберите лишние ${drafts.length - free}.`
+            ? `Не хватает мест: ${overflow.map((g) => `${MODULE_LABELS[g.module]} — лишних ${g.rows.length - g.free}`).join(", ")}.`
             : bad > 0
               ? "Исправьте вопросы с ошибками в тексте выше."
               : drafts.length > 0
-                ? "Вопросы встанут в конец раздела. Потом их можно править по одному."
+                ? "Вопросы встанут в конец своих модулей. Потом их можно править по одному."
                 : null}
         </p>
         <ActionStatus state={state} pending={pending} />
@@ -255,7 +317,7 @@ function DraftCard({
           <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-ink text-sm font-semibold text-white tabular-nums">
             {position}
           </span>
-          {d.n !== index + 1 && <span className="text-xs text-muted">в тексте № {d.n}</span>}
+          {d.n !== position && <span className="text-xs text-muted">в тексте № {d.n}</span>}
           {d.choices ? <Badge tone="outline">A–D</Badge> : <Badge tone="outline">вписать ответ</Badge>}
           {d.passage && <Badge tone="neutral">есть текст</Badge>}
           {!d.explanation && <span className="text-xs text-muted">без разбора</span>}
@@ -297,7 +359,15 @@ function DraftCard({
           )
         )}
 
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <Select
+            name={`${id}-module`}
+            id={`${id}-module`}
+            label="Модуль"
+            value={meta.module}
+            onChange={(e) => onMeta(index, { module: e.target.value as ModuleId })}
+            options={MODULES.map((m) => ({ value: m, label: MODULE_LABELS[m] }))}
+          />
           <Select
             name={`${id}-domain`}
             id={`${id}-domain`}

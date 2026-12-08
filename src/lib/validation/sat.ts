@@ -52,6 +52,17 @@ export const mockSubmitSchema = z.object({
   mode: z.enum(["full", "rw", "math"]),
   answers: z
     .record(z.uuid(), answerValue)
-    .refine((v) => Object.keys(v).length <= 100, "Слишком много ответов"),
+    .refine((v) => Object.keys(v).length <= 120, "Слишком много ответов"),
   durationSec: z.number().int().min(0).max(86400),
+});
+
+/** Конец модуля 1 адаптивного раздела: ответы модуля 1 → вопросы модуля 2. */
+export const mockModuleSchema = z.object({
+  mockId: z.uuid(),
+  assignmentId: z.uuid().nullable(),
+  mode: z.enum(["full", "rw", "math"]),
+  section: z.enum(["rw", "math"]),
+  answers: z
+    .record(z.uuid(), answerValue)
+    .refine((v) => Object.keys(v).length <= 120, "Слишком много ответов"),
 });

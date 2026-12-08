@@ -38,18 +38,27 @@ export function MockIntro({ mock, sections, onStart }: Props) {
   const byId = new Map(sections.map((s) => [s.id, s]));
   const stats = (m: Mode) => {
     const list = MODE_SECTIONS[m].map((id) => byId.get(id)).filter((s) => s !== undefined);
+    const count = (s: PublicSection) => s.questions.length + (s.module2 ?? 0);
+    const mins = (s: PublicSection) => s.minutes * (s.module2 ? 2 : 1);
     return {
-      questions: list.reduce((a, s) => a + s.questions.length, 0),
-      minutes: list.reduce((a, s) => a + s.minutes, 0),
-      parts: list.map((s) => `${s.title}: ${s.questions.length} ${plural(s.questions.length, ["вопрос", "вопроса", "вопросов"])}, ${s.minutes} мин`),
+      questions: list.reduce((a, s) => a + count(s), 0),
+      minutes: list.reduce((a, s) => a + mins(s), 0),
+      parts: list.map((s) =>
+        s.module2
+          ? `${s.title}: 2 модуля по ${s.questions.length} ${plural(s.questions.length, ["вопросу", "вопроса", "вопросов"])} и ${s.minutes} мин`
+          : `${s.title}: ${s.questions.length} ${plural(s.questions.length, ["вопрос", "вопроса", "вопросов"])}, ${s.minutes} мин`,
+      ),
     };
   };
   const homework = mock.assignmentId !== null;
   const current = stats(mode);
+  const adaptive = MODE_SECTIONS[mode].some((id) => byId.get(id)?.module2);
 
   const rules = [
-    "Формат — как первый модуль цифрового SAT. Вопросы на английском. В Math часть ответов вписывается, калькулятор разрешён — свой или Desmos.",
-    "Таймер не останавливается: когда время выйдет, раздел завершится сам. Между разделами — перерыв без таймера.",
+    adaptive
+      ? "Формат — как цифровой SAT: в разделе два модуля, и второй легче или сложнее в зависимости от того, как прошёл первый. Вопросы на английском. В Math часть ответов вписывается, калькулятор разрешён — свой или Desmos."
+      : "Формат — как первый модуль цифрового SAT. Вопросы на английском. В Math часть ответов вписывается, калькулятор разрешён — свой или Desmos.",
+    "Таймер не останавливается: когда время выйдет, модуль завершится сам. Между модулями и разделами — пауза без таймера.",
     "Можно отмечать вопросы и возвращаться к ним. Если случайно обновишь страницу, прогресс в этой вкладке сохранится.",
     homework
       ? "Это домашка: сдать можно один раз, результат сразу появится в задании и у наставника."

@@ -5,7 +5,8 @@ import { Badge, Card, Container, Heading } from "@/components/ui";
 import { AdminFrame, type AdminAuth } from "@/components/admin/AdminFrame";
 import { MockForm } from "@/components/admin/BankForms";
 import { mockCounts } from "@/lib/sat/bank";
-import { MOCK_COLUMNS, SECTION_LIMITS, type Mock } from "@/lib/sat/bank-shared";
+import { emptyCounts, MOCK_COLUMNS, SECTION_LIMITS, sectionShape, type Mock, type SectionCounts } from "@/lib/sat/bank-shared";
+import type { SectionId } from "@/lib/sat/types";
 import { formatDateTime } from "@/lib/cabinet/shared";
 
 export const metadata: Metadata = {
@@ -26,14 +27,15 @@ async function Bank({ auth }: { auth: AdminAuth }) {
     <Container className="py-8 sm:py-10">
       <Heading as="h1" title="Банк" italic="вопросов" className="text-4xl sm:text-5xl" />
       <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">
-        Пробник = Reading and Writing ({SECTION_LIMITS.rw} вопросов) и/или Math ({SECTION_LIMITS.math}), как первый модуль
-        цифрового SAT. Готовый пробник публикуется, после этого его можно задать домашкой во вкладке «Обучение» или открыть
-        оплатившим ученикам как тренировку. Вопросы только оригинальные — не копируйте материалы College Board.
+        Пробник = Reading and Writing и/или Math. Модуль 1 (baseline) — {SECTION_LIMITS.rw} вопросов в RW и{" "}
+        {SECTION_LIMITS.math} в Math. Добавьте к нему лёгкий и сложный модуль 2 того же размера — и раздел станет адаптивным,
+        как цифровой SAT. Готовый пробник публикуется, после этого его можно задать домашкой во вкладке «Обучение» или
+        открыть оплатившим ученикам как тренировку. Вопросы только оригинальные — не копируйте материалы College Board.
       </p>
 
       {error && (
         <p role="alert" className="mt-6 text-sm text-danger">
-          Не удалось загрузить пробники. Выполните в Supabase миграцию 20261212000001_question_bank.sql.
+          Не удалось загрузить пробники. Выполните в Supabase миграции 20261212000001_question_bank.sql и 20261213000001_adaptive_mocks.sql.
         </p>
       )}
 
@@ -48,7 +50,7 @@ async function Bank({ auth }: { auth: AdminAuth }) {
 
       <ul className="mt-8 grid gap-3">
         {mocks.map((m) => {
-          const c = counts.get(m.id) ?? { rw: 0, math: 0 };
+          const c = counts.get(m.id) ?? emptyCounts();
           return (
             <li key={m.id}>
               <Link
@@ -65,7 +67,7 @@ async function Bank({ auth }: { auth: AdminAuth }) {
                     </div>
                     <p className="mt-2 font-medium text-ink">{m.title}</p>
                     <p className="text-xs text-muted">
-                      RW {c.rw}/{SECTION_LIMITS.rw} · Math {c.math}/{SECTION_LIMITS.math} · изменён {formatDateTime(m.updated_at)}
+                      RW {countLabel("rw", c.rw)} · Math {countLabel("math", c.math)} · изменён {formatDateTime(m.updated_at)}
                     </p>
                   </div>
                   <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-muted" />
@@ -77,4 +79,12 @@ async function Bank({ auth }: { auth: AdminAuth }) {
       </ul>
     </Container>
   );
+}
+
+/** «27/27 · адаптивный» или «12/27» по модулю 1 и модулям 2. */
+function countLabel(s: SectionId, c: SectionCounts) {
+  const n = SECTION_LIMITS[s];
+  if (sectionShape(s, c) === "adaptive") return `${n}+${n}+${n} · адаптивный`;
+  const extra = c.easy + c.hard > 0 ? ` (+ модуль 2: лёгкий ${c.easy}/${n}, сложный ${c.hard}/${n})` : "";
+  return `${c.m1}/${n}${extra}`;
 }

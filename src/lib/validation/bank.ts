@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { DOMAIN_SKILLS, IMAGE_PATH_RE, SECTION_DOMAINS } from "@/lib/sat/bank-shared";
+import { DOMAIN_SKILLS, IMAGE_PATH_RE, MODULES, SECTION_DOMAINS } from "@/lib/sat/bank-shared";
 import { parseNumeric, SPR_PATTERN } from "@/lib/sat/score";
 import type { Domain, Skill } from "@/lib/sat/types";
 
@@ -12,12 +12,27 @@ const minutes = z.coerce
   .min(1, "Минимум 1 минута")
   .max(180, "Максимум 180 минут");
 
+/** Порог для сложного модуля 2: пусто — значение по умолчанию. */
+const threshold = (max: number) =>
+  z
+    .union([
+      z.literal(""),
+      z.coerce
+        .number({ error: "Укажите число" })
+        .int("Целое число")
+        .min(1, "Минимум 1")
+        .max(max, `Максимум ${max}`),
+    ])
+    .transform((v) => (v === "" ? null : v));
+
 export const mockSchema = z.object({
   id: z.union([z.uuid(), z.literal("")]).transform((v) => v || null),
   title: text(1, 200, "Назовите пробник"),
   description: z.string().trim().max(2000, "Не больше 2000 символов"),
   rwMinutes: minutes,
   mathMinutes: minutes,
+  rwThreshold: threshold(27),
+  mathThreshold: threshold(22),
 });
 
 export const mockFlagSchema = z.object({
@@ -34,6 +49,7 @@ export const questionSchema = z
     id: z.union([z.uuid(), z.literal("")]).transform((v) => v || null),
     mockId: z.uuid(),
     section: z.enum(["rw", "math"]),
+    module: z.enum(MODULES),
     domain: z.string(),
     skill: z.string(),
     difficulty: z.enum(["easy", "medium", "hard"]),
@@ -95,12 +111,13 @@ export const importItemSchema = z.object({
   domain: z.string(),
   skill: z.string(),
   difficulty: z.enum(["easy", "medium", "hard"]),
+  module: z.enum(MODULES),
 });
 
 export const importSchema = z.object({
   mockId: z.uuid(),
   section: z.enum(["rw", "math"]),
-  items: z.array(importItemSchema).min(1, "Нет вопросов для импорта").max(27, "Слишком много вопросов"),
+  items: z.array(importItemSchema).min(1, "Нет вопросов для импорта").max(81, "Слишком много вопросов"),
 });
 
 /** Вопрос импорта → поля обычной формы вопроса (чтобы проверить его questionSchema). */
@@ -110,6 +127,7 @@ export function importItemToForm(item: z.infer<typeof importItemSchema>, mockId:
     id: "",
     mockId,
     section,
+    module: item.module,
     domain: item.domain,
     skill: item.skill,
     difficulty: item.difficulty,

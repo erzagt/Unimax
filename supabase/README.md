@@ -18,6 +18,8 @@
    Наставник видит работы учеников только по своим направлениям; назначаются в Админка → Пользователи → карточка учителя.
    Затем — `20261212000001_question_bank.sql`: банк вопросов SAT (`mocks`, `mock_questions`), пробники как домашка
    (`assignments.mock_id`), попытки (`sat_attempts.mock_id`) и бакет Storage `sat-images` для картинок к вопросам.
+   Затем — `20261213000001_adaptive_mocks.sql`: адаптивные пробники — модуль 1 и лёгкий/сложный модуль 2
+   (`mock_questions.module`), порог перехода (`mocks.rw_threshold`, `mocks.math_threshold`).
 
 ## 3. Ссылки для входа
 **Authentication → URL Configuration**:

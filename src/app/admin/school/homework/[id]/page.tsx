@@ -135,6 +135,9 @@ async function AssignmentView({ auth, id }: { auth: AdminAuth; id: string }) {
                     {(at.details?.sections ?? []).map((sec) => (
                       <td key={sec.section} className="px-4 py-3 text-ink tabular-nums">
                         {sec.correct}/{sec.total}
+                        {sec.route && (
+                          <span className="block text-xs text-muted">модуль 2: {sec.route === "hard" ? "сложный" : "лёгкий"}</span>
+                        )}
                       </td>
                     ))}
                     <td className="px-4 py-3 font-semibold text-ink tabular-nums">

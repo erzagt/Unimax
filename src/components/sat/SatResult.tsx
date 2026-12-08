@@ -6,7 +6,7 @@ import { AlertCircle, ArrowRight, Check, Loader2, Lock, RotateCcw, X } from "luc
 import { gradeOptions } from "@content/lead-form";
 import { site } from "@content/site";
 import { unlockSatReview, type UnlockResult } from "@/app/tools/sat-mini/actions";
-import type { PublicQuestion, PublicSection } from "@/lib/sat/types";
+import type { PublicQuestion, PublicSection, Route } from "@/lib/sat/types";
 import { DOMAIN_LABELS, DOMAIN_RU, LETTERS, SECTION_TITLES, SKILL_LABELS } from "@/lib/sat/types";
 import type { ReviewItem, SkillStat } from "@/lib/sat/score";
 import { satUnlockSchema } from "@/lib/validation/sat";
@@ -89,13 +89,15 @@ export function SatResult({ sections, finished, onUnlocked, onRestart, cabinet, 
                         ≈ {s.range.low}–{s.range.high}
                       </dd>
                     )}
+                    {s.route && <dd className="text-xs text-white/70">модуль 2: {s.route === "hard" ? "сложный" : "лёгкий"}</dd>}
                   </div>
                 ))}
               </dl>
             </div>
             <p className="mt-6 border-t border-white/15 pt-5 text-xs leading-relaxed text-white/70">
-              Это грубая оценка по одному модулю каждого раздела. На настоящем SAT модули адаптивные, а итог считается по
-              шкале College Board, поэтому реальный балл может отличаться.
+              {summary.sections.some((s) => s.route)
+                ? "Оценка по двум модулям: после сложного модуля 2 потолок выше, после лёгкого — ниже. Это наше приближение, а не шкала College Board, поэтому реальный балл может отличаться."
+                : "Это грубая оценка по одному модулю каждого раздела. На настоящем SAT модули адаптивные, а итог считается по шкале College Board, поэтому реальный балл может отличаться."}
             </p>
           </Card>
 
@@ -348,6 +350,17 @@ function UnlockForm({ attemptId, onUnlocked }: { attemptId: string | null; onUnl
   );
 }
 
+/** Вопросы раздела по модулям (у адаптивного — модуль 1 и доставшийся модуль 2). */
+function modulesOf(section: PublicSection, route: Route | undefined): { label: string | null; questions: PublicQuestion[] }[] {
+  const m2 = section.module2 ?? 0;
+  if (!m2 || section.questions.length <= m2) return [{ label: null, questions: section.questions }];
+  const cut = section.questions.length - m2;
+  return [
+    { label: "Модуль 1", questions: section.questions.slice(0, cut) },
+    { label: `Модуль 2${route ? ` · ${route === "hard" ? "сложный" : "лёгкий"}` : ""}`, questions: section.questions.slice(cut) },
+  ];
+}
+
 /** Слабые темы и разбор каждого вопроса. */
 function Review({ sections, finished, unlocked }: { sections: PublicSection[]; finished: Finished; unlocked: Unlocked }) {
   const byId = new Map(unlocked.review.map((r) => [r.id, r]));
@@ -380,11 +393,16 @@ function Review({ sections, finished, unlocked }: { sections: PublicSection[]; f
           <h2 id={`review-${section.id}`} className="px-1 pt-4 font-serif text-3xl font-medium text-ink">
             Разбор: <em>{section.title}</em>
           </h2>
-          {section.questions.map((q, i) => {
-            const r = byId.get(q.id);
-            if (!r) return null;
-            return <ReviewCard key={q.id} q={q} number={i + 1} r={r} chosen={finished.answers[q.id] ?? r.chosen} />;
-          })}
+          {modulesOf(section, finished.summary.sections.find((x) => x.section === section.id)?.route).map((m) => (
+            <div key={m.label ?? "all"} className="space-y-3">
+              {m.label && <h3 className="px-1 pt-2 text-sm font-semibold tracking-wide text-muted uppercase">{m.label}</h3>}
+              {m.questions.map((q, i) => {
+                const r = byId.get(q.id);
+                if (!r) return null;
+                return <ReviewCard key={q.id} q={q} number={i + 1} r={r} chosen={finished.answers[q.id] ?? r.chosen} />;
+              })}
+            </div>
+          ))}
         </section>
       ))}
     </>

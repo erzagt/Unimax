@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import type { SubmitResult } from "@/app/tools/sat-mini/actions";
 import { submitSatTest } from "@/app/tools/sat-mini/actions";
-import { submitMock } from "@/app/dashboard/tests/actions";
+import { startModule2, submitMock } from "@/app/dashboard/tests/actions";
 import type { Answers, Summary } from "@/lib/sat/score";
 import type { Mode, PublicQuestion, PublicSection, SectionId } from "@/lib/sat/types";
 import { MODE_SECTIONS } from "@/lib/sat/types";
@@ -39,6 +39,10 @@ type Progress = {
   startedAt: number;
   /** Конец времени текущего раздела (0 — раздел ещё не начат). */
   deadline: number;
+  /** Модуль адаптивного раздела (нет — 1). */
+  module?: 1 | 2;
+  /** Вопросы модуля 2, которые выдал сервер, по разделам. */
+  m2?: Partial<Record<SectionId, PublicQuestion[]>>;
 };
 
 export type Finished = {
@@ -50,7 +54,17 @@ export type Finished = {
   inCabinet?: boolean;
   /** Разбор пока закрыт (домашка до срока сдачи). */
   lockedNote?: string | null;
+  /** Вопросы доставшихся модулей 2 — для разбора. */
+  m2?: Partial<Record<SectionId, PublicQuestion[]>>;
 };
+
+/** Разделы с доставшимися модулями 2 — для результата и разбора. */
+export function withModule2(sections: PublicSection[], m2: Finished["m2"]): PublicSection[] {
+  return sections.map((s) => {
+    const extra = m2?.[s.id];
+    return extra?.length ? { ...s, questions: [...s.questions, ...extra], module2: extra.length } : s;
+  });
+}
 
 type Stored = { progress?: Progress; finished?: Finished };
 
@@ -87,7 +101,7 @@ function formatTime(ms: number) {
  * Без `mock` — бесплатный мини-пробник; с `mock` — пробник из банка в кабинете.
  */
 export function SatTest({ sections, mock }: { sections: PublicSection[]; mock?: MockConfig }) {
-  const storageKey = mock ? `unimax:mock:v1:${mock.id}:${mock.assignmentId ?? "practice"}` : STORAGE_KEY;
+  const storageKey = mock ? `unimax:mock:v2:${mock.id}:${mock.assignmentId ?? "practice"}` : STORAGE_KEY;
   const [progress, setProgress] = useState<Progress | null>(null);
   const [finished, setFinished] = useState<Finished | null>(null);
   const [now, setNow] = useState(0);
@@ -101,6 +115,12 @@ export function SatTest({ sections, mock }: { sections: PublicSection[]; mock?: 
   const sectionIds: SectionId[] = progress ? MODE_SECTIONS[progress.mode] : [];
   const section = progress ? byId.get(sectionIds[progress.sectionIdx]) : undefined;
   const isLastSection = progress ? progress.sectionIdx === sectionIds.length - 1 : false;
+  const moduleNo = progress?.module ?? 1;
+  /** Адаптивный раздел пробника: после модуля 1 будет модуль 2. */
+  const adaptive = Boolean(mock && section?.module2);
+  const isLastStage = isLastSection && (!adaptive || moduleNo === 2);
+  const currentQuestions: PublicQuestion[] =
+    section && moduleNo === 2 ? (progress?.m2?.[section.id] ?? []) : (section?.questions ?? []);
 
   // Восстановление после перезагрузки вкладки
   useEffect(() => {
@@ -131,7 +151,7 @@ export function SatTest({ sections, mock }: { sections: PublicSection[]; mock?: 
   useEffect(() => {
     if (progress) window.scrollTo({ top: 0 });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- прокрутка только при смене вопроса/экрана
-  }, [index, phase, sectionIdx]);
+  }, [index, phase, sectionIdx, moduleNo]);
 
   const submit = useCallback(async () => {
     if (!progress || submitting) return;
@@ -160,23 +180,54 @@ export function SatTest({ sections, mock }: { sections: PublicSection[]; mock?: 
       unlocked: res.unlocked,
       inCabinet: Boolean((mock || res.unlocked) && res.attemptId),
       lockedNote: res.lockedNote,
+      m2: progress.m2,
     });
     setProgress(null);
   }, [progress, submitting, mock]);
 
-  /** Завершить текущий раздел: следующий раздел через перерыв или сдача. */
+  /** Модуль 1 адаптивного раздела сдан — сервер выдаёт лёгкий или сложный модуль 2. */
+  const loadModule2 = useCallback(async () => {
+    if (!progress || !mock || !section || submitting) return;
+    setSubmitting(true);
+    setError(null);
+    const ids = new Set(section.questions.map((q) => q.id));
+    const answers = Object.fromEntries(Object.entries(progress.answers).filter(([id, v]) => ids.has(id) && VALID_ANSWER.test(v)));
+    let res: Awaited<ReturnType<typeof startModule2>>;
+    try {
+      res = await startModule2({ mockId: mock.id, assignmentId: mock.assignmentId, mode: progress.mode, section: section.id, answers });
+    } catch {
+      res = { ok: false, error: "Нет соединения. Проверь интернет и нажми «Модуль 2» ещё раз." };
+    }
+    setSubmitting(false);
+    if (!res.ok) {
+      setError(res.error);
+      setProgress({ ...progress, phase: "check" });
+      return;
+    }
+    setProgress({
+      ...progress,
+      phase: "break",
+      module: 2,
+      m2: { ...progress.m2, [section.id]: res.questions },
+      index: 0,
+      deadline: 0,
+    });
+  }, [progress, mock, section, submitting]);
+
+  /** Завершить модуль / раздел: модуль 2, следующий раздел через перерыв или сдача. */
   const finishSection = useCallback(() => {
     if (!progress) return;
-    if (isLastSection) void submit();
-    else setProgress({ ...progress, phase: "break", sectionIdx: progress.sectionIdx + 1, index: 0, deadline: 0 });
-  }, [progress, isLastSection, submit]);
+    if (adaptive && moduleNo === 1) void loadModule2();
+    else if (isLastStage) void submit();
+    else setProgress({ ...progress, phase: "break", sectionIdx: progress.sectionIdx + 1, module: 1, index: 0, deadline: 0 });
+  }, [progress, adaptive, moduleNo, isLastStage, loadModule2, submit]);
 
   const remaining = progress ? progress.deadline - now : 0;
 
   // Время раздела вышло — завершаем раздел (один раз на раздел)
   useEffect(() => {
     if (!running || !progress || now === 0 || remaining > 0) return;
-    const key = `${progress.startedAt}:${progress.sectionIdx}`;
+    const key = `${progress.startedAt}:${progress.sectionIdx}:${progress.module ?? 1}`;
     if (timeoutHandled.current === key) return;
     timeoutHandled.current = key;
     finishSection();
@@ -221,7 +272,7 @@ export function SatTest({ sections, mock }: { sections: PublicSection[]; mock?: 
   if (finished) {
     return (
       <SatResult
-        sections={sections}
+        sections={withModule2(sections, finished.m2)}
         finished={finished}
         onUnlocked={(unlocked) => setFinished({ ...finished, unlocked })}
         onRestart={restart}
@@ -235,19 +286,29 @@ export function SatTest({ sections, mock }: { sections: PublicSection[]; mock?: 
   }
 
   if (progress.phase === "break") {
+    const nextModule2 = moduleNo === 2;
+    const count = currentQuestions.length;
     return (
       <main className="flex min-h-dvh items-center py-16">
         <Container className="max-w-[640px] text-center">
           <Coffee aria-hidden="true" className="mx-auto size-8 text-muted" />
           <h1 className="mt-5 font-serif text-4xl font-medium text-ink sm:text-5xl">
-            Раздел {progress.sectionIdx} <em>сдан</em>
+            {nextModule2 ? "Модуль 1" : `Раздел ${progress.sectionIdx}`} <em>сдан</em>
           </h1>
-          <p className="mx-auto mt-4 max-w-md text-[15px] leading-relaxed text-muted">
-            Можно передохнуть — таймер стоит. Дальше {section.title}: {section.questions.length}{" "}
-            {plural(section.questions.length, ["вопрос", "вопроса", "вопросов"])}, {section.minutes}{" "}
-            {plural(section.minutes, ["минута", "минуты", "минут"])}. На настоящем SAT между разделами 10 минут перерыва.
-          </p>
-          {section.id === "math" && (
+          {nextModule2 ? (
+            <p className="mx-auto mt-4 max-w-md text-[15px] leading-relaxed text-muted">
+              Дальше модуль 2 раздела {section.title}: {count} {plural(count, ["вопрос", "вопроса", "вопросов"])},{" "}
+              {section.minutes} {plural(section.minutes, ["минута", "минуты", "минут"])}. Его сложность зависит от того, как
+              прошёл модуль 1, — как на настоящем SAT. Вернуться к модулю 1 уже нельзя. Таймер стоит, пока не нажмёшь «Начать».
+            </p>
+          ) : (
+            <p className="mx-auto mt-4 max-w-md text-[15px] leading-relaxed text-muted">
+              Можно передохнуть — таймер стоит. Дальше {section.title}: {count} {plural(count, ["вопрос", "вопроса", "вопросов"])}
+              {adaptive ? " в модуле 1" : ""}, {section.minutes} {plural(section.minutes, ["минута", "минуты", "минут"])}. На
+              настоящем SAT между разделами 10 минут перерыва.
+            </p>
+          )}
+          {section.id === "math" && !nextModule2 && (
             <p className="mx-auto mt-4 max-w-md text-[15px] leading-relaxed text-muted">
               В разделе Math можно пользоваться калькулятором: своим или{" "}
               <a href={DESMOS} target="_blank" rel="noopener noreferrer" className="font-medium text-ink underline underline-offset-4">
@@ -257,18 +318,36 @@ export function SatTest({ sections, mock }: { sections: PublicSection[]; mock?: 
             </p>
           )}
           <Button size="lg" className="mt-8" onClick={startSection} icon={<ArrowRight aria-hidden="true" className="size-4" />}>
-            Начать {section.title}
+            {nextModule2 ? "Начать модуль 2" : `Начать ${section.title}`}
           </Button>
         </Container>
       </main>
     );
   }
 
-  const questions = section.questions;
+  const questions = currentQuestions;
+  if (questions.length === 0) {
+    // Модуль 2 потерялся (например, очищено хранилище вкладки) — назад к проверке модуля 1
+    return (
+      <main className="flex min-h-dvh items-center py-16">
+        <Container className="max-w-[560px] text-center">
+          <p className="text-[15px] text-muted">Не удалось восстановить модуль 2. Начни тест заново.</p>
+          <Button className="mt-6" onClick={restart}>
+            Начать заново
+          </Button>
+        </Container>
+      </main>
+    );
+  }
   const q: PublicQuestion = questions[Math.min(progress.index, questions.length - 1)];
   const answeredCount = questions.filter((x) => progress.answers[x.id]).length;
   const lowTime = remaining <= 5 * 60_000;
-  const moduleLabel = sectionIds.length > 1 ? `Раздел ${progress.sectionIdx + 1} из ${sectionIds.length}` : "Модуль 1";
+  const moduleLabel = [
+    sectionIds.length > 1 ? `Раздел ${progress.sectionIdx + 1} из ${sectionIds.length}` : null,
+    adaptive || sectionIds.length === 1 ? `Модуль ${moduleNo}` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   const goTo = (i: number) => {
     navRef.current?.close();
@@ -371,8 +450,9 @@ export function SatTest({ sections, mock }: { sections: PublicSection[]; mock?: 
               Проверь <em>ответы</em>
             </h1>
             <p className="mx-auto mt-3 max-w-md text-[15px] text-muted">
-              {section.title}: отвечено {answeredCount} из {questions.length}. За неверные ответы баллы не снимаются — лучше
-              ответить на всё. Нажми на номер, чтобы вернуться к вопросу.
+              {section.title}
+              {adaptive ? `, модуль ${moduleNo}` : ""}: отвечено {answeredCount} из {questions.length}. За неверные ответы баллы
+              не снимаются — лучше ответить на всё. Нажми на номер, чтобы вернуться к вопросу.
             </p>
             <QuestionGrid
               questions={questions}
@@ -388,9 +468,11 @@ export function SatTest({ sections, mock }: { sections: PublicSection[]; mock?: 
                 <p>{error}</p>
               </div>
             )}
-            {!isLastSection && (
+            {!isLastStage && (
               <p className="mx-auto mt-6 max-w-md text-sm text-muted">
-                После перехода к следующему разделу вернуться к этому будет нельзя — как на настоящем SAT.
+                {adaptive && moduleNo === 1
+                  ? "После перехода к модулю 2 вернуться к этому модулю будет нельзя — как на настоящем SAT."
+                  : "После перехода к следующему разделу вернуться к этому будет нельзя — как на настоящем SAT."}
               </p>
             )}
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -403,7 +485,13 @@ export function SatTest({ sections, mock }: { sections: PublicSection[]; mock?: 
                 aria-busy={submitting}
                 icon={submitting ? <Loader2 aria-hidden="true" className="size-4 animate-spin" /> : <ArrowRight aria-hidden="true" className="size-4" />}
               >
-                {submitting ? "Проверяем…" : isLastSection ? "Сдать тест" : "Следующий раздел"}
+                {submitting
+                  ? "Проверяем…"
+                  : adaptive && moduleNo === 1
+                    ? "Модуль 2"
+                    : isLastStage
+                      ? "Сдать тест"
+                      : "Следующий раздел"}
               </Button>
             </div>
           </Container>

@@ -86,14 +86,17 @@ async function Tests({ session }: { session: Session }) {
               <li key={m.id}>
                 <Card padding="sm" className="flex h-full flex-col gap-3">
                   <div className="flex flex-wrap gap-2">
-                    {m.counts.rw > 0 && <Badge tone="essay">Reading & Writing · {m.counts.rw}</Badge>}
-                    {m.counts.math > 0 && <Badge tone="ielts">Math · {m.counts.math}</Badge>}
+                    {m.questions.rw > 0 && <Badge tone="essay">Reading & Writing · {m.questions.rw}</Badge>}
+                    {m.questions.math > 0 && <Badge tone="ielts">Math · {m.questions.math}</Badge>}
+                    {(m.adaptive.rw || m.adaptive.math) && <Badge tone="outline">Адаптивный</Badge>}
                   </div>
                   <div className="flex-1">
                     <p className="text-lg font-semibold text-ink">{m.title}</p>
                     {m.description && <p className="mt-1 line-clamp-2 text-sm text-muted">{m.description}</p>}
                     <p className="mt-1 text-xs text-muted">
-                      {(m.counts.rw ? m.rw_minutes : 0) + (m.counts.math ? m.math_minutes : 0)} мин · можно проходить много раз
+                      {(m.questions.rw ? m.rw_minutes * (m.adaptive.rw ? 2 : 1) : 0) +
+                        (m.questions.math ? m.math_minutes * (m.adaptive.math ? 2 : 1) : 0)}{" "}
+                      мин · можно проходить много раз
                     </p>
                   </div>
                   <Button
@@ -173,7 +176,7 @@ async function Tests({ session }: { session: Session }) {
         )}
       </div>
       <p className="mt-6 text-xs leading-relaxed text-muted">
-        Балл — грубая оценка по одному модулю каждого раздела, а не официальный результат SAT.
+        Балл — наша грубая оценка, а не официальный результат SAT.
       </p>
     </>
   );

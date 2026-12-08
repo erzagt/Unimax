@@ -4,12 +4,12 @@ import { Suspense } from "react";
 import { Container } from "@/components/ui";
 import { AttemptResult } from "@/components/sat/AttemptResult";
 import { getSession } from "@/lib/auth";
-import { loadMock, publicMockSections } from "@/lib/sat/bank";
+import { gradeSections, loadMock, publicAttemptSections } from "@/lib/sat/bank";
 import { grade } from "@/lib/sat/grade";
 import { reviewLockedNote } from "@/lib/sat/mock-access";
 import type { Answers } from "@/lib/sat/score";
 import { modeOfTestId, publicSections, sectionsFor } from "@/lib/sat/tests";
-import type { Mode } from "@/lib/sat/types";
+import type { Mode, Route, SectionId } from "@/lib/sat/types";
 
 export const metadata: Metadata = {
   title: "Разбор пробника — кабинет UniMax",
@@ -72,7 +72,7 @@ async function MockAttempt({
     answers: Answers;
     mock_id: string;
     assignment_id: string | null;
-    details: { mode?: string; title?: string } | null;
+    details: { mode?: string; title?: string; sections?: { section?: string; route?: string }[] } | null;
   };
 }) {
   const raw = attempt.details?.mode;
@@ -88,11 +88,18 @@ async function MockAttempt({
         .maybeSingle<{ id: string; title: string; due_at: string | null }>()
     : { data: null };
   const lockedNote = reviewLockedNote(hw);
-  const g = grade(mode, loaded.sections, attempt.answers);
+  // Маршрут адаптивного раздела — тот, что достался ученику (порог мог измениться после попытки)
+  const routes: Partial<Record<SectionId, Route>> = {};
+  for (const s of attempt.details?.sections ?? []) {
+    if ((s.section === "rw" || s.section === "math") && (s.route === "easy" || s.route === "hard")) routes[s.section] = s.route;
+  }
+  const graded = gradeSections(loaded.sections, attempt.answers, routes);
+  const g = grade(mode, graded, attempt.answers);
+  const minutes = (id: SectionId) => loaded.sections.find((s) => s.id === id)?.minutes ?? 0;
 
   return (
     <AttemptResult
-      sections={publicMockSections(loaded)}
+      sections={publicAttemptSections(graded, minutes)}
       mock={{
         title: attempt.details?.title ?? loaded.mock.title,
         backHref: hw ? `/dashboard/homework/${hw.id}` : "/dashboard/tests",

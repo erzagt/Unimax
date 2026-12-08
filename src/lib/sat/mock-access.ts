@@ -2,8 +2,8 @@ import "server-only";
 import { hasCabinet, type Session } from "@/lib/auth";
 import { formatDateTime } from "@/lib/cabinet/shared";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { loadMock, type LoadedMock } from "./bank";
-import { mockModes } from "./bank-shared";
+import { countsOf, loadMock, mockCounts, type LoadedMock } from "./bank";
+import { emptyCounts, mockModes, ROUTE_LABELS, sectionShape } from "./bank-shared";
 import type { Summary } from "./score";
 import { SECTION_TITLES, type Mode } from "./types";
 
@@ -36,11 +36,7 @@ export async function mockAccess(session: Session, mockId: string, assignmentId:
   const loaded = await loadMock(mockId, "full");
   if (!loaded || loaded.mock.status !== "published") return { ok: false, reason: "not-found" };
 
-  const counts = {
-    rw: loaded.sections.find((s) => s.id === "rw")?.questions.length ?? 0,
-    math: loaded.sections.find((s) => s.id === "math")?.questions.length ?? 0,
-  };
-  const available = mockModes(counts);
+  const available = mockModes(countsOf(loaded));
   if (available.length === 0) return { ok: false, reason: "not-found" };
 
   if (assignmentId) {
@@ -74,7 +70,8 @@ export function reviewLockedNote(homework: Pick<MockHomework, "due_at"> | null, 
 /** Строка результата для сдачи домашки (видят ученик и наставник). */
 export function mockResultText(title: string, summary: Summary, durationSec: number) {
   const parts = summary.sections.map(
-    (s) => `${SECTION_TITLES[s.section]} ${s.correct}/${s.total} (≈${s.range.low}–${s.range.high})`,
+    (s) =>
+      `${SECTION_TITLES[s.section]} ${s.correct}/${s.total} (≈${s.range.low}–${s.range.high}${s.route ? `, ${ROUTE_LABELS[s.route]}` : ""})`,
   );
   const total = summary.sections.length > 1 ? ` · итого ≈${summary.range.low}–${summary.range.high} из 1600` : "";
   const minutes = Math.max(1, Math.round(durationSec / 60));
@@ -92,13 +89,18 @@ export async function practiceMocks() {
     .order("created_at", { ascending: false });
   const mocks = (data ?? []) as { id: string; title: string; description: string; rw_minutes: number; math_minutes: number }[];
   if (mocks.length === 0) return [];
-  const { data: qs } = await db.from("mock_questions").select("mock_id, section").in("mock_id", mocks.map((m) => m.id));
+  const counts = await mockCounts(mocks.map((m) => m.id));
   return mocks
     .map((m) => {
-      const counts = { rw: 0, math: 0 };
-      for (const q of (qs ?? []) as { mock_id: string; section: "rw" | "math" }[]) if (q.mock_id === m.id) counts[q.section] += 1;
-      return { ...m, counts, modes: mockModes(counts) };
+      const c = counts.get(m.id) ?? emptyCounts();
+      const adaptive = { rw: sectionShape("rw", c.rw) === "adaptive", math: sectionShape("math", c.math) === "adaptive" };
+      return {
+        ...m,
+        /** Вопросов, которые решает ученик: модуль 1 + модуль 2 у адаптивного. */
+        questions: { rw: c.rw.m1 + (adaptive.rw ? c.rw.easy : 0), math: c.math.m1 + (adaptive.math ? c.math.easy : 0) },
+        adaptive,
+        modes: mockModes(c),
+      };
     })
     .filter((m) => m.modes.length > 0);
 }
-

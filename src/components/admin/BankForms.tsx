@@ -10,6 +10,9 @@ import { moveQuestion, saveMock, saveQuestion } from "@/app/admin/bank/actions";
 import { IDLE } from "@/lib/action-state";
 import {
   DEFAULT_MINUTES,
+  DEFAULT_THRESHOLD,
+  SECTION_LIMITS,
+  type ModuleId,
   DIFFICULTY_LABELS,
   DOMAIN_SKILLS,
   IMAGE_MAX_BYTES,
@@ -50,7 +53,7 @@ export function MockForm({ mock }: { mock?: Mock }) {
       <Input
         name="rwMinutes"
         id={`${p}-rw`}
-        label="Reading and Writing, минут"
+        label="Reading and Writing, минут на модуль"
         type="number"
         min={1}
         max={180}
@@ -60,13 +63,41 @@ export function MockForm({ mock }: { mock?: Mock }) {
       <Input
         name="mathMinutes"
         id={`${p}-math`}
-        label="Math, минут"
+        label="Math, минут на модуль"
         type="number"
         min={1}
         max={180}
         defaultValue={mock?.math_minutes ?? DEFAULT_MINUTES.math}
         error={errors.mathMinutes}
       />
+      <Input
+        name="rwThreshold"
+        id={`${p}-rw-threshold`}
+        label="RW: порог для сложного модуля 2"
+        type="number"
+        min={1}
+        max={SECTION_LIMITS.rw}
+        placeholder={String(DEFAULT_THRESHOLD.rw)}
+        defaultValue={mock?.rw_threshold ?? ""}
+        hint={`Верных в модуле 1 из ${SECTION_LIMITS.rw}. Пусто — ${DEFAULT_THRESHOLD.rw}.`}
+        error={errors.rwThreshold}
+      />
+      <Input
+        name="mathThreshold"
+        id={`${p}-math-threshold`}
+        label="Math: порог для сложного модуля 2"
+        type="number"
+        min={1}
+        max={SECTION_LIMITS.math}
+        placeholder={String(DEFAULT_THRESHOLD.math)}
+        defaultValue={mock?.math_threshold ?? ""}
+        hint={`Верных в модуле 1 из ${SECTION_LIMITS.math}. Пусто — ${DEFAULT_THRESHOLD.math}.`}
+        error={errors.mathThreshold}
+      />
+      <p className="text-xs leading-relaxed text-muted sm:col-span-2">
+        Порог нужен только адаптивным разделам. College Board не публикует точное правило — значения по умолчанию (~60%)
+        это наше допущение, меняйте под свои вопросы.
+      </p>
       <Textarea
         name="description"
         id={`${p}-description`}
@@ -106,12 +137,14 @@ const MARKUP_HELP: [string, string][] = [
 export function QuestionEditor({
   mockId,
   section,
+  module,
   question,
   number,
   allowNext,
 }: {
   mockId: string;
   section: SectionId;
+  module: ModuleId;
   question?: BankQuestion;
   number: number;
   /** Показать «Сохранить и добавить следующий». */
@@ -225,6 +258,7 @@ export function QuestionEditor({
         <input type="hidden" name="id" value={question?.id ?? ""} />
         <input type="hidden" name="mockId" value={mockId} />
         <input type="hidden" name="section" value={section} />
+        <input type="hidden" name="module" value={module} />
         <input type="hidden" name="kind" value={kind} />
         <input type="hidden" name="imagePath" value={img?.path ?? ""} />
         <input type="hidden" name="imageWidth" value={img?.width ?? ""} />

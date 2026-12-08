@@ -1,4 +1,4 @@
-import type { Domain, Mode, SectionId, Skill } from "./types";
+import type { Domain, Mode, Route, SectionId, Skill } from "./types";
 
 /** Ответы ученика: id вопроса → буква или вписанный ответ (пропуск — нет ключа). */
 export type Answers = Record<string, string>;
@@ -14,6 +14,8 @@ export type SectionSummary = {
   total: number;
   range: ScoreRange;
   domains: DomainStat[];
+  /** Адаптивный раздел: какой модуль 2 достался. */
+  route?: Route;
 };
 
 /** Короткий результат — виден сразу после сдачи. */
@@ -43,7 +45,26 @@ export type ReviewItem = {
  */
 export function estimateRange(correct: number, total: number): ScoreRange {
   const share = total > 0 ? correct / total : 0;
-  const mid = 200 + 600 * share;
+  return around(200 + 600 * share);
+}
+
+/**
+ * Оценка адаптивного раздела (модуль 1 + доставшийся модуль 2).
+ * Официальная шкала College Board не опубликована, поэтому это наше
+ * приближение: доля верных ответов за оба модуля раскладывается на
+ * 200–600 после лёгкого модуля 2 и на 350–800 после сложного.
+ */
+export function estimateAdaptiveRange(
+  m1: { correct: number; total: number },
+  m2: { correct: number; total: number },
+  route: Route,
+): ScoreRange {
+  const total = m1.total + m2.total;
+  const share = total > 0 ? (m1.correct + m2.correct) / total : 0;
+  return route === "hard" ? around(350 + 450 * share) : around(200 + 400 * share);
+}
+
+function around(mid: number): ScoreRange {
   const round10 = (n: number) => Math.round(n / 10) * 10;
   return {
     low: Math.max(200, round10(mid - 40)),

@@ -7,7 +7,16 @@ import { ActionForm } from "@/components/admin/ActionForm";
 import { AdminFrame, type AdminAuth } from "@/components/admin/AdminFrame";
 import { QuestionEditor } from "@/components/admin/BankForms";
 import { deleteQuestion } from "@/app/admin/bank/actions";
-import { BANK_QUESTION_COLUMNS, MOCK_COLUMNS, SECTION_LIMITS, type BankQuestion, type Mock } from "@/lib/sat/bank-shared";
+import {
+  BANK_QUESTION_COLUMNS,
+  MOCK_COLUMNS,
+  MODULE_LABELS,
+  MODULES,
+  SECTION_LIMITS,
+  type BankQuestion,
+  type Mock,
+  type ModuleId,
+} from "@/lib/sat/bank-shared";
 import { SECTION_TITLES, type SectionId } from "@/lib/sat/types";
 
 export const metadata: Metadata = {
@@ -22,13 +31,26 @@ export default function QuestionPage({ params, searchParams }: PageProps<"/admin
       next="/admin/bank"
       render={async (auth) => {
         const [{ id, qid }, sp] = await Promise.all([params, searchParams]);
-        return <QuestionView auth={auth} id={id} qid={qid} section={sp.section === "math" ? "math" : "rw"} />;
+        const mod = MODULES.find((m) => m === sp.module) ?? "m1";
+        return <QuestionView auth={auth} id={id} qid={qid} section={sp.section === "math" ? "math" : "rw"} module={mod} />;
       }}
     />
   );
 }
 
-async function QuestionView({ auth, id, qid, section }: { auth: AdminAuth; id: string; qid: string; section: SectionId }) {
+async function QuestionView({
+  auth,
+  id,
+  qid,
+  section,
+  module,
+}: {
+  auth: AdminAuth;
+  id: string;
+  qid: string;
+  section: SectionId;
+  module: ModuleId;
+}) {
   const uuid = /^[0-9a-f-]{36}$/i;
   if (!uuid.test(id) || (qid !== "new" && !uuid.test(qid))) notFound();
 
@@ -42,7 +64,8 @@ async function QuestionView({ auth, id, qid, section }: { auth: AdminAuth; id: s
   if (qid !== "new" && !question) notFound();
 
   const s = question?.section ?? section;
-  const inSection = all.filter((q) => q.section === s);
+  const m = question?.module ?? module;
+  const inSection = all.filter((q) => q.section === s && (q.module ?? "m1") === m);
   const number = question ? inSection.findIndex((q) => q.id === question.id) + 1 : inSection.length + 1;
   const published = mock.status === "published";
 
@@ -55,7 +78,7 @@ async function QuestionView({ auth, id, qid, section }: { auth: AdminAuth; id: s
         <p className="mt-6 text-muted">
           {published
             ? "Пробник опубликован — новые вопросы добавляются после снятия с публикации."
-            : `В разделе уже ${SECTION_LIMITS[s]} вопросов — это максимум.`}
+            : `В модуле уже ${SECTION_LIMITS[s]} вопросов — это максимум.`}
         </p>
       </Container>
     );
@@ -63,7 +86,7 @@ async function QuestionView({ auth, id, qid, section }: { auth: AdminAuth; id: s
 
   return (
     <Container className="py-8 sm:py-10">
-      <Link href={`/admin/bank/${mock.id}#${s}`} className="inline-flex items-center gap-2 text-sm text-muted hover:text-ink">
+      <Link href={`/admin/bank/${mock.id}#${s}-${m}`} className="inline-flex items-center gap-2 text-sm text-muted hover:text-ink">
         <ArrowLeft aria-hidden="true" className="size-4" /> {mock.title}
       </Link>
       <Heading
@@ -73,7 +96,8 @@ async function QuestionView({ auth, id, qid, section }: { auth: AdminAuth; id: s
         className="mt-4 text-3xl sm:text-4xl"
       />
       <p className="mt-2 text-sm text-muted">
-        {number} из {SECTION_LIMITS[s]}. Вопросы и варианты — на английском, как на SAT; разбор — на русском.
+        {MODULE_LABELS[m]} · {number} из {SECTION_LIMITS[s]}. Вопросы и варианты — на английском, как на SAT; разбор — на
+        русском.
       </p>
 
       <div className="mt-8">
@@ -81,6 +105,7 @@ async function QuestionView({ auth, id, qid, section }: { auth: AdminAuth; id: s
           key={question?.id ?? `new-${number}`}
           mockId={mock.id}
           section={s}
+          module={m}
           question={question}
           number={number}
           allowNext={!question && number < SECTION_LIMITS[s]}

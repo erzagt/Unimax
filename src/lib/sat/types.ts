@@ -11,6 +11,9 @@ export type SectionId = "rw" | "math";
 /** Режим пробника: полный SAT или один раздел. */
 export type Mode = "full" | "rw" | "math";
 
+/** Какой модуль 2 достался в адаптивном разделе. */
+export type Route = "easy" | "hard";
+
 export type Domain =
   // Reading and Writing
   | "craft"
@@ -122,8 +125,12 @@ export type Question = PublicQuestion & {
 export type PublicSection = {
   id: SectionId;
   title: string;
+  /** Минуты на модуль. */
   minutes: number;
+  /** Вопросы модуля 1 (у прошлой попытки адаптивного раздела — модуль 1 и доставшийся модуль 2). */
   questions: PublicQuestion[];
+  /** Адаптивный раздел: сколько вопросов в модуле 2 (сами вопросы сервер выдаёт после модуля 1). */
+  module2?: number;
 };
 
 export const SECTION_TITLES: Record<SectionId, string> = {

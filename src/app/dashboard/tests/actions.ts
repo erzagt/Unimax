@@ -2,11 +2,13 @@
 
 import { getSession } from "@/lib/auth";
 import { rateLimit } from "@/lib/rate-limit";
+import { gradeSections, toPublic } from "@/lib/sat/bank";
 import { grade } from "@/lib/sat/grade";
 import { mockAccess, mockResultText, reviewLockedNote } from "@/lib/sat/mock-access";
 import type { Answers } from "@/lib/sat/score";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { mockSubmitSchema } from "@/lib/validation/sat";
+import type { PublicQuestion } from "@/lib/sat/types";
+import { mockModuleSchema, mockSubmitSchema } from "@/lib/validation/sat";
 import type { SubmitResult } from "@/app/tools/sat-mini/actions";
 
 /**
@@ -31,7 +33,9 @@ export async function submitMock(input: unknown): Promise<SubmitResult & { locke
     return { ok: false, error: "Эта домашка уже сдана — результат в карточке задания." };
   }
 
-  const sections = access.loaded.sections.filter((s) => (mode === "full" ? true : s.id === mode));
+  const loadedSections = access.loaded.sections.filter((s) => (mode === "full" ? true : s.id === mode));
+  // Маршрут адаптивного раздела сервер считает сам — по ответам модуля 1
+  const sections = gradeSections(loadedSections, parsed.data.answers);
   const known = new Set(sections.flatMap((s) => s.questions.map((q) => q.id)));
   const answers: Answers = Object.fromEntries(Object.entries(parsed.data.answers).filter(([id]) => known.has(id)));
   const g = grade(mode, sections, answers);
@@ -88,4 +92,35 @@ export async function submitMock(input: unknown): Promise<SubmitResult & { locke
     lockedNote,
     ...(lockedNote ? {} : { unlocked: { review: g.review, skills: g.skills } }),
   };
+}
+
+/**
+ * Конец модуля 1 адаптивного раздела: сервер проверяет модуль 1 и отдаёт
+ * лёгкий или сложный модуль 2 (без ответов). Какой именно — ученику не говорим,
+ * как на настоящем SAT; при сдаче маршрут пересчитывается заново.
+ */
+export async function startModule2(
+  input: unknown,
+): Promise<{ ok: true; questions: PublicQuestion[] } | { ok: false; error: string }> {
+  const parsed = mockModuleSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "Не удалось загрузить модуль 2. Обнови страницу и попробуй ещё раз." };
+  const { mockId, assignmentId, mode, section } = parsed.data;
+
+  const session = await getSession();
+  if (!session || session.blocked) return { ok: false, error: "Войди в аккаунт, чтобы продолжить тест." };
+  if (!(await rateLimit(`mock:module:${session.user.id}`, 30, 60 * 60))) {
+    return { ok: false, error: "Слишком много попыток подряд. Попробуй через час." };
+  }
+
+  const access = await mockAccess(session, mockId, assignmentId);
+  if (!access.ok || !access.modes.includes(mode)) return { ok: false, error: "Этот тест сейчас недоступен." };
+  if (access.homework && access.doneAttemptId !== null) {
+    return { ok: false, error: "Эта домашка уже сдана — результат в карточке задания." };
+  }
+  const s = access.loaded.sections.find((x) => x.id === section);
+  if (!s || !s.adaptive || (mode !== "full" && mode !== section)) {
+    return { ok: false, error: "В этом разделе нет второго модуля." };
+  }
+  const [graded] = gradeSections([s], parsed.data.answers);
+  return { ok: true, questions: graded.questions.slice(s.questions.length).map(toPublic) };
 }

@@ -1,7 +1,7 @@
 import "server-only";
 import type { Answers, DomainStat, ReviewItem, SectionSummary, SkillStat, Summary } from "./score";
-import { estimateRange, parseNumeric } from "./score";
-import type { Domain, Mode, Question, SectionId, Skill } from "./types";
+import { estimateAdaptiveRange, estimateRange, parseNumeric } from "./score";
+import type { Domain, Mode, Question, Route, SectionId, Skill } from "./types";
 
 export type Graded = Summary & { skills: SkillStat[]; review: ReviewItem[] };
 
@@ -18,8 +18,15 @@ export function isCorrect(q: Question, chosen: string | null): boolean {
   return decimals >= 3 && Math.abs(n - q.value) < 1e-3;
 }
 
+/** Раздел для проверки. У адаптивного — вопросы модуля 1, затем доставшегося модуля 2. */
+export type GradeSection = {
+  id: SectionId;
+  questions: Question[];
+  adaptive?: { route: Route; m1Count: number };
+};
+
 /** Проверяет ответы по разделам на сервере. Лишние ключи игнорируются. */
-export function grade(mode: Mode, sections: { id: SectionId; questions: Question[] }[], answers: Answers): Graded {
+export function grade(mode: Mode, sections: GradeSection[], answers: Answers): Graded {
   const skills = new Map<Skill, SkillStat>();
   const review: ReviewItem[] = [];
   const summaries: SectionSummary[] = [];
@@ -27,10 +34,13 @@ export function grade(mode: Mode, sections: { id: SectionId; questions: Question
   for (const section of sections) {
     const domains = new Map<Domain, DomainStat>();
     let correct = 0;
-    for (const q of section.questions) {
+    let m1Correct = 0;
+    const m1Count = section.adaptive?.m1Count ?? section.questions.length;
+    for (const [i, q] of section.questions.entries()) {
       const chosen = answers[q.id] ?? null;
       const ok = isCorrect(q, chosen);
       if (ok) correct += 1;
+      if (ok && i < m1Count) m1Correct += 1;
 
       const d = domains.get(q.domain) ?? { domain: q.domain, correct: 0, total: 0 };
       d.total += 1;
@@ -44,12 +54,20 @@ export function grade(mode: Mode, sections: { id: SectionId; questions: Question
 
       review.push({ id: q.id, chosen, correct: ok, answer: q.answer, explanation: q.explanation });
     }
+    const total = section.questions.length;
     summaries.push({
       section: section.id,
       correct,
-      total: section.questions.length,
-      range: estimateRange(correct, section.questions.length),
+      total,
+      range: section.adaptive
+        ? estimateAdaptiveRange(
+            { correct: m1Correct, total: m1Count },
+            { correct: correct - m1Correct, total: total - m1Count },
+            section.adaptive.route,
+          )
+        : estimateRange(correct, total),
       domains: [...domains.values()],
+      ...(section.adaptive ? { route: section.adaptive.route } : {}),
     });
   }
 

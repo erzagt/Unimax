@@ -3,7 +3,7 @@
  * Чистые функции без секретов: разбор идёт в браузере (живой предпросмотр),
  * а сервер заново проверяет каждый вопрос zod-схемой перед записью.
  */
-import { DIFFICULTY_LABELS, DOMAIN_SKILLS, SECTION_DOMAINS, type Difficulty } from "./bank-shared";
+import { DIFFICULTY_LABELS, DOMAIN_SKILLS, SECTION_DOMAINS, type Difficulty, type ModuleId } from "./bank-shared";
 import { parseNumeric, SPR_PATTERN } from "./score";
 import { DOMAIN_LABELS, LETTERS, SKILL_LABELS, type Domain, type SectionId, type Skill } from "./types";
 
@@ -20,6 +20,8 @@ export type ImportDraft = {
   domain: Domain | null;
   skill: Skill | null;
   difficulty: Difficulty | null;
+  /** Модуль из метки в тексте («=== EASY ===»); null — тот, что выбран на странице. */
+  module: ModuleId | null;
   errors: string[];
 };
 
@@ -33,6 +35,7 @@ export type ImportItem = {
   domain: Domain;
   skill: Skill;
   difficulty: Difficulty;
+  module: ModuleId;
 };
 
 export type ImportResult = { drafts: ImportDraft[]; format: "text" | "json" | "empty"; notes: string[] };
@@ -381,8 +384,75 @@ function parseBlock(block: Block, index: number, section: SectionId): ImportDraf
     domain,
     skill,
     difficulty,
+    module: null,
     errors,
   };
+}
+
+// ---------------------------------------------------------------------------
+// Метки модулей
+// ---------------------------------------------------------------------------
+
+const MODULE_FILLER = new Set([
+  "module",
+  "модуль",
+  "m1",
+  "m2",
+  "1",
+  "2",
+  "первый",
+  "второй",
+  "part",
+  "часть",
+  "version",
+  "вариант",
+  "questions",
+  "вопросы",
+]);
+const MODULE_WORDS: Record<string, ModuleId> = {
+  baseline: "m1",
+  базовый: "m1",
+  базовая: "m1",
+  easy: "easy",
+  easier: "easy",
+  легкий: "easy",
+  легкая: "easy",
+  простой: "easy",
+  hard: "hard",
+  harder: "hard",
+  сложный: "hard",
+  сложная: "hard",
+  трудный: "hard",
+};
+
+/**
+ * Строка-метка модуля: «=== BASELINE ===», «## Module 2 — Hard», «Модуль 2: лёгкий»,
+ * «Module 1», «M1». Обычный текст и строки вопросов меткой не считаются.
+ */
+export function moduleMarker(line: string): ModuleId | null {
+  if (line.length > 60) return null;
+  const tokens = norm(line).split(" ").filter(Boolean);
+  if (tokens.length === 0 || tokens.length > 5) return null;
+  const rest = tokens.filter((t) => !MODULE_FILLER.has(t));
+  if (rest.length === 1) return MODULE_WORDS[rest[0]] ?? null;
+  if (rest.length === 0 && (tokens.includes("m1") || (tokens.includes("1") && tokens.some((t) => t === "module" || t === "модуль")))) {
+    return "m1";
+  }
+  return null;
+}
+
+/** Делит текст по меткам модулей. Текст до первой метки — модуль null. */
+function splitModules(lines: string[]): { module: ModuleId | null; lines: string[] }[] {
+  const out: { module: ModuleId | null; lines: string[] }[] = [{ module: null, lines: [] }];
+  for (const line of lines) {
+    const m = moduleMarker(line);
+    if (m) out.push({ module: m, lines: [] });
+    else out[out.length - 1].lines.push(line);
+  }
+  // Кусок без вариантов и ответов (заголовок документа перед меткой) — не вопросы
+  const meaningful = (c: { lines: string[] }) =>
+    c.lines.some((l) => CHOICE_RE.test(l) || INLINE_CHOICES_RE.test(l) || TAGS[2][0].test(l) || KEY_RE.test(l));
+  return out.filter((c) => c.lines.some((l) => l.trim()) && (out.length === 1 || meaningful(c)));
 }
 
 // ---------------------------------------------------------------------------
@@ -432,6 +502,7 @@ function fromJson(data: unknown, section: SectionId): ImportDraft[] | null {
       domain,
       skill,
       difficulty: findDifficulty(str(pick(o, "difficulty", "level"))),
+      module: moduleMarker(str(pick(o, "module", "модуль"))),
       errors,
     };
   });
@@ -468,7 +539,7 @@ function check(d: ImportDraft, section: SectionId): ImportDraft {
 
 /** Разбирает вставленный текст (или JSON) в черновики вопросов. */
 export function parseImport(input: string, section: SectionId): ImportResult {
-  const text = input.replace(/\r\n?/g, "\n").replace(/ /g, " ").replace(/[​﻿]/g, "");
+  const text = input.replace(/\r\n?/g, "\n").replace(/\u00a0/g, " ").replace(/[\u200b\ufeff]/g, "");
   if (!text.trim()) return { drafts: [], format: "empty", notes: [] };
   const notes: string[] = [];
 
@@ -484,20 +555,27 @@ export function parseImport(input: string, section: SectionId): ImportResult {
     }
   }
 
-  const { blocks, keyLines } = splitBlocks(text.split("\n"));
-  const key = parseKey(keyLines);
-  if (keyLines.length && key.size) notes.push(`Ключ ответов: найдено ${key.size}.`);
-  const drafts = blocks.map((b, i) => {
-    const d = parseBlock(b, i, section);
-    if (!d.answer && key.has(d.n)) d.answer = key.get(d.n)!;
-    return check(d, section);
-  });
+  const drafts: ImportDraft[] = [];
+  const chunks = splitModules(text.split("\n"));
+  for (const chunk of chunks) {
+    // Нумерация и ключ ответов — свои в каждом модуле
+    const { blocks, keyLines } = splitBlocks(chunk.lines);
+    const key = parseKey(keyLines);
+    if (keyLines.length && key.size) notes.push(`Ключ ответов${chunk.module ? ` (${chunk.module})` : ""}: найдено ${key.size}.`);
+    for (const [i, b] of blocks.entries()) {
+      const d = parseBlock(b, i, section);
+      if (!d.answer && key.has(d.n)) d.answer = key.get(d.n)!;
+      drafts.push(check({ ...d, module: chunk.module }, section));
+    }
+  }
   return { drafts, format: "text", notes };
 }
 
-/** Пример для кнопки «Вставить пример». Вопросы-заглушки, не из материалов College Board. */
+/** Пример для кнопки «Вставить пример». Вопросы-заглушки UniMax, не из материалов College Board. */
 export const IMPORT_EXAMPLE: Record<SectionId, string> = {
-  rw: `1.
+  rw: `=== BASELINE ===
+
+1.
 Many early clockmakers worked alone, building every gear by hand. Their workshops were small, and a single clock could take months to ______.
 
 Which choice completes the text with the most logical and precise word or phrase?
@@ -521,8 +599,38 @@ A) By agreeing completely
 B) By noting that the benefit extends beyond nearby residents
 C) By arguing that parks are unpopular
 D) By questioning whether parks exist
-Answer: B`,
-  math: `1. If 3x + 2 = 11, what is the value of x?
+Answer: B
+Skill: cross-text
+
+=== EASY ===
+
+1.
+The library opened a new reading room last spring. Since then, the number of visitors ______ steadily.
+
+Which choice completes the text so that it conforms to the conventions of Standard English?
+A) has grown
+B) grow
+C) growing
+D) to grow
+Answer: A
+Skill: form
+
+=== HARD ===
+
+1.
+The committee's report was notably ______: it praised the project's goals while questioning nearly every step of its execution.
+
+Which choice completes the text with the most logical and precise word or phrase?
+A) ambivalent
+B) enthusiastic
+C) brief
+D) indifferent
+Answer: A
+Skill: words
+Difficulty: hard`,
+  math: `=== BASELINE ===
+
+1. If 3x + 2 = 11, what is the value of x?
 A) 1  B) 3  C) 9  D) 13
 Answer: B
 Explanation: 3x = 9, значит x = 3.
@@ -532,5 +640,19 @@ Skill: linear
 Answer: 5/4
 Explanation: 3/4 + 2/4 = 5/4.
 Skill: expressions
-Difficulty: easy`,
+Difficulty: easy
+
+=== EASY ===
+
+1. What is 20% of 50?
+A) 5  B) 10  C) 20  D) 25
+Answer: B
+Skill: percent
+
+=== HARD ===
+
+1. The function f is defined by f(x) = 2x<sup>2</sup> − 8. For what positive value of x does f(x) = 0?
+Answer: 2
+Skill: quadratics
+Difficulty: hard`,
 };
