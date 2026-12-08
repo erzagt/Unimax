@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ChevronRight, Play } from "lucide-react";
+import { ArrowRight, ChevronRight, Lock, Play } from "lucide-react";
 import { Badge, Button, Card } from "@/components/ui";
 import { CabinetFrame, Empty, PageTitle } from "@/components/cabinet/CabinetFrame";
 import { hasCabinet, type Session } from "@/lib/auth";
@@ -9,7 +9,7 @@ import { formatDateTime } from "@/lib/cabinet/shared";
 import type { Summary } from "@/lib/sat/score";
 import { modeOfTestId } from "@/lib/sat/tests";
 import { SECTION_TITLES, type Mode } from "@/lib/sat/types";
-import { plural } from "@/lib/utils";
+import { cn, plural } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Пробники SAT — кабинет UniMax",
@@ -55,7 +55,9 @@ async function Tests({ session }: { session: Session }) {
     const mode = modeOf(r);
     return mode ? [{ ...r, mode }] : [];
   });
-  const practice = hasCabinet(session) ? await practiceMocks() : [];
+  // Список видят все: метаданные без вопросов. Пройти пробник может только ученик с доступом (mockAccess).
+  const open = hasCabinet(session);
+  const practice = await practiceMocks();
 
   const full = rows.filter((r) => r.mode === "full");
   const best = full.reduce<(typeof rows)[number] | null>((b, r) => (!b || r.score_high > b.score_high ? r : b), null);
@@ -70,7 +72,7 @@ async function Tests({ session }: { session: Session }) {
         italic="и прогресс."
         text="Пробники от наставников и бесплатный мини-пробник SAT: результат и разбор каждого вопроса сохраняются здесь."
         action={
-          <Button href="/tools/sat-mini" variant={practice.length ? "secondary" : "primary"} icon={<ArrowRight aria-hidden="true" className="size-4" />}>
+          <Button href="/tools/sat-mini" variant={practice.length && open ? "secondary" : "primary"} icon={<ArrowRight aria-hidden="true" className="size-4" />}>
             Мини-пробник
           </Button>
         }
@@ -81,17 +83,25 @@ async function Tests({ session }: { session: Session }) {
           <h2 id="practice-title" className="mb-3 text-sm font-medium text-muted">
             Тренировочные пробники
           </h2>
+          {!open && (
+            <p className="mb-4 flex items-start gap-2 text-sm leading-relaxed text-muted">
+              <Lock aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+              <span>
+                Полные адаптивные пробники SAT — для учеников UniMax: откроются после записи на курс. Бесплатно уже сейчас — мини-пробник SAT.
+              </span>
+            </p>
+          )}
           <ul className="grid gap-3 sm:grid-cols-2">
             {practice.map((m) => (
               <li key={m.id}>
-                <Card padding="sm" className="flex h-full flex-col gap-3">
+                <Card padding="sm" className={cn("flex h-full flex-col gap-3", !open && "bg-surface/60")}>
                   <div className="flex flex-wrap gap-2">
                     {m.questions.rw > 0 && <Badge tone="essay">Reading & Writing · {m.questions.rw}</Badge>}
                     {m.questions.math > 0 && <Badge tone="ielts">Math · {m.questions.math}</Badge>}
                     {(m.adaptive.rw || m.adaptive.math) && <Badge tone="outline">Адаптивный</Badge>}
                   </div>
                   <div className="flex-1">
-                    <p className="text-lg font-semibold text-ink">{m.title}</p>
+                    <p className={cn("text-lg font-semibold", open ? "text-ink" : "text-muted")}>{m.title}</p>
                     {m.description && <p className="mt-1 line-clamp-2 text-sm text-muted">{m.description}</p>}
                     <p className="mt-1 text-xs text-muted">
                       {(m.questions.rw ? m.rw_minutes * (m.adaptive.rw ? 2 : 1) : 0) +
@@ -99,14 +109,25 @@ async function Tests({ session }: { session: Session }) {
                       мин · можно проходить много раз
                     </p>
                   </div>
-                  <Button
-                    href={`/dashboard/tests/mock/${m.id}`}
-                    size="sm"
-                    iconLeft={<Play aria-hidden="true" className="size-4" />}
-                    className="self-start"
-                  >
-                    Начать
-                  </Button>
+                  {open ? (
+                    <Button
+                      href={`/dashboard/tests/mock/${m.id}`}
+                      size="sm"
+                      iconLeft={<Play aria-hidden="true" className="size-4" />}
+                      className="self-start"
+                    >
+                      Начать
+                    </Button>
+                  ) : (
+                    <div className="flex flex-wrap items-center gap-3">
+                      <span className="flex items-center gap-1.5 text-sm text-muted">
+                        <Lock aria-hidden="true" className="size-3.5" /> Откроется после записи
+                      </span>
+                      <Button href="/#apply" size="sm" variant="secondary" icon={<ArrowRight aria-hidden="true" className="size-4" />}>
+                        Подать заявку
+                      </Button>
+                    </div>
+                  )}
                 </Card>
               </li>
             ))}
