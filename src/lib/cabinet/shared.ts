@@ -3,6 +3,7 @@
  * Модуль без секретов — используется и на сервере, и в клиентских формах.
  */
 import type { Tone } from "@/components/ui";
+import { plural } from "@/lib/utils";
 
 /** Часовой пояс школы: Казахстан, UTC+5. */
 export const TIME_ZONE = "Asia/Almaty";
@@ -197,6 +198,51 @@ export function daysUntil(dateOnly: string, now = new Date()) {
 
 /** Ссылка или адрес: ссылку показываем кнопкой. */
 export const isUrl = (v: string | null | undefined): v is string => !!v && /^https?:\/\//i.test(v);
+
+const BARE_DOMAIN = /^(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}(?:[/?#]\S*)?$/i;
+
+/** Ссылка на урок: https://… или «голый» домен (meet.google.com/abc → https://meet.google.com/abc). */
+export function lessonLink(location: string | null | undefined): string | null {
+  const v = location?.trim();
+  if (!v) return null;
+  if (isUrl(v)) return v;
+  return BARE_DOMAIN.test(v) ? `https://${v}` : null;
+}
+
+/** Короткая подпись ссылки: домен без www и «…», если есть путь. */
+export function shortUrl(url: string) {
+  try {
+    const u = new URL(url);
+    const host = u.hostname.replace(/^www\./, "");
+    return u.pathname.length > 1 || u.search ? `${host}/…` : host;
+  } catch {
+    return url;
+  }
+}
+
+/** «1 ч 30 мин», «45 мин», «2 ч». */
+export function formatDuration(min: number) {
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return [h ? `${h} ч` : "", m ? `${m} мин` : ""].filter(Boolean).join(" ");
+}
+
+/** Когда занятие относительно «сейчас»: идёт, скоро, сегодня, завтра, через N дней. */
+export function lessonWhen(startsAt: string, durationMin: number, now: number) {
+  const start = Date.parse(startsAt);
+  const end = start + durationMin * 60_000;
+  if (now >= end) return { kind: "past" as const, label: "Прошло" };
+  if (now >= start) return { kind: "live" as const, label: "Идёт сейчас" };
+  const mins = Math.round((start - now) / 60_000);
+  if (mins <= 60) return { kind: "soon" as const, label: `Через ${Math.max(mins, 1)} мин` };
+  const days = daysUntil(dayKey(startsAt), new Date(now));
+  if (days === 0) {
+    const h = Math.round(mins / 60);
+    return { kind: "today" as const, label: `Через ${h} ч` };
+  }
+  if (days === 1) return { kind: "later" as const, label: "Завтра" };
+  return { kind: "later" as const, label: `Через ${days} ${plural(days, ["день", "дня", "дней"])}` };
+}
 
 /** Количество слов в тексте эссе. */
 export function wordCount(text: string) {

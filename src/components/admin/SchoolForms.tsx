@@ -64,7 +64,7 @@ export function LessonForm({ lesson, tracks }: { lesson?: Lesson; tracks: readon
         defaultValue={lesson?.location ?? ""}
         maxLength={500}
         error={errors.location}
-        hint="Ссылка (https://…) станет кнопкой «Подключиться»"
+        hint="Ссылка (Zoom, Meet, сайт) станет у ученика кнопкой «Открыть урок»"
       />
       <Textarea
         name="materials"

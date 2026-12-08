@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { DEADLINE_STATUSES, fromLocalInput, ROUNDS, TRACKS } from "@/lib/cabinet/shared";
+import { DEADLINE_STATUSES, fromLocalInput, lessonLink, ROUNDS, TRACKS } from "@/lib/cabinet/shared";
 
 const text = (min: number, max: number, empty = "Заполните поле") =>
   z
@@ -48,7 +48,8 @@ export const lessonSchema = z.object({
   track: trackSchema,
   startsAt: localDateTime(true),
   durationMin: z.coerce.number({ error: "Укажите длительность" }).int().min(15, "Минимум 15 минут").max(600, "Максимум 600 минут"),
-  location: optionalText(500),
+  // «meet.google.com/abc» без https:// тоже станет кнопкой
+  location: optionalText(500).transform((v) => (v ? (lessonLink(v) ?? v) : v)),
   materials: optionalText(3000),
 });
 

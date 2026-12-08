@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowUpRight, Clock, MapPin } from "lucide-react";
+import { ArrowUpRight, MapPin, Paperclip, Video } from "lucide-react";
 import { Badge, Button, Card } from "@/components/ui";
 import { CabinetFrame, Empty, PageTitle } from "@/components/cabinet/CabinetFrame";
 import { Linkify } from "@/components/cabinet/Linkify";
@@ -7,9 +7,12 @@ import type { Session } from "@/lib/auth";
 import {
   dayKey,
   formatDay,
+  formatDuration,
   formatTime,
-  isUrl,
   LESSON_COLUMNS,
+  lessonLink,
+  lessonWhen,
+  shortUrl,
   TRACK_LABELS,
   TRACK_TONES,
   type Lesson,
@@ -77,7 +80,7 @@ async function Schedule({ session }: { session: Session }) {
               <ul className="grid gap-3">
                 {items.map((l) => (
                   <li key={l.id}>
-                    <LessonCard lesson={l} />
+                    <LessonCard lesson={l} now={now} />
                   </li>
                 ))}
               </ul>
@@ -93,7 +96,7 @@ async function Schedule({ session }: { session: Session }) {
             <ul className="mt-4 grid gap-3">
               {past.map((l) => (
                 <li key={l.id}>
-                  <LessonCard lesson={l} past />
+                  <LessonCard lesson={l} now={now} past />
                 </li>
               ))}
             </ul>
@@ -104,40 +107,88 @@ async function Schedule({ session }: { session: Session }) {
   );
 }
 
-function LessonCard({ lesson: l, past }: { lesson: Lesson; past?: boolean }) {
+function WhenBadge({ when }: { when: ReturnType<typeof lessonWhen> }) {
+  if (when.kind === "live" || when.kind === "soon") {
+    return (
+      <Badge tone="dark">
+        <span aria-hidden="true" className="size-1.5 animate-pulse rounded-full bg-current motion-reduce:animate-none" />
+        {when.label}
+      </Badge>
+    );
+  }
+  return <Badge tone={when.kind === "today" ? "outline" : "neutral"}>{when.label}</Badge>;
+}
+
+function LessonCard({ lesson: l, now, past }: { lesson: Lesson; now: number; past?: boolean }) {
   const end = new Date(Date.parse(l.starts_at) + l.duration_min * 60_000).toISOString();
+  const link = lessonLink(l.location);
+  const when = lessonWhen(l.starts_at, l.duration_min, now);
+  const showButton = link && !past;
+
   return (
-    <Card padding="sm" className={cn("flex flex-col gap-4 sm:flex-row sm:items-start", past && "bg-surface/60")}>
-      <div className="shrink-0 sm:w-28">
-        <p className="font-serif text-2xl text-ink tabular-nums">{formatTime(l.starts_at)}</p>
-        <p className="flex items-center gap-1 text-xs text-muted">
-          <Clock aria-hidden="true" className="size-3.5" />
+    <Card
+      padding="sm"
+      className={cn(
+        "grid grid-cols-1 gap-4 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center sm:gap-x-6",
+        past && "bg-surface/60 shadow-none",
+        when.kind === "live" && "ring-2 ring-ink",
+      )}
+    >
+      {/* Время: на телефоне — строка, на десктопе — плитка слева */}
+      <div className="flex items-center gap-4 rounded-tile bg-canvas px-4 py-3 sm:w-36 sm:flex-col sm:items-start sm:gap-1.5 sm:self-stretch sm:py-4">
+        <p className="font-serif text-3xl leading-none text-ink tabular-nums">{formatTime(l.starts_at)}</p>
+        <p className="text-xs leading-relaxed text-muted">
           до {formatTime(end)}
+          <span className="sm:hidden"> · </span>
+          <br className="hidden sm:block" />
+          {formatDuration(l.duration_min)}
         </p>
-        {past && <p className="mt-1 text-xs text-muted first-letter:uppercase">{formatDay(l.starts_at)}</p>}
       </div>
-      <div className="min-w-0 flex-1">
-        <Badge tone={TRACK_TONES[l.track]}>{TRACK_LABELS[l.track]}</Badge>
-        <p className="mt-2 text-[17px] font-medium text-ink">{l.title}</p>
-        {l.location && !isUrl(l.location) && (
-          <p className="mt-1 flex items-center gap-1.5 text-sm text-muted">
-            <MapPin aria-hidden="true" className="size-4" />
-            {l.location}
+
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge tone={TRACK_TONES[l.track]}>{TRACK_LABELS[l.track]}</Badge>
+          {past ? (
+            <span className="text-xs text-muted first-letter:uppercase">{formatDay(l.starts_at)}</span>
+          ) : (
+            <WhenBadge when={when} />
+          )}
+        </div>
+        <h3 className="mt-2.5 text-lg leading-snug font-semibold text-ink sm:text-xl">{l.title}</h3>
+        {l.location && (
+          <p className="mt-1.5 flex min-w-0 items-center gap-2 text-sm text-muted">
+            {link ? (
+              <Video aria-hidden="true" className="size-4 shrink-0" />
+            ) : (
+              <MapPin aria-hidden="true" className="size-4 shrink-0" />
+            )}
+            <span className="truncate">{link ? `Онлайн · ${shortUrl(link)}` : l.location}</span>
           </p>
         )}
-        {l.materials && <Linkify text={l.materials} className="mt-3 text-sm leading-relaxed whitespace-pre-line text-muted" />}
       </div>
-      {isUrl(l.location) && !past && (
+
+      {showButton && (
         <Button
-          href={l.location}
+          href={link}
           target="_blank"
           rel="noopener noreferrer"
-          size="sm"
+          iconLeft={<Video aria-hidden="true" className="size-4" />}
           icon={<ArrowUpRight aria-hidden="true" className="size-4" />}
-          className="self-start"
+          className="w-full sm:w-auto"
+          aria-label={`Открыть урок «${l.title}» (в новой вкладке)`}
         >
-          Подключиться
+          Открыть урок
         </Button>
+      )}
+
+      {l.materials && (
+        <div className="rounded-tile border border-line px-4 py-3 sm:col-span-2 sm:col-start-2">
+          <p className="mb-1 flex items-center gap-1.5 text-xs font-medium tracking-wide text-muted uppercase">
+            <Paperclip aria-hidden="true" className="size-3.5" />
+            Материалы
+          </p>
+          <Linkify text={l.materials} short className="text-sm leading-relaxed whitespace-pre-line text-ink" />
+        </div>
       )}
     </Card>
   );
