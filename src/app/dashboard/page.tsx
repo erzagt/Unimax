@@ -20,7 +20,7 @@ import { Badge, Button, Card, GlassCard, Heading, IconTile, type Tone } from "@/
 import { ContentIcon, WhatsAppIcon } from "@/components/icons";
 import { CabinetFrame } from "@/components/cabinet/CabinetFrame";
 import { hasCabinet, type Session } from "@/lib/auth";
-import { COURSE_STEPS } from "@/lib/course";
+import { COURSES } from "@/lib/course";
 import { dayKey, daysUntil, formatDateTime } from "@/lib/cabinet/shared";
 import { cn, plural } from "@/lib/utils";
 
@@ -39,7 +39,7 @@ type Tile = {
 };
 
 const tiles: Tile[] = [
-  { href: "/dashboard/course", icon: ListChecks, title: "Курс SAT: шаги после уроков", tone: "sat", locked: true },
+  { href: "/dashboard/course", icon: ListChecks, title: "Курсы SAT и эссе: шаги после уроков", tone: "sat", locked: true },
   { href: "/dashboard/schedule", icon: BookOpen, title: "Расписание", tone: "sat", locked: true },
   { href: "/dashboard/homework", icon: ClipboardList, title: "Домашние задания", tone: "ielts", locked: true },
   { href: "/dashboard/tests", icon: Trophy, title: "Пробные тесты и прогресс", tone: "ec" },
@@ -118,9 +118,10 @@ async function tileStatus(session: Session, open: boolean): Promise<Record<strin
     db.from("assignments").select("id"),
     db.from("submissions").select("assignment_id").eq("student_id", uid),
     db.from("essays").select("status").eq("student_id", uid),
-    db.from("course_progress").select("step_id", { count: "exact", head: true }).eq("user_id", uid),
+    db.from("course_progress").select("step_id").eq("user_id", uid),
   ]);
-  out["/dashboard/course"] = `Пройдено шагов: ${course.count ?? 0} из ${COURSE_STEPS.length}`;
+  const passed = new Set((course.data ?? []).map((r) => r.step_id as string));
+  out["/dashboard/course"] = COURSES.map((c) => `${c.short}: ${c.steps.filter((s) => passed.has(s.id)).length}/${c.steps.length}`).join(" · ");
   const l = lesson.data?.[0];
   out["/dashboard/schedule"] = l ? `Ближайшее: ${formatDateTime(l.starts_at)}` : "Занятий пока нет";
   const done = new Set((subs.data ?? []).map((x) => x.assignment_id as string));

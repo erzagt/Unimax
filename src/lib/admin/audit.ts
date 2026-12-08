@@ -29,9 +29,10 @@ export const AUDIT_LABELS: Record<string, string> = {
   mock_question_save: "Сохранил вопрос пробника",
   mock_question_delete: "Удалил вопрос пробника",
   mock_question_import: "Импортировал вопросы в пробник",
+  course_work_review: "Дал отклик на задание курса",
 };
 
-export type AuditTarget = "user" | "lead" | "lesson" | "assignment" | "submission" | "essay" | "mock";
+export type AuditTarget = "user" | "lead" | "lesson" | "assignment" | "submission" | "essay" | "mock" | "course_work";
 
 /**
  * Запись в журнал действий админов. Пишется через service role;

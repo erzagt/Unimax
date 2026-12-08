@@ -5,6 +5,7 @@ const L = "linear" as const;
 
 export const step02: CourseStep = {
   id: "sat-02",
+  course: "sat",
   n: 2,
   section: "math",
   title: "Desmos и линейные уравнения",

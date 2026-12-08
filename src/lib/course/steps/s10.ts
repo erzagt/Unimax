@@ -7,6 +7,7 @@ const PR = "probability" as const;
 
 export const step10: CourseStep = {
   id: "sat-10",
+  course: "sat",
   n: 10,
   section: "math",
   title: "Проценты, статистика и вероятность",

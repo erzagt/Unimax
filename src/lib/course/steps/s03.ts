@@ -8,6 +8,7 @@ const t2 = (text: string) => ({ label: "Text 2", text });
 
 export const step03: CourseStep = {
   id: "sat-03",
+  course: "sat",
   n: 3,
   section: "rw",
   title: "Структура текста и два текста",

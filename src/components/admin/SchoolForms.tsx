@@ -5,7 +5,7 @@ import { Loader2 } from "lucide-react";
 import { Button, Input, Select, Textarea } from "@/components/ui";
 import { ActionStatus } from "@/components/admin/ActionForm";
 import { useFormAction } from "@/components/cabinet/useFormAction";
-import { reviewEssay, reviewSubmission, saveAssignment, saveLesson } from "@/app/admin/school/actions";
+import { reviewCourseWork, reviewEssay, reviewSubmission, saveAssignment, saveLesson } from "@/app/admin/school/actions";
 import { toLocalInput, TRACK_LABELS, TRACKS, type Assignment, type Lesson, type Track } from "@/lib/cabinet/shared";
 import { MOCK_MODE_LABELS, type MockOption } from "@/lib/sat/bank-shared";
 
@@ -176,27 +176,29 @@ export function AssignmentForm({
   );
 }
 
-export function ReviewForm({ id, kind, feedback }: { id: string; kind: "submission" | "essay"; feedback: string | null }) {
-  const { state, pending, errors, form } = useFormAction(kind === "essay" ? reviewEssay : reviewSubmission);
+export function ReviewForm({ id, kind, feedback }: { id: string; kind: "submission" | "essay" | "course"; feedback: string | null }) {
+  const { state, pending, errors, form } = useFormAction(
+    kind === "essay" ? reviewEssay : kind === "course" ? reviewCourseWork : reviewSubmission,
+  );
   return (
     <form {...form} className="grid gap-4">
       <input type="hidden" name="id" value={id} />
       <Textarea
         name="feedback"
         id={`review-${id}`}
-        label={kind === "essay" ? "Разбор для ученика" : "Отзыв для ученика"}
-        rows={kind === "essay" ? 12 : 5}
-        maxLength={kind === "essay" ? 20000 : 10000}
+        label={kind === "submission" ? "Отзыв для ученика" : "Отклик для ученика"}
+        rows={kind === "submission" ? 5 : 12}
+        maxLength={kind === "submission" ? 10000 : 20000}
         defaultValue={feedback ?? ""}
         error={errors.feedback}
         hint={
-          kind === "essay"
-            ? "Комментарии и вопросы к тексту: что сильное, что неясно, что убрать. Не переписывайте эссе за ученика."
+          kind !== "submission"
+            ? "Пишите эффект, а не оценку: «здесь я потерял нить», «эту деталь я вижу до сих пор», «хочу узнать больше о…». Вопросы и что убрать — да, переписывать за ученика — нет."
             : undefined
         }
       />
       <div className="flex flex-wrap items-center gap-3">
-        <Submit pending={pending} label={feedback ? "Обновить отзыв" : "Отправить отзыв"} />
+        <Submit pending={pending} label={kind === "course" ? (feedback ? "Обновить отклик" : "Отправить отклик") : feedback ? "Обновить отзыв" : "Отправить отзыв"} />
         <ActionStatus state={state} pending={pending} />
       </div>
     </form>

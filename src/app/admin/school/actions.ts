@@ -194,3 +194,36 @@ export async function reviewEssay(_prev: ActionState, fd: FormData): Promise<Act
   refresh();
   return { status: "ok", message: "Разбор отправлен ученику" };
 }
+
+// ---------------------------------------------------------------------------
+// Задания из курсов кабинета
+// ---------------------------------------------------------------------------
+
+/** Отклик наставника на задание из курса. Видимость работы проверяет RLS (staff_can по направлению). */
+export async function reviewCourseWork(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const auth = await requireAdmin();
+  if (!auth) return NO_ACCESS;
+  const parsed = reviewSchema.safeParse({ id: fd.get("id"), feedback: fd.get("feedback") ?? "" });
+  if (!parsed.success) return { status: "error", message: "Проверьте поля", fieldErrors: fieldErrorsOf(parsed.error.issues) };
+
+  const { data: visible } = await auth.supabase
+    .from("course_work")
+    .select("id, track, step_id")
+    .eq("id", parsed.data.id)
+    .maybeSingle();
+  if (!visible || !auth.tracks.includes(visible.track)) return NO_ACCESS;
+
+  const { error } = await createAdminClient()
+    .from("course_work")
+    .update({
+      feedback: parsed.data.feedback,
+      status: "reviewed",
+      reviewed_at: new Date().toISOString(),
+      reviewed_by: auth.user.id,
+    })
+    .eq("id", parsed.data.id);
+  if (error) return FAILED;
+  await audit(auth.user, "course_work_review", { type: "course_work", id: parsed.data.id, label: visible.step_id });
+  refresh();
+  return { status: "ok", message: "Отклик отправлен ученику" };
+}

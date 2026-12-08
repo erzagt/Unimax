@@ -6,6 +6,7 @@ const IN = "inequalities" as const;
 
 export const step04: CourseStep = {
   id: "sat-04",
+  course: "sat",
   n: 4,
   section: "math",
   title: "Системы уравнений и неравенства",

@@ -6,6 +6,7 @@ const Q = "quadratics" as const;
 
 export const step06: CourseStep = {
   id: "sat-06",
+  course: "sat",
   n: 6,
   section: "math",
   title: "Выражения и квадратные уравнения",

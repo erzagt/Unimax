@@ -6,6 +6,7 @@ const P = PROMPTS.conventions;
 
 export const step09: CourseStep = {
   id: "sat-09",
+  course: "sat",
   n: 9,
   section: "rw",
   title: "Пунктуация: границы предложений",

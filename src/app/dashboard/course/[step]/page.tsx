@@ -6,9 +6,10 @@ import { Badge, Button, Card, IconTile } from "@/components/ui";
 import { CabinetFrame } from "@/components/cabinet/CabinetFrame";
 import { CourseBlocks } from "@/components/course/CourseBlocks";
 import { CoursePractice } from "@/components/course/CoursePractice";
+import { CourseTaskForm, type InitialWork } from "@/components/course/CourseTaskForm";
 import type { Session } from "@/lib/auth";
-import { COURSE_STEPS, getStep, gradePractice, publicStep, stepStates } from "@/lib/course";
-import { loadProgress } from "@/lib/course/progress";
+import { getCourse, getStep, gradePractice, publicStep, stepStates } from "@/lib/course";
+import { loadProgress, loadWorks } from "@/lib/course/progress";
 import type { PracticeResult } from "@/lib/course/types";
 import { formatDateTime, nowMs } from "@/lib/cabinet/shared";
 import type { Answers } from "@/lib/sat/score";
@@ -36,13 +37,27 @@ async function Step({ session, params }: { session: Session; params: PageProps<"
   const step = getStep(id);
   if (!step) notFound();
 
-  const progress = await loadProgress(session);
+  const course = getCourse(step.course);
+  if (!course) notFound();
+  const [progress, works] = await Promise.all([loadProgress(session), loadWorks(session)]);
   const now = nowMs();
-  const states = stepStates(progress, session.role !== "student", now);
+  const states = stepStates(progress, new Set(works.keys()), session.role !== "student", now);
   const state = states.get(step.id);
-  const idx = COURSE_STEPS.indexOf(step);
-  const prev = COURSE_STEPS[idx - 1];
-  const next = COURSE_STEPS[idx + 1];
+  const idx = course.steps.indexOf(step);
+  const prev = course.steps[idx - 1];
+  const next = course.steps[idx + 1];
+  const allHref = step.course === "sat" ? "/dashboard/course" : `/dashboard/course?course=${step.course}`;
+  const work = works.get(step.id);
+  const initialWork: InitialWork | null = work
+    ? {
+        body: work.body,
+        checklist: work.checklist ?? {},
+        status: work.status,
+        feedback: work.feedback,
+        submitted_at: work.submitted_at,
+        reviewed_at: work.reviewed_at,
+      }
+    : null;
 
   if (!state || state.kind === "date" || state.kind === "prev") {
     return (
@@ -56,7 +71,7 @@ async function Step({ session, params }: { session: Session; params: PageProps<"
             ? `Он откроется ${formatDateTime(state.opensAt)}, после урока.`
             : `Сначала пройди шаг ${prev?.n}: «${prev?.title}».`}
         </p>
-        <Button href="/dashboard/course" variant="secondary" className="mt-6">
+        <Button href={allHref} variant="secondary" className="mt-6">
           Ко всем шагам
         </Button>
       </Card>
@@ -95,14 +110,16 @@ async function Step({ session, params }: { session: Session; params: PageProps<"
 
   return (
     <article className="mx-auto max-w-3xl">
-      <Link href="/dashboard/course" className="inline-flex items-center gap-1.5 text-sm text-muted underline-offset-4 hover:text-ink hover:underline">
+      <Link href={allHref} className="inline-flex items-center gap-1.5 text-sm text-muted underline-offset-4 hover:text-ink hover:underline">
         <ArrowLeft className="size-4" aria-hidden="true" /> Все шаги
       </Link>
 
       <header className="mt-6">
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone="dark">Шаг {step.n}</Badge>
-          <Badge tone={step.section === "rw" ? "essay" : "sat"}>{SECTION_TITLES[step.section]}</Badge>
+          <Badge tone={step.course === "essay" ? "ec" : step.section === "rw" ? "essay" : "sat"}>
+            {step.course === "essay" ? "Эссе" : SECTION_TITLES[step.section]}
+          </Badge>
           <span className="inline-flex items-center gap-1 text-sm text-muted">
             <Clock className="size-3.5" aria-hidden="true" /> ≈ {step.minutes} мин
           </span>
@@ -141,18 +158,42 @@ async function Step({ session, params }: { session: Session; params: PageProps<"
         </ul>
       </Card>
 
-      <section id="practice" aria-labelledby="practice-title" className="mt-12 scroll-mt-24">
-        <h2 id="practice-title" className="font-serif text-3xl text-ink sm:text-4xl">
-          Практика · {pub.practice.length} вопросов
-        </h2>
-        <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-muted">
-          Решай по алгоритму, без спешки. После проверки у каждого вопроса появится разбор — ошибки запиши в журнал.
-          Наставник видит результат первой попытки.
-        </p>
-        <div className="mt-6">
-          <CoursePractice stepId={step.id} questions={pub.practice} initial={initial} next={nextLink} />
-        </div>
-      </section>
+      {pub.practice.length > 0 && (
+        <section id="practice" aria-labelledby="practice-title" className="mt-12 scroll-mt-24">
+          <h2 id="practice-title" className="font-serif text-3xl text-ink sm:text-4xl">
+            {step.course === "essay" ? "Тест на понимание" : "Практика"} · {pub.practice.length} вопросов
+          </h2>
+          <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-muted">
+            {step.course === "essay"
+              ? "Проверь, что приёмы урока понятны. После проверки у каждого вопроса появится разбор."
+              : "Решай по алгоритму, без спешки. После проверки у каждого вопроса появится разбор — ошибки запиши в журнал."}{" "}
+            Наставник видит результат первой попытки.
+          </p>
+          <div className="mt-6">
+            <CoursePractice stepId={step.id} questions={pub.practice} initial={initial} next={pub.task ? null : nextLink} />
+          </div>
+        </section>
+      )}
+
+      {pub.task && (
+        <section id="task" aria-labelledby="task-title" className="mt-12 scroll-mt-24">
+          <h2 id="task-title" className="font-serif text-3xl text-ink sm:text-4xl">
+            Домашнее задание
+          </h2>
+          <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-muted">
+            Пишешь здесь и отправляешь наставнику. Он ответит в этом же шаге. Можно отправить новую версию — прошлый
+            отклик останется.
+          </p>
+          <div className="mt-6">
+            <CourseTaskForm stepId={step.id} task={pub.task} initial={initialWork} />
+          </div>
+          {nextLink && "href" in nextLink && state.kind === "done" && (
+            <Button href={nextLink.href} className="mt-6" variant="secondary">
+              Следующий шаг: {nextLink.title}
+            </Button>
+          )}
+        </section>
+      )}
     </article>
   );
 }

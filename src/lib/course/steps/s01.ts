@@ -5,6 +5,7 @@ const W = "words" as const;
 
 export const step01: CourseStep = {
   id: "sat-01",
+  course: "sat",
   n: 1,
   section: "rw",
   title: "Формат SAT и слово по контексту",

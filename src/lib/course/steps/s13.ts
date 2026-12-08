@@ -7,6 +7,7 @@ const NOTES = "Which choice most effectively uses relevant information from the 
 
 export const step13: CourseStep = {
   id: "sat-13",
+  course: "sat",
   n: 13,
   section: "rw",
   title: "Связки, синтез по заметкам и стратегия времени",

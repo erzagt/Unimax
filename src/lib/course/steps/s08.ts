@@ -6,6 +6,7 @@ const X = "exponential" as const;
 
 export const step08: CourseStep = {
   id: "sat-08",
+  course: "sat",
   n: 8,
   section: "math",
   title: "Функции и экспонента",

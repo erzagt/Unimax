@@ -10,11 +10,13 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 /** Сколько работ ждут проверки — для счётчиков в подразделах «Обучения». */
 export async function pendingCounts(db: SupabaseClient) {
-  const [subs, essays] = await Promise.all([
+  const [subs, essays, works] = await Promise.all([
     db.from("submissions").select("id", { count: "exact", head: true }).eq("status", "submitted"),
     db.from("essays").select("id", { count: "exact", head: true }).eq("status", "submitted"),
+    // Задания из курсов: RLS отдаёт наставнику только его направления
+    db.from("course_work").select("id", { count: "exact", head: true }).eq("status", "submitted"),
   ]);
-  return { homework: subs.count ?? 0, essays: essays.count ?? 0 };
+  return { homework: subs.count ?? 0, essays: essays.count ?? 0, course: works.count ?? 0 };
 }
 
 /** Имена учеников по id (для списков работ). */

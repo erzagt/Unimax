@@ -6,6 +6,7 @@ const E = "evidence-text" as const;
 
 export const step05: CourseStep = {
   id: "sat-05",
+  course: "sat",
   n: 5,
   section: "rw",
   title: "Главная мысль и доказательства из текста",

@@ -7,6 +7,7 @@ const DATA_PROMPT = "Which choice most effectively uses data from the table to s
 
 export const step07: CourseStep = {
   id: "sat-07",
+  course: "sat",
   n: 7,
   section: "rw",
   title: "Данные из таблиц и логический вывод",

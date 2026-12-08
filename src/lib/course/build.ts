@@ -1,7 +1,7 @@
 import "server-only";
 import type { DataTable, Difficulty, Domain, Figure, Letter, Passage, PublicQuestion, Question, Skill } from "@/lib/sat/types";
 import { LETTERS } from "@/lib/sat/types";
-import type { CourseBlock, CourseStepMeta } from "./types";
+import type { CourseBlock, CourseStepMeta, CourseTask } from "./types";
 
 /**
  * Помощники для файлов шагов курса: короткая запись вопросов вместо полной
@@ -13,6 +13,7 @@ export type CourseStep = CourseStepMeta & {
   blocks: CourseBlock[];
   practice: Question[];
   remember: string[];
+  task?: CourseTask;
 };
 
 const SKILL_DOMAIN: Record<Skill, Domain> = {
@@ -123,3 +124,11 @@ export const PROMPTS = {
   conventions: "Which choice completes the text so that it conforms to the conventions of Standard English?",
   transition: "Which choice completes the text with the most logical transition?",
 } as const;
+
+/**
+ * Вопрос теста на понимание в курсе эссе. Навык SAT здесь не используется:
+ * подставляем нейтральный, чтобы вопрос шёл через ту же проверку и тот же интерфейс.
+ */
+export function quiz(o: Omit<Base, "skill"> & { choices: [string, string, string, string]; answer: Letter }): Question {
+  return mcq({ ...o, skill: "structure" });
+}

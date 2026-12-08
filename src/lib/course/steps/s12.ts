@@ -7,6 +7,7 @@ const CI = "circles" as const;
 
 export const step12: CourseStep = {
   id: "sat-12",
+  course: "sat",
   n: 12,
   section: "math",
   title: "Геометрия и тригонометрия",

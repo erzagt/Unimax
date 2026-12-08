@@ -4,43 +4,66 @@ import { Check, ChevronRight, Lock } from "lucide-react";
 import { Badge, Card } from "@/components/ui";
 import { CabinetFrame, PageTitle } from "@/components/cabinet/CabinetFrame";
 import type { Session } from "@/lib/auth";
-import { COURSE_STEPS, stepStates } from "@/lib/course";
-import { loadProgress } from "@/lib/course/progress";
+import { COURSES, getCourse, stepStates } from "@/lib/course";
+import { loadProgress, loadWorks } from "@/lib/course/progress";
 import type { StepState } from "@/lib/course/types";
 import { formatDateTime, nowMs } from "@/lib/cabinet/shared";
 import { SECTION_TITLES } from "@/lib/sat/types";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Курс SAT — кабинет UniMax",
+  title: "Курсы — кабинет UniMax",
   robots: { index: false, follow: false },
 };
 
-export default function CoursePage() {
+export default function CoursePage({ searchParams }: PageProps<"/dashboard/course">) {
   return (
     <CabinetFrame
       active="course"
       next="/dashboard/course"
       needsCabinet
-      lockedTitle="Курс SAT"
-      render={(s) => <Course session={s} />}
+      lockedTitle="Курсы UniMax"
+      render={async (s) => <Course session={s} courseId={(await searchParams).course} />}
     />
   );
 }
 
-async function Course({ session }: { session: Session }) {
-  const progress = await loadProgress(session);
-  const states = stepStates(progress, session.role !== "student", nowMs());
-  const done = COURSE_STEPS.filter((s) => progress.has(s.id)).length;
-  const total = COURSE_STEPS.length;
+const DESCRIPTIONS: Record<string, string> = {
+  sat: "После каждого урока — свой шаг: конспект, алгоритм, ловушки, разобранные примеры и практика с разбором.",
+  essay:
+    "После каждого урока — свой шаг: конспект, приёмы, примеры, тест на понимание и письменное задание. Задание сдаёшь прямо в шаге, наставник отвечает там же.",
+};
+
+async function Course({ session, courseId }: { session: Session; courseId: string | string[] | undefined }) {
+  const course = getCourse(typeof courseId === "string" ? courseId : null) ?? COURSES[0];
+  const [progress, works] = await Promise.all([loadProgress(session), loadWorks(session)]);
+  const states = stepStates(progress, new Set(works.keys()), session.role !== "student", nowMs());
+  const done = course.steps.filter((s) => states.get(s.id)?.kind === "done").length;
+  const total = course.steps.length;
 
   return (
     <>
-      <PageTitle
-        title="Курс"
-        italic="SAT."
-        text="После каждого урока — свой шаг: конспект, алгоритм, ловушки, разобранные примеры и практика. Шаг открывается вечером после урока, по порядку."
-      />
+      <PageTitle title="Курс" italic={`${course.short}.`} text={`${DESCRIPTIONS[course.id]} Шаг открывается вечером после урока, по порядку.`} />
+
+      <nav aria-label="Курсы" className="mt-6">
+        <ul className="flex flex-wrap gap-2">
+          {COURSES.map((c) => (
+            <li key={c.id}>
+              <Link
+                href={c.id === "sat" ? "/dashboard/course" : `/dashboard/course?course=${c.id}`}
+                aria-current={c.id === course.id ? "page" : undefined}
+                className={cn(
+                  "inline-flex rounded-full border px-4 py-1.5 text-sm transition-colors",
+                  c.id === course.id ? "border-ink bg-ink text-canvas" : "border-line-strong text-ink hover:border-ink",
+                )}
+              >
+                {c.title} · {c.month}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
       <div className="mt-6 max-w-md">
         <div className="flex justify-between text-sm text-muted">
           <span>Пройдено</span>
@@ -48,16 +71,35 @@ async function Course({ session }: { session: Session }) {
             {done} из {total}
           </span>
         </div>
-        <div className="mt-2 h-2 overflow-hidden rounded-full bg-line" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-label="Прогресс курса">
+        <div
+          className="mt-2 h-2 overflow-hidden rounded-full bg-line"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={total}
+          aria-valuenow={done}
+          aria-label={`Прогресс: ${course.title}`}
+        >
           <div className="h-full rounded-full bg-ink transition-[width]" style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
         </div>
       </div>
 
       <ol className="mt-8 grid gap-3">
-        {COURSE_STEPS.map((s) => {
+        {course.steps.map((s) => {
           const state = states.get(s.id) ?? { kind: "prev" };
           const p = progress.get(s.id);
+          const w = works.get(s.id);
           const reachable = state.kind === "open" || state.kind === "done";
+          const tag = s.course === "essay" ? "Эссе" : SECTION_TITLES[s.section];
+          const score =
+            s.course === "essay"
+              ? w?.status === "reviewed"
+                ? "есть отклик наставника"
+                : w
+                  ? "задание у наставника"
+                  : null
+              : p
+                ? `лучший результат ${p.best_correct} из ${p.total}`
+                : null;
           const body = (
             <Card padding="sm" className={cn("flex items-center gap-4", !reachable && "bg-surface/60")}>
               <span
@@ -70,11 +112,11 @@ async function Course({ session }: { session: Session }) {
               </span>
               <div className="min-w-0 flex-1">
                 <p className="text-xs text-muted">
-                  {SECTION_TITLES[s.section]} · {s.lesson}
+                  {tag} · {s.lesson}
                 </p>
                 <p className={cn("mt-0.5 font-medium", reachable ? "text-ink" : "text-muted")}>{s.title}</p>
                 <p className="mt-1 text-sm text-muted">
-                  <StateLine state={state} score={p ? `${p.best_correct} из ${p.total}` : null} minutes={s.minutes} />
+                  <StateLine state={state} score={score} minutes={s.minutes} />
                 </p>
               </div>
               {reachable ? (
@@ -107,14 +149,14 @@ async function Course({ session }: { session: Session }) {
 function StateLine({ state, score, minutes }: { state: StepState; score: string | null; minutes: number }) {
   switch (state.kind) {
     case "done":
-      return <>Пройден · лучший результат {score}</>;
+      return <>Пройден{score ? ` · ${score}` : ""}</>;
     case "open":
       return (
         <>
           <Badge tone="sat" className="mr-2 px-2 py-0.5">
             Открыт
           </Badge>
-          ≈ {minutes} мин
+          ≈ {minutes} мин{score ? ` · ${score}` : ""}
         </>
       );
     case "date":
