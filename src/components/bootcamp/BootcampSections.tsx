@@ -142,7 +142,7 @@ export function BootcampProgram() {
       eyebrow="Программа"
       title="3 месяца —"
       italic="3 части заявки."
-      description="Каждый месяц — одна часть заявки в зарубежный вуз. Пробники в формате SAT — каждую субботу до конца курса."
+      description="Каждый месяц — одна часть заявки в зарубежный вуз. Пробники в формате SAT — каждую субботу в январе, потом раз в месяц, чтобы не терять форму."
     >
       <ol className="grid gap-4 lg:grid-cols-3 lg:gap-5">
         {bootcamp.program.map((m, i) => (

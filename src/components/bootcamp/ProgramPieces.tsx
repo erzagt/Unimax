@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
  *
  * Анимация (при prefers-reduced-motion её нет — детали сразу стоят на местах):
  * 1. Сборка: детали по очереди въезжают и сцепляются, третья встаёт чуть приподнятой.
- * 2. Третья деталь («Эссе») тихо парит — последний кусок ещё не на месте.
+ * 2. Третья деталь («EC») тихо парит — последний кусок ещё не на месте.
  * 3. Наведение курсора (на телефоне — нажатие и один раз после сборки) — она защёлкивается.
  * 4. По деталям слева направо по очереди проходит блик: месяц 1 → 2 → 3.
  *
@@ -40,8 +40,8 @@ const H = CELL;
 
 const pieces = [
   { c: 0, month: "Месяц 1", title: "SAT" },
-  { c: 1, month: "Месяц 2", title: "EC" },
-  { c: 2, month: "Месяц 3", title: "Эссе" },
+  { c: 1, month: "Месяц 2", title: "Эссе" },
+  { c: 2, month: "Месяц 3", title: "EC" },
 ];
 
 type Pose = { x: number; y: number; rot: number };
@@ -80,7 +80,7 @@ export function ProgramPieces({ className }: { className?: string }) {
   const inView = useInView(ref, { once: true, margin: "-40px" });
 
   const mv: PieceMV[] = [usePieceMV(0), usePieceMV(1), usePieceMV(2)];
-  const essay = mv[2];
+  const third = mv[2];
   const loops = useRef<AnimationPlaybackControls[]>([]);
   const state = useRef<{ assembled: boolean; snapped: boolean; timer?: ReturnType<typeof setTimeout> }>({
     assembled: false,
@@ -96,8 +96,8 @@ export function ProgramPieces({ className }: { className?: string }) {
     stopFloat();
     const opts = { duration: 4.2, repeat: Infinity, ease: "easeInOut" } as const;
     loops.current = [
-      animate(essay.y, [FLOAT.y, FLOAT.y - 6, FLOAT.y], opts),
-      animate(essay.rot, [FLOAT.rot, FLOAT.rot - 2.5, FLOAT.rot], opts),
+      animate(third.y, [FLOAT.y, FLOAT.y - 6, FLOAT.y], opts),
+      animate(third.rot, [FLOAT.rot, FLOAT.rot - 2.5, FLOAT.rot], opts),
     ];
   }
 
@@ -108,9 +108,9 @@ export function ProgramPieces({ className }: { className?: string }) {
     stopFloat();
     const to = on ? REST : FLOAT;
     const t = on ? snapSpring : spring;
-    animate(essay.x, to.x, t);
-    animate(essay.rot, to.rot, t);
-    const last = animate(essay.y, to.y, t);
+    animate(third.x, to.x, t);
+    animate(third.rot, to.rot, t);
+    const last = animate(third.y, to.y, t);
     if (!on) last.then(() => !state.current.snapped && startFloat());
   }
 
