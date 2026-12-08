@@ -5,7 +5,7 @@ import { Badge, Card, Container } from "@/components/ui";
 import { AdminFrame, type AdminAuth } from "@/components/admin/AdminFrame";
 import { AssignmentForm } from "@/components/admin/SchoolForms";
 import { SchoolNav } from "@/components/admin/SchoolNav";
-import { pendingCounts } from "@/lib/cabinet/admin-queries";
+import { activeStudentIds, pendingCounts } from "@/lib/cabinet/admin-queries";
 import { ASSIGNMENT_COLUMNS, formatDateTime, TRACK_LABELS, TRACK_TONES, type Assignment } from "@/lib/cabinet/shared";
 
 export const metadata: Metadata = {
@@ -14,21 +14,17 @@ export const metadata: Metadata = {
 };
 
 export default function SchoolHomeworkPage() {
-  return <AdminFrame active="school" next="/admin/school/homework" render={(auth) => <Homework auth={auth} />} />;
+  return <AdminFrame allowTeacher active="school" next="/admin/school/homework" render={(auth) => <Homework auth={auth} />} />;
 }
 
 async function Homework({ auth }: { auth: AdminAuth }) {
-  const [{ data }, { data: subs }, counts, { count: students }] = await Promise.all([
+  const [{ data }, { data: subs }, counts, studentIds] = await Promise.all([
     auth.supabase.from("assignments").select(ASSIGNMENT_COLUMNS).order("created_at", { ascending: false }).limit(500),
     auth.supabase.from("submissions").select("assignment_id, status"),
     pendingCounts(auth.supabase),
-    auth.supabase
-      .from("profiles")
-      .select("id", { count: "exact", head: true })
-      .eq("role", "student")
-      .eq("access", "active")
-      .is("blocked_at", null),
+    activeStudentIds(),
   ]);
+  const students = studentIds.length;
   const assignments = (data ?? []) as Assignment[];
   const stats = new Map<string, { submitted: number; reviewed: number }>();
   for (const s of subs ?? []) {

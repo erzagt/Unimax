@@ -62,13 +62,11 @@ async function Home({ session }: { session: Session }) {
         <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-muted">
           {session.role === "admin"
             ? "Вы администратор. Расписание, задания и разбор эссе — в админке, во вкладке «Обучение». Ниже — кабинет глазами ученика."
-            : "Кабинет учителя с вашими учениками и проверкой работ появится позже. Ниже — кабинет глазами ученика."}
+            : "Вы наставник. Расписание, задания и проверка работ учеников — в разделе «Обучение». Ниже — кабинет глазами ученика."}
         </p>
-        {session.role === "admin" && (
-          <Button href="/admin/school" className="mt-6" icon={<ArrowRight className="size-4" aria-hidden="true" />}>
-            Обучение в админке
-          </Button>
-        )}
+        <Button href="/admin/school" className="mt-6" icon={<ArrowRight className="size-4" aria-hidden="true" />}>
+          Открыть «Обучение»
+        </Button>
         <Tiles status={status} open />
       </>
     );

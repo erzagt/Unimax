@@ -11,8 +11,9 @@ import { assignmentSchema, idSchema, lessonSchema, reviewSchema } from "@/lib/va
 const NO_ACCESS: ActionState = { status: "error", message: "Нет доступа" };
 const FAILED: ActionState = { status: "error", message: "Не удалось сохранить" };
 
+/** Админ или наставник (учитель). */
 async function requireAdmin() {
-  const auth = await getAuth("admin");
+  const auth = await getAuth("teacher");
   return auth.status === "ok" ? auth : null;
 }
 

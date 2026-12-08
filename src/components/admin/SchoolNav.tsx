@@ -45,3 +45,14 @@ export function SchoolNav({ active, badges = {} }: { active: (typeof items)[numb
     </div>
   );
 }
+
+/** Имя ученика: админу — ссылка на карточку пользователя, наставнику — просто текст. */
+export function StudentName({ id, name, admin }: { id: string; name?: string; admin: boolean }) {
+  const label = name ?? "Ученик";
+  if (!admin) return <span className="font-medium text-ink">{label}</span>;
+  return (
+    <Link href={`/admin/users/${id}`} className="font-medium text-ink underline-offset-4 hover:underline">
+      {label}
+    </Link>
+  );
+}

@@ -6,6 +6,7 @@ import { Badge, Card, Container, Heading } from "@/components/ui";
 import { AdminFrame, type AdminAuth } from "@/components/admin/AdminFrame";
 import { ReviewForm } from "@/components/admin/SchoolForms";
 import { profileNames } from "@/lib/cabinet/admin-queries";
+import { StudentName } from "@/components/admin/SchoolNav";
 import { ESSAY_COLUMNS, ESSAY_STATUS_LABELS, ESSAY_TONES, formatDateTime, wordCount, type Essay } from "@/lib/cabinet/shared";
 
 export const metadata: Metadata = {
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
 export default function SchoolEssayPage({ params }: PageProps<"/admin/school/essays/[id]">) {
   return (
     <AdminFrame
+      allowTeacher
       active="school"
       next="/admin/school/essays"
       render={async (auth) => <EssayReview auth={auth} id={(await params).id} />}
@@ -27,7 +29,7 @@ async function EssayReview({ auth, id }: { auth: AdminAuth; id: string }) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { data: e } = await auth.supabase.from("essays").select(ESSAY_COLUMNS).eq("id", id).maybeSingle<Essay>();
   if (!e || e.status === "draft") notFound();
-  const names = await profileNames(auth.supabase, [e.student_id]);
+  const names = await profileNames( [e.student_id]);
 
   return (
     <Container className="max-w-[860px] py-8 sm:py-10">
@@ -36,9 +38,7 @@ async function EssayReview({ auth, id }: { auth: AdminAuth; id: string }) {
       </Link>
       <div className="mt-5 flex flex-wrap items-center gap-2">
         <Badge tone={ESSAY_TONES[e.status]}>{ESSAY_STATUS_LABELS[e.status]}</Badge>
-        <Link href={`/admin/users/${e.student_id}`} className="text-sm text-ink underline-offset-4 hover:underline">
-          {names.get(e.student_id) ?? "Ученик"}
-        </Link>
+        <StudentName id={e.student_id} name={names.get(e.student_id)} admin={auth.role === "admin"} />
         {e.submitted_at && <span className="text-xs text-muted">отправлено {formatDateTime(e.submitted_at)}</span>}
       </div>
       <Heading as="h1" title={e.title} className="mt-3 text-4xl sm:text-5xl" />

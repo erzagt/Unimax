@@ -7,7 +7,8 @@ import { ActionForm } from "@/components/admin/ActionForm";
 import { AdminFrame, type AdminAuth } from "@/components/admin/AdminFrame";
 import { AssignmentForm, ReviewForm } from "@/components/admin/SchoolForms";
 import { Linkify } from "@/components/cabinet/Linkify";
-import { profileNames } from "@/lib/cabinet/admin-queries";
+import { activeStudentIds, profileNames } from "@/lib/cabinet/admin-queries";
+import { StudentName } from "@/components/admin/SchoolNav";
 import {
   ASSIGNMENT_COLUMNS,
   formatDateTime,
@@ -26,6 +27,7 @@ export const metadata: Metadata = {
 export default function SchoolAssignmentPage({ params }: PageProps<"/admin/school/homework/[id]">) {
   return (
     <AdminFrame
+      allowTeacher
       active="school"
       next="/admin/school/homework"
       render={async (auth) => <AssignmentView auth={auth} id={(await params).id} />}
@@ -35,24 +37,19 @@ export default function SchoolAssignmentPage({ params }: PageProps<"/admin/schoo
 
 async function AssignmentView({ auth, id }: { auth: AdminAuth; id: string }) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const [{ data: a }, { data: subs }, { data: students }] = await Promise.all([
+  const [{ data: a }, { data: subs }, studentIds] = await Promise.all([
     auth.supabase.from("assignments").select(ASSIGNMENT_COLUMNS).eq("id", id).maybeSingle<Assignment>(),
     auth.supabase.from("submissions").select(SUBMISSION_COLUMNS).eq("assignment_id", id).order("submitted_at"),
-    auth.supabase
-      .from("profiles")
-      .select("id")
-      .eq("role", "student")
-      .eq("access", "active")
-      .is("blocked_at", null),
+    activeStudentIds(),
   ]);
   if (!a) notFound();
   const submissions = ((subs ?? []) as Submission[]).sort((x, y) => (x.status === y.status ? 0 : x.status === "submitted" ? -1 : 1));
-  const names = await profileNames(auth.supabase, [
+  const names = await profileNames( [
     ...submissions.map((s) => s.student_id),
-    ...(students ?? []).map((s) => s.id as string),
+    ...studentIds,
   ]);
   const done = new Set(submissions.map((s) => s.student_id));
-  const missing = (students ?? []).map((s) => s.id as string).filter((sid) => !done.has(sid));
+  const missing = studentIds.filter((sid) => !done.has(sid));
 
   return (
     <Container className="max-w-[920px] py-8 sm:py-10">
@@ -72,9 +69,7 @@ async function AssignmentView({ auth, id }: { auth: AdminAuth; id: string }) {
             <li key={s.id}>
               <Card padding="md">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Link href={`/admin/users/${s.student_id}`} className="font-medium text-ink underline-offset-4 hover:underline">
-                    {names.get(s.student_id) ?? "Ученик"}
-                  </Link>
+                  <StudentName id={s.student_id} name={names.get(s.student_id)} admin={auth.role === "admin"} />
                   <Badge tone={s.status === "reviewed" ? "ielts" : "dark"}>{SUBMISSION_STATUS_LABELS[s.status]}</Badge>
                   <span className="text-xs text-muted">сдано {formatDateTime(s.submitted_at)}</span>
                 </div>

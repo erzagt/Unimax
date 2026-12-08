@@ -1,5 +1,12 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { createAdminClient } from "@/lib/supabase/admin";
+
+/**
+ * Запросы раздела «Обучение» (админ и наставник). Профили учеников читаем
+ * через service role и отдаём только имя: наставнику не нужен доступ
+ * к телефонам и заметкам через RLS. Вызывать только после getAuth("teacher").
+ */
 
 /** Сколько работ ждут проверки — для счётчиков в подразделах «Обучения». */
 export async function pendingCounts(db: SupabaseClient) {
@@ -11,8 +18,19 @@ export async function pendingCounts(db: SupabaseClient) {
 }
 
 /** Имена учеников по id (для списков работ). */
-export async function profileNames(db: SupabaseClient, ids: string[]) {
+export async function profileNames(ids: string[]) {
   if (ids.length === 0) return new Map<string, string>();
-  const { data } = await db.from("profiles").select("id, full_name, email").in("id", [...new Set(ids)]);
+  const { data } = await createAdminClient().from("profiles").select("id, full_name, email").in("id", [...new Set(ids)]);
   return new Map((data ?? []).map((p) => [p.id as string, (p.full_name as string | null) || (p.email as string | null) || "Без имени"]));
+}
+
+/** id учеников с оплаченным доступом (их видят задания). */
+export async function activeStudentIds() {
+  const { data } = await createAdminClient()
+    .from("profiles")
+    .select("id")
+    .eq("role", "student")
+    .eq("access", "active")
+    .is("blocked_at", null);
+  return (data ?? []).map((p) => p.id as string);
 }

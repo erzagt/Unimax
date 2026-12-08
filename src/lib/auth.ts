@@ -12,7 +12,7 @@ export const ACCESS_LABELS: Record<Access, string> = { free: "Бесплатны
 export type AuthState =
   | { status: "unconfigured" }
   | { status: "anonymous" }
-  | { status: "forbidden"; user: User }
+  | { status: "forbidden"; user: User; role?: Role }
   | { status: "ok"; user: User; role: Role; supabase: SupabaseClient };
 
 /**
@@ -36,7 +36,7 @@ export async function getAuth(required: Role = "admin"): Promise<AuthState> {
     .maybeSingle();
   const role = (profile?.role ?? "student") as Role;
   if (profile?.blocked_at) return { status: "forbidden", user };
-  if (role !== required && role !== "admin") return { status: "forbidden", user };
+  if (role !== required && role !== "admin") return { status: "forbidden", user, role };
 
   return { status: "ok", user, role, supabase };
 }
@@ -81,7 +81,7 @@ export function hasCabinet(s: Pick<Session, "role" | "access" | "blocked">) {
 
 /** Куда вести пользователя после входа, если не указано иное. */
 export function homeFor(role: Role) {
-  return role === "admin" ? "/admin" : "/dashboard";
+  return role === "admin" ? "/admin" : role === "teacher" ? "/admin/school" : "/dashboard";
 }
 
 /** Безопасный внутренний путь для редиректа после входа (или null). */

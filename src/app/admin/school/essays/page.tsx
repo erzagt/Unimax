@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 export default function SchoolEssaysPage() {
-  return <AdminFrame active="school" next="/admin/school/essays" render={(auth) => <Essays auth={auth} />} />;
+  return <AdminFrame allowTeacher active="school" next="/admin/school/essays" render={(auth) => <Essays auth={auth} />} />;
 }
 
 type Row = Pick<Essay, "id" | "student_id" | "title" | "body" | "status" | "submitted_at" | "updated_at">;
@@ -31,7 +31,7 @@ async function Essays({ auth }: { auth: AdminAuth }) {
   const rows = (data ?? []) as Row[];
   const waiting = rows.filter((r) => r.status === "submitted");
   const reviewed = rows.filter((r) => r.status === "reviewed").reverse();
-  const names = await profileNames(auth.supabase, rows.map((r) => r.student_id));
+  const names = await profileNames( rows.map((r) => r.student_id));
 
   return (
     <Container className="py-8 sm:py-10">

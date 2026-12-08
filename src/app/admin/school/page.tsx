@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 export default function SchoolPage() {
-  return <AdminFrame active="school" next="/admin/school" render={(auth) => <Schedule auth={auth} />} />;
+  return <AdminFrame allowTeacher active="school" next="/admin/school" render={(auth) => <Schedule auth={auth} />} />;
 }
 
 async function Schedule({ auth }: { auth: AdminAuth }) {

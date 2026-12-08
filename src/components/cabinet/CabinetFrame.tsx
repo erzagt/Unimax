@@ -29,9 +29,12 @@ function CabinetHeader({ session, active }: { session: Session; active: CabinetT
       <Container className="flex h-16 items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <Logo />
-          {session.role === "admin" && (
-            <Link href="/admin" className="text-sm text-muted underline-offset-4 hover:text-ink hover:underline">
-              Админка
+          {(session.role === "admin" || session.role === "teacher") && (
+            <Link
+              href={session.role === "admin" ? "/admin" : "/admin/school"}
+              className="text-sm text-muted underline-offset-4 hover:text-ink hover:underline"
+            >
+              {session.role === "admin" ? "Админка" : "Обучение"}
             </Link>
           )}
         </div>
