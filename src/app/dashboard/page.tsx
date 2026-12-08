@@ -1,160 +1,186 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { Suspense } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
   CalendarClock,
+  ChevronRight,
   ClipboardList,
   FileText,
   Lock,
-  LogOut,
-  ShieldAlert,
   Trophy,
 } from "lucide-react";
 import { freeTools } from "@content/tools";
 import { site, whatsappLink } from "@content/site";
-import { Badge, Button, Card, Container, GlassCard, Heading, IconTile, type Tone } from "@/components/ui";
+import { Badge, Button, Card, GlassCard, Heading, IconTile, type Tone } from "@/components/ui";
 import { ContentIcon, WhatsAppIcon } from "@/components/icons";
-import { Logo } from "@/components/layout/Logo";
-import { getSession, type Session } from "@/lib/auth";
+import { CabinetFrame } from "@/components/cabinet/CabinetFrame";
+import { hasCabinet, type Session } from "@/lib/auth";
+import { dayKey, daysUntil, formatDateTime } from "@/lib/cabinet/shared";
+import { cn, plural } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Личный кабинет — UniMax",
   robots: { index: false, follow: false },
 };
 
-const sections: { icon: typeof BookOpen; title: string; tone: Exclude<Tone, "outline"> }[] = [
-  { icon: BookOpen, title: "Курсы и расписание", tone: "sat" },
-  { icon: ClipboardList, title: "Домашние задания", tone: "ielts" },
-  { icon: Trophy, title: "Пробные тесты и прогресс", tone: "ec" },
-  { icon: FileText, title: "Эссе с разбором наставника", tone: "essay" },
-  { icon: CalendarClock, title: "Дедлайны поступления", tone: "neutral" },
+type Tile = {
+  href: string;
+  icon: typeof BookOpen;
+  title: string;
+  tone: Exclude<Tone, "outline">;
+  /** Только для учеников с оплаченным доступом. */
+  locked?: boolean;
+};
+
+const tiles: Tile[] = [
+  { href: "/dashboard/schedule", icon: BookOpen, title: "Расписание", tone: "sat", locked: true },
+  { href: "/dashboard/homework", icon: ClipboardList, title: "Домашние задания", tone: "ielts", locked: true },
+  { href: "/dashboard/tests", icon: Trophy, title: "Пробные тесты и прогресс", tone: "ec" },
+  { href: "/dashboard/essays", icon: FileText, title: "Эссе с разбором наставника", tone: "essay", locked: true },
+  { href: "/dashboard/deadlines", icon: CalendarClock, title: "Дедлайны поступления", tone: "neutral" },
 ];
 
 export default function DashboardPage() {
-  return (
-    <main className="min-h-dvh pb-16">
-      <Suspense fallback={<Container className="py-10" aria-busy="true" />}>
-        <Dashboard />
-      </Suspense>
-    </main>
-  );
+  return <CabinetFrame active="home" next="/dashboard" render={(s) => <Home session={s} />} />;
 }
 
-function Header({ session }: { session: Session }) {
-  return (
-    <header className="border-b border-line">
-      <Container className="flex h-16 items-center justify-between gap-4">
-        <Logo />
-        <form action="/auth/signout" method="post" className="flex items-center gap-3">
-          <span className="hidden text-sm text-muted sm:inline">{session.user.email}</span>
-          <Button type="submit" variant="ghost" size="sm" iconLeft={<LogOut className="size-4" aria-hidden="true" />}>
-            Выйти
-          </Button>
-        </form>
-      </Container>
-    </header>
-  );
-}
-
-async function Dashboard() {
-  const session = await getSession();
-  if (!session) redirect("/login?next=/dashboard");
+async function Home({ session }: { session: Session }) {
   const name = session.fullName?.split(" ")[0];
   const hello = name ? `Привет, ${name}!` : "Привет!";
+  const open = hasCabinet(session);
+  const status = await tileStatus(session, open);
 
-  return (
-    <>
-      <Header session={session} />
-      <Container className="py-10">
-        {session.blocked ? (
-          <Blocked />
-        ) : session.role === "admin" ? (
-          <StaffView hello={hello} text="Вы администратор. Управление заявками и пользователями — в админке." admin />
-        ) : session.role === "teacher" ? (
-          <StaffView hello={hello} text="Кабинет учителя с вашими учениками, расписанием и проверкой работ появится совсем скоро." />
-        ) : session.access === "active" ? (
-          <StudentView hello={hello} />
-        ) : (
-          <FreeView hello={hello} />
+  if (session.role === "admin" || session.role === "teacher") {
+    return (
+      <>
+        <Heading as="h1" title={hello} className="text-4xl sm:text-5xl" />
+        <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-muted">
+          {session.role === "admin"
+            ? "Вы администратор. Расписание, задания и разбор эссе — в админке, во вкладке «Обучение». Ниже — кабинет глазами ученика."
+            : "Кабинет учителя с вашими учениками и проверкой работ появится позже. Ниже — кабинет глазами ученика."}
+        </p>
+        {session.role === "admin" && (
+          <Button href="/admin/school" className="mt-6" icon={<ArrowRight className="size-4" aria-hidden="true" />}>
+            Обучение в админке
+          </Button>
         )}
-      </Container>
-    </>
-  );
-}
+        <Tiles status={status} open />
+      </>
+    );
+  }
 
-/** Аккаунт заблокирован админом. */
-function Blocked() {
-  return (
-    <Card padding="lg" className="max-w-xl">
-      <IconTile tone="neutral">
-        <ShieldAlert />
-      </IconTile>
-      <h1 className="mt-6 font-serif text-3xl text-ink">Доступ приостановлен</h1>
-      <p className="mt-3 text-[15px] leading-relaxed text-muted">
-        Ваш аккаунт временно заблокирован. Если это ошибка — напишите нам, разберёмся.
-      </p>
-      <Button
-        href={site.contacts.whatsappHref}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="mt-6"
-        iconLeft={<WhatsAppIcon className="size-5" />}
-      >
-        Написать в WhatsApp
-      </Button>
-    </Card>
-  );
-}
+  if (!open) return <FreeView hello={hello} status={status} />;
 
-function StaffView({ hello, text, admin }: { hello: string; text: string; admin?: boolean }) {
-  return (
-    <>
-      <Heading as="h1" title={hello} className="text-4xl sm:text-5xl" />
-      <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-muted">{text}</p>
-      {admin && (
-        <Button href="/admin" className="mt-6" icon={<ArrowRight className="size-4" aria-hidden="true" />}>
-          Перейти в админку
-        </Button>
-      )}
-    </>
-  );
-}
-
-/** Ученик с оплаченным доступом. Наполнение разделов — этап 4. */
-function StudentView({ hello }: { hello: string }) {
   return (
     <>
       <Heading as="h1" title={hello} italic="Твой кабинет." className="text-4xl sm:text-5xl" breakBeforeItalic />
       <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-muted">
-        Здесь будут уроки, домашние задания, пробные тесты и эссе. Разделы появятся совсем скоро.
+        Расписание, домашка, пробники SAT, эссе и дедлайны — всё в одном месте.
       </p>
-      <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {sections.map(({ icon: Icon, title, tone }) => (
-          <li key={title}>
-            <Card padding="md" className="flex items-center gap-4">
-              <IconTile tone={tone}>
-                <Icon />
-              </IconTile>
-              <div>
-                <p className="font-medium text-ink">{title}</p>
-                <Badge tone="outline" className="mt-1">
-                  Скоро
-                </Badge>
-              </div>
-            </Card>
-          </li>
-        ))}
-      </ul>
+      <Tiles status={status} open />
     </>
   );
 }
 
+/** Короткая сводка для каждой плитки. Ошибка запроса — просто без сводки. */
+async function tileStatus(session: Session, open: boolean): Promise<Record<string, string>> {
+  const db = session.supabase;
+  const uid = session.user.id;
+  const now = new Date();
+  const nowIso = now.toISOString();
+  const out: Record<string, string> = {};
+
+  const [tests, deadlines] = await Promise.all([
+    db.from("sat_attempts").select("score_low, score_high, test_id").eq("user_id", uid).order("created_at", { ascending: false }).limit(1),
+    db.from("deadlines").select("university, due_on").eq("student_id", uid).neq("status", "submitted").gte("due_on", dayKey(now)).order("due_on").limit(1),
+  ]);
+  const t = tests.data?.[0];
+  out["/dashboard/tests"] = t ? `Последний: ${t.score_low}–${t.score_high}` : "Пройди первый пробник";
+  const d = deadlines.data?.[0];
+  out["/dashboard/deadlines"] = d
+    ? `${d.university}: ${daysLeft(daysUntil(d.due_on, now))}`
+    : "Добавь вузы и даты";
+
+  if (!open) return out;
+
+  const [lesson, assignments, subs, essays] = await Promise.all([
+    db.from("lessons").select("starts_at, title").gte("starts_at", nowIso).order("starts_at").limit(1),
+    db.from("assignments").select("id"),
+    db.from("submissions").select("assignment_id").eq("student_id", uid),
+    db.from("essays").select("status").eq("student_id", uid),
+  ]);
+  const l = lesson.data?.[0];
+  out["/dashboard/schedule"] = l ? `Ближайшее: ${formatDateTime(l.starts_at)}` : "Занятий пока нет";
+  const done = new Set((subs.data ?? []).map((x) => x.assignment_id as string));
+  const todo = (assignments.data ?? []).filter((a) => !done.has(a.id as string)).length;
+  out["/dashboard/homework"] = todo ? `К сдаче: ${todo}` : "Всё сдано";
+  const e = essays.data ?? [];
+  const onReview = e.filter((x) => x.status === "submitted").length;
+  const reviewed = e.filter((x) => x.status === "reviewed").length;
+  out["/dashboard/essays"] = onReview
+    ? `На разборе: ${onReview}`
+    : reviewed
+      ? `Разобрано: ${reviewed}`
+      : e.length
+        ? `Черновиков: ${e.length}`
+        : "Начни первый черновик";
+  return out;
+}
+
+function daysLeft(n: number) {
+  if (n === 0) return "сегодня";
+  if (n === 1) return "завтра";
+  return `через ${n} ${plural(n, ["день", "дня", "дней"])}`;
+}
+
+function Tiles({ status, open, only }: { status: Record<string, string>; open: boolean; only?: "free" | "locked" }) {
+  const list = tiles.filter((t) => (only === "free" ? !t.locked : only === "locked" ? t.locked : true));
+  return (
+    <ul className={cn("grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3", only ? "mt-4" : "mt-10")}>
+      {list.map(({ href, icon: Icon, title, tone, locked }) => {
+        const closed = locked && !open;
+        return (
+          <li key={href}>
+            <Link
+              href={href}
+              className="group block h-full rounded-card focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+            >
+              <Card
+                padding="md"
+                className={cn(
+                  "flex h-full items-center gap-4 transition-[transform,border-color] duration-300 group-hover:-translate-y-0.5 group-hover:border-ink/30 motion-reduce:transform-none",
+                  closed && "bg-surface/60",
+                )}
+              >
+                <IconTile tone={closed ? "neutral" : tone} className={cn(closed && "opacity-60")}>
+                  <Icon />
+                </IconTile>
+                <div className="min-w-0 flex-1">
+                  <p className={cn("font-medium", closed ? "text-muted" : "text-ink")}>{title}</p>
+                  <p className="mt-1 flex items-center gap-1.5 text-sm text-muted">
+                    {closed ? (
+                      <>
+                        <Lock aria-hidden="true" className="size-3.5" /> Откроется после записи
+                      </>
+                    ) : (
+                      status[href]
+                    )}
+                  </p>
+                </div>
+                <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5" />
+              </Card>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 /** Бесплатный аккаунт: инструменты + закрытые разделы + запись на курс. */
-function FreeView({ hello }: { hello: string }) {
+function FreeView({ hello, status }: { hello: string; status: Record<string, string> }) {
   return (
     <>
       <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
@@ -211,24 +237,11 @@ function FreeView({ hello }: { hello: string }) {
         ))}
       </ul>
 
+      <h2 className="mt-12 text-xs font-medium tracking-[0.16em] text-muted uppercase">Твой прогресс</h2>
+      <Tiles status={status} open={false} only="free" />
+
       <h2 className="mt-12 text-xs font-medium tracking-[0.16em] text-muted uppercase">Для учеников UniMax</h2>
-      <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {sections.map(({ icon: Icon, title }) => (
-          <li key={title}>
-            <Card padding="md" className="flex items-center gap-4 bg-surface/60">
-              <IconTile tone="neutral" className="opacity-60">
-                <Icon />
-              </IconTile>
-              <div>
-                <p className="font-medium text-muted">{title}</p>
-                <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-muted">
-                  <Lock aria-hidden="true" className="size-3.5" /> Откроется после записи на курс
-                </p>
-              </div>
-            </Card>
-          </li>
-        ))}
-      </ul>
+      <Tiles status={status} open={false} only="locked" />
     </>
   );
 }

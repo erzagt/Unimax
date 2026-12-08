@@ -44,6 +44,8 @@ export type Finished = {
   summary: Summary;
   answers: Answers;
   unlocked?: Unlocked;
+  /** Попытка сохранена в кабинете вошедшего ученика. */
+  inCabinet?: boolean;
 };
 
 type Stored = { progress?: Progress; finished?: Finished };
@@ -141,7 +143,7 @@ export function SatTest({ sections }: { sections: PublicSection[] }) {
       setProgress({ ...progress, phase: "check" });
       return;
     }
-    setFinished({ attemptId: res.attemptId, summary: res.summary, answers });
+    setFinished({ attemptId: res.attemptId, summary: res.summary, answers, unlocked: res.unlocked, inCabinet: Boolean(res.unlocked && res.attemptId) });
     setProgress(null);
   }, [progress, submitting]);
 

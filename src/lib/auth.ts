@@ -47,6 +47,8 @@ export type Session = {
   access: Access;
   blocked: boolean;
   fullName: string | null;
+  /** Клиент с сессией пользователя (RLS). Только для сервера. */
+  supabase: SupabaseClient;
 };
 
 /** Текущий пользователь, роль и доступ (любая роль) или null. */
@@ -68,7 +70,13 @@ export async function getSession(): Promise<Session | null> {
     access: (profile?.access ?? "free") as Access,
     blocked: Boolean(profile?.blocked_at),
     fullName: profile?.full_name ?? null,
+    supabase,
   };
+}
+
+/** Есть ли доступ к учебным разделам (расписание, домашка, эссе). */
+export function hasCabinet(s: Pick<Session, "role" | "access" | "blocked">) {
+  return !s.blocked && (s.role !== "student" || s.access === "active");
 }
 
 /** Куда вести пользователя после входа, если не указано иное. */

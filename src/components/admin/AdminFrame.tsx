@@ -8,12 +8,13 @@ import { Logo } from "@/components/layout/Logo";
 import { getAuth, type AuthState } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
-export type AdminTab = "leads" | "users" | "log";
+export type AdminTab = "leads" | "users" | "school" | "log";
 export type AdminAuth = Extract<AuthState, { status: "ok" }>;
 
 const tabs: { id: AdminTab; label: string; href: string }[] = [
   { id: "leads", label: "Заявки", href: "/admin" },
   { id: "users", label: "Пользователи", href: "/admin/users" },
+  { id: "school", label: "Обучение", href: "/admin/school" },
   { id: "log", label: "Журнал", href: "/admin/log" },
 ];
 

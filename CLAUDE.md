@@ -144,7 +144,7 @@ NEXT_PUBLIC_SITE_URL=
 | 1 | Дизайн-токены, базовые компоненты, лендинг `/` | готово |
 | 2 | Заявки (Supabase `leads`) + `/admin` для заявок | готово |
 | 3 | Бесплатные инструменты: эссе (ИИ), мини-тест SAT, калькулятор шансов | в работе: мини-пробник SAT (RW + Math) готов |
-| 4 | Личный кабинет ученика `/dashboard` | — |
+| 4 | Личный кабинет ученика `/dashboard` | в работе: расписание, домашка, пробники, эссе, дедлайны + вкладка «Обучение» в админке |
 | 5 | Панели учителя и админа, отчёт для родителя | — |
 | 6 | Запуск: SEO, аналитика, политика, README, Lighthouse 90+ | — |
 
@@ -159,6 +159,8 @@ NEXT_PUBLIC_SITE_URL=
 - Действия админа над пользователями — `src/app/admin/users/actions.ts`, каждое пишет в `admin_audit_log` через `audit()`.
 - Заявки буткэмпа: контакт — телефон **или** Telegram (`leads.telegram`), страна (`leads.country`), согласие на обработку ПД (`leads.pd_consent_at`). Схема — `src/lib/validation/bootcamp.ts`.
 - Мини-пробник SAT (`/tools/sat-mini`): режимы «полный» (RW + Math, балл из 1600), «только RW», «только Math». Задания — `src/lib/sat/rw-diagnostic.ts` и `math-diagnostic.ts` (**только сервер**, ответы не уходят в браузер; реестр разделов и `publicSections()` — `src/lib/sat/tests.ts`), проверка (включая вписываемые ответы Math) — `grade()` в `src/lib/sat/grade.ts`, server actions — `src/app/tools/sat-mini/actions.ts`. Попытки — таблица `sat_attempts`; разбор открывается после контакта → заявка `source = sat-mini` с баллом в комментарии. Все задания оригинальные; новые модули — отдельными файлами в `src/lib/sat/`.
+- Кабинет ученика (`/dashboard/*`, рамка — `CabinetFrame`): расписание (`lessons`), домашка (`assignments` + `submissions`), эссе с разбором наставника (`essays`, без ИИ), дедлайны (`deadlines`, личный список), пробники SAT (`sat_attempts.user_id`). Миграция `20261209000001_student_cabinet.sql`. Доступ к учебным разделам — `hasCabinet()` / SQL `has_cabinet()` (`access = active`, учитель, админ); пробники и дедлайны доступны и бесплатному аккаунту. `submissions`/`essays` пишет только сервер (service role) после проверок в `src/app/dashboard/actions.ts`. Админ ведёт расписание, задания и разбор в `/admin/school` (`src/app/admin/school/actions.ts`). Время — Asia/Almaty, хелперы в `src/lib/cabinet/shared.ts`.
+- Вошедший ученик видит разбор мини-пробника сразу (без формы контакта), попытка сохраняется в кабинете.
 - Шаблоны писем Auth — `supabase/templates/*.html`, вставляются вручную: Authentication → Emails → Templates.
 
 ## Деплой

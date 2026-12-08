@@ -15,7 +15,15 @@ export const AUDIT_LABELS: Record<string, string> = {
   lead_status: "Изменил заявку",
   lead_delete: "Удалил заявку",
   lead_convert: "Создал аккаунт из заявки",
+  lesson_save: "Сохранил занятие",
+  lesson_delete: "Удалил занятие",
+  assignment_save: "Сохранил задание",
+  assignment_delete: "Удалил задание",
+  submission_review: "Проверил домашку",
+  essay_review: "Разобрал эссе",
 };
+
+export type AuditTarget = "user" | "lead" | "lesson" | "assignment" | "submission" | "essay";
 
 /**
  * Запись в журнал действий админов. Пишется через service role;
@@ -24,7 +32,7 @@ export const AUDIT_LABELS: Record<string, string> = {
 export async function audit(
   actor: User,
   action: keyof typeof AUDIT_LABELS,
-  target: { type: "user" | "lead"; id: string; label?: string | null },
+  target: { type: AuditTarget; id: string; label?: string | null },
   details: Record<string, unknown> = {},
 ) {
   const { error } = await createAdminClient()

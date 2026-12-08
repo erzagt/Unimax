@@ -1,0 +1,221 @@
+/**
+ * Кабинет ученика: общие типы, подписи и работа с датами.
+ * Модуль без секретов — используется и на сервере, и в клиентских формах.
+ */
+import type { Tone } from "@/components/ui";
+
+/** Часовой пояс школы: Казахстан, UTC+5. */
+export const TIME_ZONE = "Asia/Almaty";
+const TZ_OFFSET = "+05:00";
+
+export const TRACKS = ["sat", "ec", "essay", "other"] as const;
+export type Track = (typeof TRACKS)[number];
+export const TRACK_LABELS: Record<Track, string> = {
+  sat: "SAT",
+  ec: "Активности (EC)",
+  essay: "Эссе",
+  other: "Общее",
+};
+export const TRACK_TONES: Record<Track, Exclude<Tone, "outline">> = {
+  sat: "sat",
+  ec: "ec",
+  essay: "essay",
+  other: "neutral",
+};
+
+export const ROUNDS = ["ED", "ED2", "EA", "REA", "RD", "rolling", "scholarship", "other"] as const;
+export type Round = (typeof ROUNDS)[number];
+export const ROUND_LABELS: Record<Round, string> = {
+  ED: "Early Decision",
+  ED2: "Early Decision II",
+  EA: "Early Action",
+  REA: "Restrictive Early Action",
+  RD: "Regular Decision",
+  rolling: "Rolling",
+  scholarship: "Стипендия / грант",
+  other: "Другое",
+};
+
+export const DEADLINE_STATUSES = ["planned", "in_progress", "submitted"] as const;
+export type DeadlineStatus = (typeof DEADLINE_STATUSES)[number];
+export const DEADLINE_STATUS_LABELS: Record<DeadlineStatus, string> = {
+  planned: "В планах",
+  in_progress: "Готовлю",
+  submitted: "Подано",
+};
+
+export type EssayStatus = "draft" | "submitted" | "reviewed";
+export const ESSAY_STATUS_LABELS: Record<EssayStatus, string> = {
+  draft: "Черновик",
+  submitted: "На разборе",
+  reviewed: "Разобрано",
+};
+
+export const ESSAY_TONES: Record<EssayStatus, Tone> = {
+  draft: "outline",
+  submitted: "neutral",
+  reviewed: "essay",
+};
+
+export type SubmissionStatus = "submitted" | "reviewed";
+export const SUBMISSION_STATUS_LABELS: Record<SubmissionStatus | "todo" | "overdue", string> = {
+  todo: "Не сдано",
+  overdue: "Просрочено",
+  submitted: "Сдано, ждёт проверки",
+  reviewed: "Проверено",
+};
+
+// ---------------------------------------------------------------------------
+// Строки из БД
+// ---------------------------------------------------------------------------
+
+export type Lesson = {
+  id: string;
+  starts_at: string;
+  duration_min: number;
+  track: Track;
+  title: string;
+  location: string | null;
+  materials: string | null;
+};
+export const LESSON_COLUMNS = "id, starts_at, duration_min, track, title, location, materials";
+
+export type Assignment = {
+  id: string;
+  track: Track;
+  title: string;
+  body: string;
+  due_at: string | null;
+  created_at: string;
+};
+export const ASSIGNMENT_COLUMNS = "id, track, title, body, due_at, created_at";
+
+export type Submission = {
+  id: string;
+  assignment_id: string;
+  student_id: string;
+  answer: string;
+  link: string | null;
+  status: SubmissionStatus;
+  feedback: string | null;
+  submitted_at: string;
+  reviewed_at: string | null;
+};
+export const SUBMISSION_COLUMNS =
+  "id, assignment_id, student_id, answer, link, status, feedback, submitted_at, reviewed_at";
+
+export type Essay = {
+  id: string;
+  student_id: string;
+  title: string;
+  prompt: string;
+  body: string;
+  status: EssayStatus;
+  feedback: string | null;
+  created_at: string;
+  updated_at: string;
+  submitted_at: string | null;
+  reviewed_at: string | null;
+};
+export const ESSAY_COLUMNS =
+  "id, student_id, title, prompt, body, status, feedback, created_at, updated_at, submitted_at, reviewed_at";
+
+export type Deadline = {
+  id: string;
+  university: string;
+  program: string | null;
+  round: Round;
+  due_on: string;
+  status: DeadlineStatus;
+  note: string | null;
+};
+export const DEADLINE_COLUMNS = "id, university, program, round, due_on, status, note";
+
+// ---------------------------------------------------------------------------
+// Даты (всё показываем по времени Казахстана)
+// ---------------------------------------------------------------------------
+
+const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("ru-RU", { timeZone: TIME_ZONE, ...o });
+const dayFmt = fmt({ weekday: "long", day: "numeric", month: "long" });
+const shortFmt = fmt({ day: "numeric", month: "long" });
+const timeFmt = fmt({ hour: "2-digit", minute: "2-digit" });
+const dateTimeFmt = fmt({ day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+const partsFmt = new Intl.DateTimeFormat("en-CA", {
+  timeZone: TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+/** «понедельник, 4 января» */
+export const formatDay = (iso: string) => dayFmt.format(new Date(iso));
+/** «4 января» */
+export const formatShort = (iso: string) => shortFmt.format(new Date(iso));
+/** «18:30» */
+export const formatTime = (iso: string) => timeFmt.format(new Date(iso));
+/** «4 января, 18:30» */
+export const formatDateTime = (iso: string) => dateTimeFmt.format(new Date(iso));
+
+/** Ключ дня по времени Казахстана: «2027-01-04». */
+export function dayKey(iso: string | Date) {
+  const p = Object.fromEntries(partsFmt.formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day}`;
+}
+
+/** Значение для <input type="datetime-local"> по времени Казахстана. */
+export function toLocalInput(iso: string | null | undefined) {
+  if (!iso) return "";
+  const p = Object.fromEntries(partsFmt.formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
+}
+
+/** «2027-01-04T18:30» (время Казахстана) → ISO. null, если строка некорректна. */
+export function fromLocalInput(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return null;
+  const d = new Date(`${value}:00${TZ_OFFSET}`);
+  return Number.isNaN(d.getTime()) ? null : d.toISOString();
+}
+
+/** «2027-01-04» → «4 января 2027». */
+export function formatDateOnly(value: string) {
+  const d = new Date(`${value}T12:00:00${TZ_OFFSET}`);
+  return new Intl.DateTimeFormat("ru-RU", { timeZone: TIME_ZONE, day: "numeric", month: "long", year: "numeric" }).format(d);
+}
+
+/** Сколько дней осталось до даты (по календарю Казахстана). Отрицательное — прошло. */
+export function daysUntil(dateOnly: string, now = new Date()) {
+  const today = Date.parse(`${dayKey(now)}T00:00:00Z`);
+  const target = Date.parse(`${dateOnly}T00:00:00Z`);
+  return Math.round((target - today) / 86_400_000);
+}
+
+/** Ссылка или адрес: ссылку показываем кнопкой. */
+export const isUrl = (v: string | null | undefined): v is string => !!v && /^https?:\/\//i.test(v);
+
+/** Количество слов в тексте эссе. */
+export function wordCount(text: string) {
+  const m = text.trim().match(/\S+/g);
+  return m ? m.length : 0;
+}
+
+/** Статус задания для ученика с учётом сдачи и срока. */
+export function homeworkState(a: Pick<Assignment, "due_at">, sub: Pick<Submission, "status"> | null | undefined, now = Date.now()) {
+  if (sub) return sub.status;
+  if (a.due_at && Date.parse(a.due_at) < now) return "overdue" as const;
+  return "todo" as const;
+}
+
+export const HOMEWORK_STATE_TONES: Record<ReturnType<typeof homeworkState>, Tone> = {
+  todo: "outline",
+  overdue: "ec",
+  submitted: "neutral",
+  reviewed: "ielts",
+};
+
+/** Текущее время запроса (серверные компоненты рендерятся один раз на запрос). */
+export function nowMs() {
+  return Date.now();
+}

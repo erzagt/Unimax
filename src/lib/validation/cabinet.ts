@@ -1,0 +1,108 @@
+import { z } from "zod";
+import { DEADLINE_STATUSES, fromLocalInput, ROUNDS, TRACKS } from "@/lib/cabinet/shared";
+
+const text = (min: number, max: number, empty = "Заполните поле") =>
+  z
+    .string()
+    .trim()
+    .min(min, empty)
+    .max(max, `Не больше ${max} символов`);
+
+const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max, `Не больше ${max} символов`)
+    .transform((v) => v || null);
+
+const optionalUrl = z
+  .string()
+  .trim()
+  .max(500, "Слишком длинная ссылка")
+  .refine((v) => v === "" || /^https?:\/\/\S+$/i.test(v), "Ссылка должна начинаться с https://")
+  .transform((v) => v || null);
+
+const localDateTime = (required: boolean) =>
+  z
+    .string()
+    .trim()
+    .transform((v, ctx) => {
+      if (!v) {
+        if (required) ctx.addIssue({ code: "custom", message: "Укажите дату и время" });
+        return null;
+      }
+      const iso = fromLocalInput(v);
+      if (!iso) ctx.addIssue({ code: "custom", message: "Некорректная дата" });
+      return iso;
+    });
+
+const trackSchema = z.enum(TRACKS, { error: "Выберите направление" });
+
+// ---------------------------------------------------------------------------
+// Админ
+// ---------------------------------------------------------------------------
+
+export const lessonSchema = z.object({
+  id: z.union([z.uuid(), z.literal("")]).transform((v) => v || null),
+  title: text(1, 200, "Укажите тему занятия"),
+  track: trackSchema,
+  startsAt: localDateTime(true),
+  durationMin: z.coerce.number({ error: "Укажите длительность" }).int().min(15, "Минимум 15 минут").max(600, "Максимум 600 минут"),
+  location: optionalText(500),
+  materials: optionalText(3000),
+});
+
+export const assignmentSchema = z.object({
+  id: z.union([z.uuid(), z.literal("")]).transform((v) => v || null),
+  title: text(1, 200, "Укажите название задания"),
+  track: trackSchema,
+  body: z.string().trim().max(5000, "Не больше 5000 символов"),
+  dueAt: localDateTime(false),
+});
+
+export const reviewSchema = z.object({
+  id: z.uuid(),
+  feedback: text(1, 20000, "Напишите отзыв"),
+});
+
+export const idSchema = z.object({ id: z.uuid() });
+
+// ---------------------------------------------------------------------------
+// Ученик
+// ---------------------------------------------------------------------------
+
+export const homeworkSchema = z
+  .object({
+    assignmentId: z.uuid(),
+    answer: z.string().trim().max(20000, "Не больше 20 000 символов"),
+    link: optionalUrl,
+  })
+  .refine((v) => v.answer.length > 0 || v.link, { message: "Напиши ответ или добавь ссылку", path: ["answer"] });
+
+export const essaySchema = z.object({
+  id: z.union([z.uuid(), z.literal("")]).transform((v) => v || null),
+  title: text(1, 200, "Назови эссе, например «Common App — личное эссе»"),
+  prompt: z.string().trim().max(1500, "Не больше 1500 символов"),
+  body: z.string().max(30000, "Текст слишком длинный (до 30 000 символов)"),
+  intent: z.enum(["save", "submit"]),
+});
+
+export const deadlineSchema = z.object({
+  university: text(1, 150, "Укажите вуз или программу"),
+  program: optionalText(150),
+  round: z.enum(ROUNDS, { error: "Выберите тип дедлайна" }),
+  dueOn: z
+    .string()
+    .trim()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Укажите дату")
+    .refine((v) => {
+      const y = Number(v.slice(0, 4));
+      return y >= 2024 && y <= 2035 && !Number.isNaN(Date.parse(v));
+    }, "Некорректная дата"),
+  note: optionalText(1000),
+});
+
+export const deadlineStatusSchema = z.object({
+  id: z.uuid(),
+  status: z.enum(DEADLINE_STATUSES),
+});

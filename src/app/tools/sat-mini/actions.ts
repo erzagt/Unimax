@@ -1,5 +1,6 @@
 "use server";
 
+import { getSession } from "@/lib/auth";
 import { insertSatLead } from "@/lib/leads";
 import { clientIp, hashKey, rateLimit } from "@/lib/rate-limit";
 import { grade } from "@/lib/sat/grade";
@@ -10,7 +11,13 @@ import { createAdminClient, isServiceRoleConfigured } from "@/lib/supabase/admin
 import { satSubmitSchema, satUnlockRequestSchema } from "@/lib/validation/sat";
 
 export type SubmitResult =
-  | { ok: true; attemptId: string | null; summary: Summary }
+  | {
+      ok: true;
+      attemptId: string | null;
+      summary: Summary;
+      /** Ученик вошёл в аккаунт: разбор открыт сразу, попытка сохранена в кабинете. */
+      unlocked?: { review: ReviewItem[]; skills: SkillStat[] };
+    }
   | { ok: false; error: string };
 
 export type UnlockResult =
@@ -43,9 +50,14 @@ export async function submitSatTest(input: unknown): Promise<SubmitResult> {
 
   const { mode } = parsed.data;
   const answers = clean(mode, parsed.data.answers);
-  const summary = summaryOf(grade(mode, sectionsFor(mode), answers));
+  const graded = grade(mode, sectionsFor(mode), answers);
+  const summary = summaryOf(graded);
 
   if (!isServiceRoleConfigured()) return { ok: true, attemptId: null, summary };
+
+  // Вошедший ученик: привязываем попытку к аккаунту и сразу открываем разбор.
+  const session = await getSession();
+  const userId = session && !session.blocked ? session.user.id : null;
 
   const { data, error } = await createAdminClient()
     .from("sat_attempts")
@@ -58,15 +70,17 @@ export async function submitSatTest(input: unknown): Promise<SubmitResult> {
       score_high: summary.range.high,
       duration_sec: parsed.data.durationSec,
       details: { sections: summary.sections },
+      ...(userId ? { user_id: userId, unlocked_at: new Date().toISOString() } : {}),
     })
     .select("id")
     .single();
 
+  const unlocked = userId ? { unlocked: { review: graded.review, skills: graded.skills } } : {};
   if (error) {
     console.error("[sat] не удалось сохранить попытку:", error);
-    return { ok: true, attemptId: null, summary };
+    return { ok: true, attemptId: null, summary, ...unlocked };
   }
-  return { ok: true, attemptId: data.id as string, summary };
+  return { ok: true, attemptId: data.id as string, summary, ...unlocked };
 }
 
 function fieldErrorsOf(issues: { path: PropertyKey[]; message: string }[]) {

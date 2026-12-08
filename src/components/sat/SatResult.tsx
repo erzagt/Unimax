@@ -25,9 +25,11 @@ type Props = {
   finished: Finished;
   onUnlocked: (u: Unlocked) => void;
   onRestart: () => void;
+  /** Просмотр прошлой попытки в кабинете ученика. */
+  cabinet?: boolean;
 };
 
-export function SatResult({ sections, finished, onUnlocked, onRestart }: Props) {
+export function SatResult({ sections, finished, onUnlocked, onRestart, cabinet }: Props) {
   const { summary, unlocked } = finished;
   const full = summary.sections.length > 1;
   const max = full ? 1600 : 800;
@@ -38,9 +40,18 @@ export function SatResult({ sections, finished, onUnlocked, onRestart }: Props) 
       <header>
         <Container className="flex h-18 items-center justify-between">
           <Logo />
-          <Link href="/" className="text-sm font-medium text-muted underline-offset-4 hover:text-ink hover:underline">
-            На главную
-          </Link>
+          {cabinet || finished.inCabinet ? (
+            <Link
+              href="/dashboard/tests"
+              className="text-sm font-medium text-muted underline-offset-4 hover:text-ink hover:underline"
+            >
+              {cabinet ? "← Все пробники" : "Мои пробники"}
+            </Link>
+          ) : (
+            <Link href="/" className="text-sm font-medium text-muted underline-offset-4 hover:text-ink hover:underline">
+              На главную
+            </Link>
+          )}
         </Container>
       </header>
 
@@ -48,7 +59,7 @@ export function SatResult({ sections, finished, onUnlocked, onRestart }: Props) 
         <Container className="max-w-[860px] space-y-6 pt-6 sm:pt-10">
           {/* Итог */}
           <Card tone="dark" padding="lg">
-            <p className="text-sm text-white/70">{title}</p>
+            <h1 className="text-sm text-white/70">{title}</h1>
             <div className="mt-4 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <p className="font-serif text-5xl font-medium italic sm:text-6xl">
@@ -111,21 +122,39 @@ export function SatResult({ sections, finished, onUnlocked, onRestart }: Props) 
             <UnlockForm attemptId={finished.attemptId} onUnlocked={onUnlocked} />
           )}
 
-          {/* Что дальше */}
-          <Card padding="lg" className="text-center">
-            <Heading as="h2" title="Хочешь поднять балл" italic="с наставником?" className="text-3xl sm:text-4xl" />
-            <p className="mx-auto mt-3 max-w-lg text-[15px] leading-relaxed text-muted">
-              На буткэмпе разбираем такие задания по темам, а пробник в формате SAT — каждую неделю.
+          {finished.inCabinet && (
+            <p className="text-center text-sm text-muted">
+              Результат сохранён в{" "}
+              <Link href="/dashboard/tests" className="font-medium text-ink underline underline-offset-4">
+                личном кабинете
+              </Link>
+              .
             </p>
-            <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Button href="/" icon={<ArrowRight aria-hidden="true" className="size-4" />}>
-                О буткэмпе
-              </Button>
-              <Button variant="secondary" onClick={onRestart} iconLeft={<RotateCcw aria-hidden="true" className="size-4" />}>
-                Пройти заново
+          )}
+
+          {/* Что дальше */}
+          {cabinet ? (
+            <div className="flex justify-center">
+              <Button href="/tools/sat-mini" iconLeft={<RotateCcw aria-hidden="true" className="size-4" />}>
+                Пройти пробник ещё раз
               </Button>
             </div>
-          </Card>
+          ) : (
+            <Card padding="lg" className="text-center">
+              <Heading as="h2" title="Хочешь поднять балл" italic="с наставником?" className="text-3xl sm:text-4xl" />
+              <p className="mx-auto mt-3 max-w-lg text-[15px] leading-relaxed text-muted">
+                На буткэмпе разбираем такие задания по темам, а пробник в формате SAT — каждую неделю.
+              </p>
+              <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+                <Button href="/" icon={<ArrowRight aria-hidden="true" className="size-4" />}>
+                  О буткэмпе
+                </Button>
+                <Button variant="secondary" onClick={onRestart} iconLeft={<RotateCcw aria-hidden="true" className="size-4" />}>
+                  Пройти заново
+                </Button>
+              </div>
+            </Card>
+          )}
         </Container>
       </main>
     </div>

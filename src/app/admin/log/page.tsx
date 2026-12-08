@@ -16,7 +16,7 @@ type LogRow = {
   created_at: string;
   actor_email: string | null;
   action: string;
-  target_type: "user" | "lead";
+  target_type: string;
   target_id: string | null;
   target_label: string | null;
   details: Record<string, string>;

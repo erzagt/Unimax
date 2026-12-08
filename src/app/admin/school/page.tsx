@@ -1,0 +1,99 @@
+import type { Metadata } from "next";
+import { Plus } from "lucide-react";
+import { Badge, Card, Container } from "@/components/ui";
+import { ActionForm } from "@/components/admin/ActionForm";
+import { AdminFrame, type AdminAuth } from "@/components/admin/AdminFrame";
+import { LessonForm } from "@/components/admin/SchoolForms";
+import { SchoolNav } from "@/components/admin/SchoolNav";
+import { pendingCounts } from "@/lib/cabinet/admin-queries";
+import { formatDay, formatTime, LESSON_COLUMNS, TRACK_LABELS, TRACK_TONES, type Lesson, nowMs } from "@/lib/cabinet/shared";
+import { deleteLesson } from "./actions";
+
+export const metadata: Metadata = {
+  title: "Расписание — админка UniMax",
+  robots: { index: false, follow: false },
+};
+
+export default function SchoolPage() {
+  return <AdminFrame active="school" next="/admin/school" render={(auth) => <Schedule auth={auth} />} />;
+}
+
+async function Schedule({ auth }: { auth: AdminAuth }) {
+  const [{ data }, counts] = await Promise.all([
+    auth.supabase.from("lessons").select(LESSON_COLUMNS).order("starts_at", { ascending: true }).limit(500),
+    pendingCounts(auth.supabase),
+  ]);
+  const lessons = (data ?? []) as Lesson[];
+  const now = nowMs();
+  const upcoming = lessons.filter((l) => Date.parse(l.starts_at) + l.duration_min * 60_000 > now);
+  const past = lessons.filter((l) => !upcoming.includes(l)).reverse();
+
+  return (
+    <Container className="py-8 sm:py-10">
+      <SchoolNav active="schedule" badges={counts} />
+      <p className="mt-3 max-w-2xl text-sm text-muted">
+        Занятия видят все ученики с доступом «Ученик (оплачен)». Время — по Казахстану (UTC+5).
+      </p>
+
+      <details className="group mt-8 rounded-card border border-line/70 bg-surface shadow-soft" open={lessons.length === 0}>
+        <summary className="flex cursor-pointer list-none items-center gap-2 p-5 font-medium text-ink [&::-webkit-details-marker]:hidden">
+          <Plus aria-hidden="true" className="size-4" /> Добавить занятие
+        </summary>
+        <div className="border-t border-line p-5">
+          <LessonForm />
+        </div>
+      </details>
+
+      <h2 className="mt-10 mb-3 text-sm font-medium text-muted">Впереди · {upcoming.length}</h2>
+      {upcoming.length === 0 ? (
+        <Card padding="md" className="text-sm text-muted">
+          Ближайших занятий нет.
+        </Card>
+      ) : (
+        <ul className="grid gap-3">
+          {upcoming.map((l) => (
+            <LessonRow key={l.id} lesson={l} />
+          ))}
+        </ul>
+      )}
+
+      {past.length > 0 && (
+        <details className="mt-10">
+          <summary className="cursor-pointer text-sm font-medium text-muted hover:text-ink">Прошедшие · {past.length}</summary>
+          <ul className="mt-3 grid gap-3">
+            {past.map((l) => (
+              <LessonRow key={l.id} lesson={l} />
+            ))}
+          </ul>
+        </details>
+      )}
+    </Container>
+  );
+}
+
+function LessonRow({ lesson: l }: { lesson: Lesson }) {
+  return (
+    <li>
+      <details className="group rounded-card border border-line/70 bg-surface shadow-soft">
+        <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-4 gap-y-1 p-4 [&::-webkit-details-marker]:hidden">
+          <span className="w-40 text-sm text-muted first-letter:uppercase">
+            {formatDay(l.starts_at)}, {formatTime(l.starts_at)}
+          </span>
+          <Badge tone={TRACK_TONES[l.track]}>{TRACK_LABELS[l.track]}</Badge>
+          <span className="min-w-0 flex-1 font-medium text-ink">{l.title}</span>
+          <span className="text-sm text-muted group-open:hidden">Изменить</span>
+        </summary>
+        <div className="space-y-5 border-t border-line p-5">
+          <LessonForm lesson={l} />
+          <ActionForm
+            action={deleteLesson}
+            fields={{ id: l.id }}
+            label="Удалить занятие"
+            variant="danger"
+            confirmText={`Удалить занятие «${l.title}»?`}
+          />
+        </div>
+      </details>
+    </li>
+  );
+}
