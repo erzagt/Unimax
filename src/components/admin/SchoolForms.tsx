@@ -5,9 +5,10 @@ import { Button, Input, Select, Textarea } from "@/components/ui";
 import { ActionStatus } from "@/components/admin/ActionForm";
 import { useFormAction } from "@/components/cabinet/useFormAction";
 import { reviewEssay, reviewSubmission, saveAssignment, saveLesson } from "@/app/admin/school/actions";
-import { toLocalInput, TRACK_LABELS, TRACKS, type Assignment, type Lesson } from "@/lib/cabinet/shared";
+import { toLocalInput, TRACK_LABELS, TRACKS, type Assignment, type Lesson, type Track } from "@/lib/cabinet/shared";
 
-const trackOptions = TRACKS.map((t) => ({ value: t, label: TRACK_LABELS[t] }));
+const trackOptions = (tracks: readonly Track[]) =>
+  TRACKS.filter((t) => tracks.includes(t)).map((t) => ({ value: t, label: TRACK_LABELS[t] }));
 const spinner = <Loader2 className="size-4 animate-spin" aria-hidden="true" />;
 
 function Submit({ pending, label }: { pending: boolean; label: string }) {
@@ -18,7 +19,7 @@ function Submit({ pending, label }: { pending: boolean; label: string }) {
   );
 }
 
-export function LessonForm({ lesson }: { lesson?: Lesson }) {
+export function LessonForm({ lesson, tracks }: { lesson?: Lesson; tracks: readonly Track[] }) {
   const { state, pending, errors, form } = useFormAction(saveLesson);
   const p = lesson ? `lesson-${lesson.id}` : "lesson-new";
   return (
@@ -34,7 +35,7 @@ export function LessonForm({ lesson }: { lesson?: Lesson }) {
         error={errors.title}
         wrapperClassName="sm:col-span-2"
       />
-      <Select name="track" id={`${p}-track`} label="Направление" options={trackOptions} defaultValue={lesson?.track ?? "sat"} error={errors.track} />
+      <Select name="track" id={`${p}-track`} label="Направление" options={trackOptions(tracks)} defaultValue={lesson?.track ?? tracks[0]} error={errors.track} />
       <Input
         name="startsAt"
         id={`${p}-starts`}
@@ -84,7 +85,7 @@ export function LessonForm({ lesson }: { lesson?: Lesson }) {
   );
 }
 
-export function AssignmentForm({ assignment }: { assignment?: Assignment }) {
+export function AssignmentForm({ assignment, tracks }: { assignment?: Assignment; tracks: readonly Track[] }) {
   const { state, pending, errors, form } = useFormAction(saveAssignment);
   const p = assignment ? `as-${assignment.id}` : "as-new";
   return (
@@ -100,7 +101,7 @@ export function AssignmentForm({ assignment }: { assignment?: Assignment }) {
         error={errors.title}
         wrapperClassName="sm:col-span-2"
       />
-      <Select name="track" id={`${p}-track`} label="Направление" options={trackOptions} defaultValue={assignment?.track ?? "sat"} error={errors.track} />
+      <Select name="track" id={`${p}-track`} label="Направление" options={trackOptions(tracks)} defaultValue={assignment?.track ?? tracks[0]} error={errors.track} />
       <Input
         name="dueAt"
         id={`${p}-due`}

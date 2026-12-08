@@ -25,7 +25,7 @@ async function Homework({ auth }: { auth: AdminAuth }) {
     activeStudentIds(),
   ]);
   const students = studentIds.length;
-  const assignments = (data ?? []) as Assignment[];
+  const assignments = ((data ?? []) as Assignment[]).filter((a) => auth.tracks.includes(a.track));
   const stats = new Map<string, { submitted: number; reviewed: number }>();
   for (const s of subs ?? []) {
     const k = s.assignment_id as string;
@@ -37,7 +37,7 @@ async function Homework({ auth }: { auth: AdminAuth }) {
 
   return (
     <Container className="py-8 sm:py-10">
-      <SchoolNav active="homework" badges={counts} />
+      <SchoolNav active="homework" badges={counts} tracks={auth.tracks} teacher={auth.role !== "admin"} />
       <p className="mt-3 max-w-2xl text-sm text-muted">
         Задание видят все ученики с оплаченным доступом (сейчас: {students ?? 0}). Сданные работы проверяются в
         карточке задания.
@@ -48,7 +48,7 @@ async function Homework({ auth }: { auth: AdminAuth }) {
           <Plus aria-hidden="true" className="size-4" /> Новое задание
         </summary>
         <div className="border-t border-line p-5">
-          <AssignmentForm />
+          <AssignmentForm tracks={auth.tracks} />
         </div>
       </details>
 

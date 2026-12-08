@@ -12,6 +12,7 @@ import {
   notesSchema,
   profileUpdateSchema,
   roleAccessSchema,
+  teacherTracksSchema,
 } from "@/lib/validation/admin";
 
 export type ActionState = {
@@ -132,6 +133,35 @@ export async function updateRoleAccess(_prev: ActionState, fd: FormData): Promis
   if (before.access !== access) await audit(auth.user, "access_change", { type: "user", id, label }, { from: before.access, to: access });
   refresh();
   return { status: "ok", message: "Сохранено" };
+}
+
+/** Направления наставника: какие занятия, задания и работы учеников ему доступны. */
+export async function setTeacherTracks(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const auth = await requireAdmin();
+  if (!auth) return NO_ACCESS;
+
+  const parsed = teacherTracksSchema.safeParse({
+    id: fd.get("id"),
+    tracks: [...new Set(fd.getAll("tracks").map(String))],
+  });
+  if (!parsed.success) return { status: "error", message: "Некорректные данные" };
+  const { id, tracks } = parsed.data;
+
+  const { data: before } = await auth.supabase.from("profiles").select("role, teacher_tracks").eq("id", id).maybeSingle();
+  if (!before) return { status: "error", message: "Пользователь не найден или не выполнена миграция teacher_tracks" };
+  if (before.role !== "teacher") return { status: "error", message: "Направления назначаются только наставникам" };
+
+  const { error } = await auth.supabase.from("profiles").update({ teacher_tracks: tracks }).eq("id", id);
+  if (error) return { status: "error", message: "Не удалось сохранить" };
+
+  await audit(
+    auth.user,
+    "teacher_tracks",
+    { type: "user", id, label: await profileLabel(id) },
+    { from: before.teacher_tracks ?? [], to: tracks },
+  );
+  refresh();
+  return { status: "ok", message: tracks.length ? "Сохранено" : "Сохранено: направлений нет, наставнику доступно только «Общее»" };
 }
 
 /** Заметки админа (ученику не видны). */

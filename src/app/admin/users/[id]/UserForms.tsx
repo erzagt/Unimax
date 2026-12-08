@@ -3,9 +3,10 @@
 import { useActionState } from "react";
 import { Loader2 } from "lucide-react";
 import { gradeOptions } from "@content/lead-form";
-import { Button, Input, Select, Textarea } from "@/components/ui";
+import { Button, Checkbox, Input, Select, Textarea } from "@/components/ui";
 import { ActionStatus } from "@/components/admin/ActionForm";
-import { saveNotes, updateProfile, updateRoleAccess, type ActionState } from "../actions";
+import { TEACHER_TRACKS, TRACK_LABELS } from "@/lib/cabinet/shared";
+import { saveNotes, setTeacherTracks, updateProfile, updateRoleAccess, type ActionState } from "../actions";
 
 const roleOptions = [
   { value: "student", label: "Ученик" },
@@ -119,6 +120,35 @@ export function NotesForm({ id, notes }: { id: string; notes: string }) {
         maxLength={5000}
         rows={4}
       />
+      <div className="flex flex-wrap items-center gap-3">
+        <Submit pending={pending} />
+        <ActionStatus state={state} pending={pending} />
+      </div>
+    </form>
+  );
+}
+
+export function TeacherTracksForm({ id, tracks }: { id: string; tracks: readonly string[] }) {
+  const [state, action, pending] = useActionState<ActionState, FormData>(setTeacherTracks, { status: "idle" });
+  return (
+    <form action={action} className="flex flex-col gap-4">
+      <input type="hidden" name="id" value={id} />
+      <fieldset className="flex flex-col gap-3">
+        <legend className="mb-3 text-sm text-muted">
+          Наставник видит занятия, задания и работы учеников только по отмеченным направлениям. «Общее» доступно всем
+          наставникам.
+        </legend>
+        {TEACHER_TRACKS.map((t) => (
+          <Checkbox
+            key={t}
+            name="tracks"
+            id={`teacher-track-${t}`}
+            value={t}
+            label={TRACK_LABELS[t]}
+            defaultChecked={tracks.includes(t)}
+          />
+        ))}
+      </fieldset>
       <div className="flex flex-wrap items-center gap-3">
         <Submit pending={pending} />
         <ActionStatus state={state} pending={pending} />

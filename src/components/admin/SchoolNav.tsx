@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Heading } from "@/components/ui";
+import { Badge, Heading } from "@/components/ui";
+import { TRACK_LABELS, TRACK_TONES, type Track } from "@/lib/cabinet/shared";
 import { cn } from "@/lib/utils";
 
 const items = [
@@ -9,13 +10,41 @@ const items = [
 ] as const;
 
 /** Заголовок и подразделы вкладки «Обучение». */
-export function SchoolNav({ active, badges = {} }: { active: (typeof items)[number]["id"]; badges?: Record<string, number> }) {
+export function SchoolNav({
+  active,
+  badges = {},
+  tracks,
+  teacher,
+}: {
+  active: (typeof items)[number]["id"];
+  badges?: Record<string, number>;
+  tracks: readonly Track[];
+  teacher: boolean;
+}) {
+  const own = tracks.filter((t) => t !== "other");
+  const visible = items.filter((i) => i.id !== "essays" || tracks.includes("essay"));
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <Heading as="h1" title="Обучение" className="text-4xl sm:text-5xl" />
+      <div>
+        <Heading as="h1" title="Обучение" className="text-4xl sm:text-5xl" />
+        {teacher && (
+          <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted">
+            Ваши направления:
+            {own.length ? (
+              own.map((t) => (
+                <Badge key={t} tone={TRACK_TONES[t]}>
+                  {TRACK_LABELS[t]}
+                </Badge>
+              ))
+            ) : (
+              <span>пока не назначены — доступно только «Общее». Напишите админу.</span>
+            )}
+          </p>
+        )}
+      </div>
       <nav aria-label="Подразделы обучения">
         <ul className="flex flex-wrap gap-2">
-          {items.map((i) => (
+          {visible.map((i) => (
             <li key={i.id}>
               <Link
                 href={i.href}

@@ -6,7 +6,7 @@ import { AdminFrame, type AdminAuth } from "@/components/admin/AdminFrame";
 import { LessonForm } from "@/components/admin/SchoolForms";
 import { SchoolNav } from "@/components/admin/SchoolNav";
 import { pendingCounts } from "@/lib/cabinet/admin-queries";
-import { formatDay, formatTime, LESSON_COLUMNS, TRACK_LABELS, TRACK_TONES, type Lesson, nowMs } from "@/lib/cabinet/shared";
+import { formatDay, formatTime, LESSON_COLUMNS, nowMs, TRACK_LABELS, TRACK_TONES, type Lesson, type Track } from "@/lib/cabinet/shared";
 import { deleteLesson } from "./actions";
 
 export const metadata: Metadata = {
@@ -23,16 +23,17 @@ async function Schedule({ auth }: { auth: AdminAuth }) {
     auth.supabase.from("lessons").select(LESSON_COLUMNS).order("starts_at", { ascending: true }).limit(500),
     pendingCounts(auth.supabase),
   ]);
-  const lessons = (data ?? []) as Lesson[];
+  const lessons = ((data ?? []) as Lesson[]).filter((l) => auth.tracks.includes(l.track));
   const now = nowMs();
   const upcoming = lessons.filter((l) => Date.parse(l.starts_at) + l.duration_min * 60_000 > now);
   const past = lessons.filter((l) => !upcoming.includes(l)).reverse();
 
   return (
     <Container className="py-8 sm:py-10">
-      <SchoolNav active="schedule" badges={counts} />
+      <SchoolNav active="schedule" badges={counts} tracks={auth.tracks} teacher={auth.role !== "admin"} />
       <p className="mt-3 max-w-2xl text-sm text-muted">
         Занятия видят все ученики с доступом «Ученик (оплачен)». Время — по Казахстану (UTC+5).
+        {auth.role !== "admin" && " Здесь — занятия ваших направлений и «Общие»."}
       </p>
 
       <details className="group mt-8 rounded-card border border-line/70 bg-surface shadow-soft" open={lessons.length === 0}>
@@ -40,7 +41,7 @@ async function Schedule({ auth }: { auth: AdminAuth }) {
           <Plus aria-hidden="true" className="size-4" /> Добавить занятие
         </summary>
         <div className="border-t border-line p-5">
-          <LessonForm />
+          <LessonForm tracks={auth.tracks} />
         </div>
       </details>
 
@@ -52,7 +53,7 @@ async function Schedule({ auth }: { auth: AdminAuth }) {
       ) : (
         <ul className="grid gap-3">
           {upcoming.map((l) => (
-            <LessonRow key={l.id} lesson={l} />
+            <LessonRow key={l.id} lesson={l} tracks={auth.tracks} />
           ))}
         </ul>
       )}
@@ -62,7 +63,7 @@ async function Schedule({ auth }: { auth: AdminAuth }) {
           <summary className="cursor-pointer text-sm font-medium text-muted hover:text-ink">Прошедшие · {past.length}</summary>
           <ul className="mt-3 grid gap-3">
             {past.map((l) => (
-              <LessonRow key={l.id} lesson={l} />
+              <LessonRow key={l.id} lesson={l} tracks={auth.tracks} />
             ))}
           </ul>
         </details>
@@ -71,7 +72,7 @@ async function Schedule({ auth }: { auth: AdminAuth }) {
   );
 }
 
-function LessonRow({ lesson: l }: { lesson: Lesson }) {
+function LessonRow({ lesson: l, tracks }: { lesson: Lesson; tracks: readonly Track[] }) {
   return (
     <li>
       <details className="group rounded-card border border-line/70 bg-surface shadow-soft">
@@ -84,7 +85,7 @@ function LessonRow({ lesson: l }: { lesson: Lesson }) {
           <span className="text-sm text-muted group-open:hidden">Изменить</span>
         </summary>
         <div className="space-y-5 border-t border-line p-5">
-          <LessonForm lesson={l} />
+          <LessonForm lesson={l} tracks={tracks} />
           <ActionForm
             action={deleteLesson}
             fields={{ id: l.id }}

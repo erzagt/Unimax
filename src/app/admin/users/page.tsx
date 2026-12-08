@@ -6,6 +6,7 @@ import { accessTone, roleTone } from "@/components/admin/tones";
 import { AdminFrame, type AdminAuth } from "@/components/admin/AdminFrame";
 import { ACCESS_LABELS, ROLE_LABELS } from "@/lib/auth";
 import { queryUsers } from "@/lib/admin/user-query";
+import { TRACK_LABELS, TRACK_TONES, TEACHER_TRACKS, type Track } from "@/lib/cabinet/shared";
 import { formatDate, gradeLabel } from "@/lib/leads-format";
 import { userFiltersSchema, type UserFilters } from "@/lib/validation/admin";
 import { InviteForm } from "./InviteForm";
@@ -35,6 +36,16 @@ function qs(filters: UserFilters) {
 async function UsersView({ auth, filters }: { auth: AdminAuth; filters: UserFilters }) {
   const { data: users, error } = await queryUsers(auth.supabase, filters);
   const hasFilters = Object.values(filters).some(Boolean);
+
+  // Направления наставников — отдельным запросом: до миграции teacher_tracks колонки нет
+  const teacherIds = (users ?? []).filter((u) => u.role === "teacher").map((u) => u.id);
+  const tracksById = new Map<string, Track[]>();
+  if (teacherIds.length > 0) {
+    const { data } = await auth.supabase.from("profiles").select("id, teacher_tracks").in("id", teacherIds);
+    for (const row of (data ?? []) as { id: string; teacher_tracks: string[] | null }[]) {
+      tracksById.set(row.id, TEACHER_TRACKS.filter((t) => row.teacher_tracks?.includes(t)));
+    }
+  }
 
   return (
     <Container className="py-8 sm:py-10">
@@ -107,6 +118,14 @@ async function UsersView({ auth, filters }: { auth: AdminAuth; filters: UserFilt
                     <p className="font-semibold text-ink">{u.full_name || "Без имени"}</p>
                     <Badge tone={roleTone[u.role]}>{ROLE_LABELS[u.role]}</Badge>
                     {u.role === "student" && <Badge tone={accessTone[u.access]}>{ACCESS_LABELS[u.access]}</Badge>}
+                    {tracksById.get(u.id)?.map((t) => (
+                      <Badge key={t} tone={TRACK_TONES[t]}>
+                        {TRACK_LABELS[t]}
+                      </Badge>
+                    ))}
+                    {u.role === "teacher" && tracksById.get(u.id)?.length === 0 && (
+                      <Badge tone="outline">Без направлений</Badge>
+                    )}
                     {u.blocked_at && (
                       <Badge tone="neutral" className="text-danger">
                         <Lock aria-hidden="true" className="size-3" /> Заблокирован

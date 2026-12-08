@@ -26,7 +26,7 @@ export default function SchoolEssayPage({ params }: PageProps<"/admin/school/ess
 }
 
 async function EssayReview({ auth, id }: { auth: AdminAuth; id: string }) {
-  if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
+  if (!/^[0-9a-f-]{36}$/i.test(id) || !auth.tracks.includes("essay")) notFound();
   const { data: e } = await auth.supabase.from("essays").select(ESSAY_COLUMNS).eq("id", id).maybeSingle<Essay>();
   if (!e || e.status === "draft") notFound();
   const names = await profileNames( [e.student_id]);

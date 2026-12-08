@@ -1,5 +1,6 @@
 import "server-only";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
+import { TEACHER_TRACKS, TRACKS, type Track } from "@/lib/cabinet/shared";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 
@@ -13,7 +14,14 @@ export type AuthState =
   | { status: "unconfigured" }
   | { status: "anonymous" }
   | { status: "forbidden"; user: User; role?: Role }
-  | { status: "ok"; user: User; role: Role; supabase: SupabaseClient };
+  | {
+      status: "ok";
+      user: User;
+      role: Role;
+      supabase: SupabaseClient;
+      /** Направления, с которыми можно работать в «Обучении»: админ — все, учитель — свои + «Общее». */
+      tracks: Track[];
+    };
 
 /**
  * Проверяет сессию и роль. Data Access Layer: все страницы и действия
@@ -38,7 +46,18 @@ export async function getAuth(required: Role = "admin"): Promise<AuthState> {
   if (profile?.blocked_at) return { status: "forbidden", user };
   if (role !== required && role !== "admin") return { status: "forbidden", user, role };
 
-  return { status: "ok", user, role, supabase };
+  return { status: "ok", user, role, supabase, tracks: role === "admin" ? [...TRACKS] : await teacherTracks(supabase, user.id) };
+}
+
+/**
+ * Направления учителя. Отдельный запрос: если миграция с teacher_tracks
+ * ещё не применена, учитель работает только с «Общим», а вход не ломается.
+ */
+async function teacherTracks(supabase: SupabaseClient, id: string): Promise<Track[]> {
+  const { data, error } = await supabase.from("profiles").select("teacher_tracks").eq("id", id).maybeSingle();
+  if (error) return ["other"];
+  const own = ((data?.teacher_tracks ?? []) as string[]).filter((t): t is Track => TEACHER_TRACKS.includes(t as Track));
+  return [...own, "other"];
 }
 
 export type Session = {

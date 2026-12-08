@@ -42,6 +42,11 @@ export const roleAccessSchema = z.object({
   access: accessSchema,
 });
 
+export const teacherTracksSchema = z.object({
+  id: z.uuid(),
+  tracks: z.array(z.enum(["sat", "ec", "essay"])).max(3),
+});
+
 export const notesSchema = z.object({
   id: z.uuid(),
   notes: z.string().trim().max(5000, "Не больше 5000 символов"),

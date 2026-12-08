@@ -42,7 +42,7 @@ async function AssignmentView({ auth, id }: { auth: AdminAuth; id: string }) {
     auth.supabase.from("submissions").select(SUBMISSION_COLUMNS).eq("assignment_id", id).order("submitted_at"),
     activeStudentIds(),
   ]);
-  if (!a) notFound();
+  if (!a || !auth.tracks.includes(a.track)) notFound();
   const submissions = ((subs ?? []) as Submission[]).sort((x, y) => (x.status === y.status ? 0 : x.status === "submitted" ? -1 : 1));
   const names = await profileNames( [
     ...submissions.map((s) => s.student_id),
@@ -106,7 +106,7 @@ async function AssignmentView({ auth, id }: { auth: AdminAuth; id: string }) {
           Изменить задание
         </summary>
         <div className="space-y-5 border-t border-line p-5">
-          <AssignmentForm assignment={a} />
+          <AssignmentForm assignment={a} tracks={auth.tracks} />
           <ActionForm
             action={deleteAssignment}
             fields={{ id: a.id }}

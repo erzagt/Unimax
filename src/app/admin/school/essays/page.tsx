@@ -19,6 +19,16 @@ export default function SchoolEssaysPage() {
 type Row = Pick<Essay, "id" | "student_id" | "title" | "body" | "status" | "submitted_at" | "updated_at">;
 
 async function Essays({ auth }: { auth: AdminAuth }) {
+  if (!auth.tracks.includes("essay")) {
+    return (
+      <Container className="py-8 sm:py-10">
+        <SchoolNav active="essays" tracks={auth.tracks} teacher={auth.role !== "admin"} />
+        <Card padding="md" className="mt-8 text-sm text-muted">
+          Направление «Эссе» вам не назначено. Если нужно — попросите админа добавить его в вашем профиле.
+        </Card>
+      </Container>
+    );
+  }
   const [{ data }, counts] = await Promise.all([
     auth.supabase
       .from("essays")
@@ -35,7 +45,7 @@ async function Essays({ auth }: { auth: AdminAuth }) {
 
   return (
     <Container className="py-8 sm:py-10">
-      <SchoolNav active="essays" badges={counts} />
+      <SchoolNav active="essays" badges={counts} tracks={auth.tracks} teacher={auth.role !== "admin"} />
       <p className="mt-3 max-w-2xl text-sm text-muted">
         Здесь эссе, которые ученики отправили на разбор. Черновики видит только сам ученик.
       </p>

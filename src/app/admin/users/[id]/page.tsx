@@ -12,7 +12,7 @@ import { PROFILE_COLUMNS, type ProfileRow } from "@/lib/admin/user-query";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { formatDate, formatPhone, statusLabel } from "@/lib/leads-format";
 import { deleteUser, sendLink, setBlocked } from "../actions";
-import { NotesForm, ProfileForm, RoleAccessForm } from "./UserForms";
+import { NotesForm, ProfileForm, RoleAccessForm, TeacherTracksForm } from "./UserForms";
 
 export const metadata: Metadata = {
   title: "Пользователь — админка UniMax",
@@ -54,6 +54,16 @@ async function UserCard({ auth, id }: { auth: AdminAuth; id: string }) {
   if (!u) notFound();
 
   const isSelf = u.id === auth.user.id;
+  // Отдельным запросом: до миграции teacher_tracks колонки нет, карточка не должна ломаться
+  const teacherTracks =
+    u.role === "teacher"
+      ? await auth.supabase
+          .from("profiles")
+          .select("teacher_tracks")
+          .eq("id", id)
+          .maybeSingle<{ teacher_tracks: string[] | null }>()
+          .then(({ data, error }) => (error ? null : (data?.teacher_tracks ?? [])))
+      : null;
   const lastSignIn = authUser.data.user?.last_sign_in_at;
 
   return (
@@ -98,6 +108,18 @@ async function UserCard({ auth, id }: { auth: AdminAuth; id: string }) {
         <Section title="Роль и доступ">
           <RoleAccessForm id={u.id} role={u.role} access={u.access} isSelf={isSelf} />
         </Section>
+
+        {u.role === "teacher" && (
+          <Section title="Направления наставника">
+            {teacherTracks ? (
+              <TeacherTracksForm id={u.id} tracks={teacherTracks} />
+            ) : (
+              <p className="text-sm text-muted">
+                Сначала выполните в Supabase миграцию <code>20261211000001_teacher_tracks.sql</code>.
+              </p>
+            )}
+          </Section>
+        )}
 
         <Section title="Данные">
           <ProfileForm

@@ -10,6 +10,11 @@ import { assignmentSchema, idSchema, lessonSchema, reviewSchema } from "@/lib/va
 
 const NO_ACCESS: ActionState = { status: "error", message: "Нет доступа" };
 const FAILED: ActionState = { status: "error", message: "Не удалось сохранить" };
+const NO_TRACK: ActionState = {
+  status: "error",
+  message: "Это направление вам не назначено",
+  fieldErrors: { track: "Выберите своё направление" },
+};
 
 /** Админ или наставник (учитель). */
 async function requireAdmin() {
@@ -36,6 +41,7 @@ export async function saveLesson(_prev: ActionState, fd: FormData): Promise<Acti
   });
   if (!parsed.success) return { status: "error", message: "Проверьте поля", fieldErrors: fieldErrorsOf(parsed.error.issues) };
   const v = parsed.data;
+  if (!auth.tracks.includes(v.track)) return NO_TRACK;
   const row = {
     title: v.title,
     track: v.track,
@@ -87,6 +93,7 @@ export async function saveAssignment(_prev: ActionState, fd: FormData): Promise<
   });
   if (!parsed.success) return { status: "error", message: "Проверьте поля", fieldErrors: fieldErrorsOf(parsed.error.issues) };
   const v = parsed.data;
+  if (!auth.tracks.includes(v.track)) return NO_TRACK;
   const row = { title: v.title, track: v.track, body: v.body, due_at: v.dueAt };
 
   const res = v.id
@@ -125,6 +132,10 @@ export async function reviewSubmission(_prev: ActionState, fd: FormData): Promis
   if (!parsed.success) return { status: "error", message: "Проверьте поля", fieldErrors: fieldErrorsOf(parsed.error.issues) };
   if (parsed.data.feedback.length > 10000) return { status: "error", fieldErrors: { feedback: "Не больше 10 000 символов" } };
 
+  // Работа видна под RLS только по своим направлениям наставника.
+  const { data: visible } = await auth.supabase.from("submissions").select("id").eq("id", parsed.data.id).maybeSingle();
+  if (!visible) return NO_ACCESS;
+
   const { data, error } = await createAdminClient()
     .from("submissions")
     .update({
@@ -144,9 +155,17 @@ export async function reviewSubmission(_prev: ActionState, fd: FormData): Promis
 
 export async function reviewEssay(_prev: ActionState, fd: FormData): Promise<ActionState> {
   const auth = await requireAdmin();
-  if (!auth) return NO_ACCESS;
+  if (!auth || !auth.tracks.includes("essay")) return NO_ACCESS;
   const parsed = reviewSchema.safeParse({ id: fd.get("id"), feedback: fd.get("feedback") ?? "" });
   if (!parsed.success) return { status: "error", message: "Проверьте поля", fieldErrors: fieldErrorsOf(parsed.error.issues) };
+
+  const { data: visible } = await auth.supabase
+    .from("essays")
+    .select("id")
+    .eq("id", parsed.data.id)
+    .neq("status", "draft")
+    .maybeSingle();
+  if (!visible) return NO_ACCESS;
 
   const { data, error } = await createAdminClient()
     .from("essays")

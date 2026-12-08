@@ -16,6 +16,9 @@ export const TRACK_LABELS: Record<Track, string> = {
   essay: "Эссе",
   other: "Общее",
 };
+/** Направления, которые админ назначает наставнику. «Общее» доступно всем наставникам. */
+export const TEACHER_TRACKS: readonly Track[] = ["sat", "ec", "essay"];
+
 export const TRACK_TONES: Record<Track, Exclude<Tone, "outline">> = {
   sat: "sat",
   ec: "ec",

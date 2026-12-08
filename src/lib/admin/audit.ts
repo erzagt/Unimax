@@ -21,6 +21,7 @@ export const AUDIT_LABELS: Record<string, string> = {
   assignment_delete: "Удалил задание",
   submission_review: "Проверил домашку",
   essay_review: "Разобрал эссе",
+  teacher_tracks: "Изменил направления наставника",
 };
 
 export type AuditTarget = "user" | "lead" | "lesson" | "assignment" | "submission" | "essay";
