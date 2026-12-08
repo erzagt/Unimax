@@ -17,7 +17,7 @@ export function Accordion({ items, className }: { items: readonly AccordionItem[
             {item.question}
             <span
               aria-hidden="true"
-              className="flex size-9 shrink-0 items-center justify-center rounded-full border border-line-strong transition-transform duration-300 group-open:rotate-45 group-open:bg-ink group-open:text-white"
+              className="flex size-9 shrink-0 items-center justify-center rounded-full border border-line-strong transition-transform duration-300 group-open:rotate-45 group-open:bg-ink group-open:text-canvas"
             >
               <Plus className="size-4" />
             </span>

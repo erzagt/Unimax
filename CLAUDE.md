@@ -89,6 +89,7 @@
 - **Кнопки**: капсулы (`rounded-full`). Primary — чёрная, secondary — белая с тонкой рамкой.
 - **Карточки**: стеклянные (glassmorphism: полупрозрачный белый + `backdrop-blur` + тонкая светлая рамка), мягкие тени.
 - Все токены (цвета, шрифты, отступы, радиусы, тени) — в `globals.css` / конфиге Tailwind. **Хардкод цветов и размеров в компонентах запрещён.**
+- **Тёмная тема**: `<html data-theme="dark">`, те же токены с другими значениями (`[data-theme="dark"]` в `globals.css`), вариант Tailwind `dark:`. Кнопка — `ThemeToggle` (шапки сайта, кабинета, админки), выбор в `localStorage` (`unimax:theme`), по умолчанию светлая; скрипт в `<head>` ставит тему до отрисовки. Текст на чёрных плашках `bg-ink` — `text-canvas` (не `text-white`), чтобы плашки инвертировались в тёмной теме.
 - Базовые компоненты (`src/components/ui`): `Button` (капсула; с `href` — ссылка), `Card`, `GlassCard`, `Badge`, `IconTile` (пастельная иконка), `Input`, `Textarea`, `Select`, `Checkbox`, `Section`, `Container`, `Heading` (serif + курсив), `Accordion` (на `<details>`), `AvatarStack`, `Reveal` (анимация появления).
 - Пастельные тона направлений: `sat`, `ielts`, `ec`, `essay` (утилиты `bg-sat`, `text-sat-ink` и т.д.).
 - Hero: «пазл поступления» — SVG (`AdmissionPuzzle.tsx`, геометрия в `src/lib/puzzle.ts`). Подписи деталей — `content/site.ts → hero.puzzle`.

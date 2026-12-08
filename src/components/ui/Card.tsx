@@ -20,7 +20,7 @@ export function Card({ tone = "light", padding = "md", className, ...rest }: Car
       className={cn(
         "rounded-card",
         tone === "light" && "border border-line/70 bg-surface text-ink shadow-soft",
-        tone === "dark" && "bg-ink text-white shadow-float",
+        tone === "dark" && "bg-ink text-canvas shadow-float",
         paddings[padding],
         className,
       )}

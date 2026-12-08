@@ -65,12 +65,12 @@ async function EssayView({ session, id }: { session: Session; id: string }) {
 
       {essay?.feedback && (
         <Card tone="dark" padding="md" className="mt-6">
-          <p className="flex items-center gap-2 text-sm text-white/70">
+          <p className="flex items-center gap-2 text-sm text-canvas/70">
             <MessageSquareText aria-hidden="true" className="size-4" />
             {essay.status === "reviewed" ? "Разбор наставника" : "Разбор прошлой версии"}
             {essay.reviewed_at && <> · {formatDateTime(essay.reviewed_at)}</>}
           </p>
-          <Linkify text={essay.feedback} className="mt-3 text-[15px] leading-relaxed whitespace-pre-line [&_a]:text-white" />
+          <Linkify text={essay.feedback} className="mt-3 text-[15px] leading-relaxed whitespace-pre-line [&_a]:text-canvas" />
         </Card>
       )}
 

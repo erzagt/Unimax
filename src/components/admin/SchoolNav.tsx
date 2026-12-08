@@ -51,7 +51,7 @@ export function SchoolNav({
                 aria-current={i.id === active ? "page" : undefined}
                 className={cn(
                   "inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-sm transition-colors",
-                  i.id === active ? "border-ink bg-ink text-white" : "border-line-strong text-ink hover:border-ink",
+                  i.id === active ? "border-ink bg-ink text-canvas" : "border-line-strong text-ink hover:border-ink",
                 )}
               >
                 {i.label}
@@ -59,7 +59,7 @@ export function SchoolNav({
                   <span
                     className={cn(
                       "rounded-full px-1.5 text-xs font-semibold tabular-nums",
-                      i.id === active ? "bg-white text-ink" : "bg-ink text-white",
+                      i.id === active ? "bg-canvas text-ink" : "bg-ink text-canvas",
                     )}
                     aria-label={`ждут проверки: ${badges[i.id]}`}
                   >

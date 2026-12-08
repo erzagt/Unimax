@@ -68,33 +68,33 @@ export function SatResult({ sections, finished, onUnlocked, onRestart, cabinet, 
         <Container className="max-w-[860px] space-y-6 pt-6 sm:pt-10">
           {/* Итог */}
           <Card tone="dark" padding="lg">
-            <h1 className="text-sm text-white/70">{title}</h1>
+            <h1 className="text-sm text-canvas/70">{title}</h1>
             <div className="mt-4 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <p className="font-serif text-5xl font-medium italic sm:text-6xl">
                   ≈ {summary.range.low}–{summary.range.high}
                 </p>
-                <p className="mt-1 text-sm text-white/70">ориентировочный балл (из {max})</p>
+                <p className="mt-1 text-sm text-canvas/70">ориентировочный балл (из {max})</p>
               </div>
               <dl className={cn("grid gap-5", full && "grid-cols-2")}>
                 {summary.sections.map((s) => (
                   <div key={s.section} className="sm:text-right">
-                    <dt className="text-sm text-white/70">{SECTION_TITLES[s.section]}</dt>
+                    <dt className="text-sm text-canvas/70">{SECTION_TITLES[s.section]}</dt>
                     <dd className="font-serif text-3xl font-medium">
                       {s.correct}
-                      <span className="text-xl text-white/60"> / {s.total}</span>
+                      <span className="text-xl text-canvas/60"> / {s.total}</span>
                     </dd>
                     {full && (
-                      <dd className="text-xs text-white/70">
+                      <dd className="text-xs text-canvas/70">
                         ≈ {s.range.low}–{s.range.high}
                       </dd>
                     )}
-                    {s.route && <dd className="text-xs text-white/70">модуль 2: {s.route === "hard" ? "сложный" : "лёгкий"}</dd>}
+                    {s.route && <dd className="text-xs text-canvas/70">модуль 2: {s.route === "hard" ? "сложный" : "лёгкий"}</dd>}
                   </div>
                 ))}
               </dl>
             </div>
-            <p className="mt-6 border-t border-white/15 pt-5 text-xs leading-relaxed text-white/70">
+            <p className="mt-6 border-t border-canvas/15 pt-5 text-xs leading-relaxed text-canvas/70">
               {summary.sections.some((s) => s.route)
                 ? "Оценка по двум модулям: после сложного модуля 2 потолок выше, после лёгкого — ниже. Это наше приближение, а не шкала College Board, поэтому реальный балл может отличаться."
                 : "Это грубая оценка по одному модулю каждого раздела. На настоящем SAT модули адаптивные, а итог считается по шкале College Board, поэтому реальный балл может отличаться."}
@@ -279,7 +279,7 @@ function UnlockForm({ attemptId, onUnlocked }: { attemptId: string | null; onUnl
   return (
     <GlassCard padding="lg">
       <div className="flex items-start gap-4">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-ink text-white">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-ink text-canvas">
           <Lock aria-hidden="true" className="size-5" />
         </span>
         <div>
@@ -414,7 +414,7 @@ function ReviewCard({ q, number, r, chosen }: { q: PublicQuestion; number: numbe
   return (
     <details className="group rounded-card border border-line/70 bg-surface shadow-soft">
       <summary className="flex cursor-pointer list-none items-center gap-3 p-4 sm:p-5 [&::-webkit-details-marker]:hidden">
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-ink text-sm font-semibold text-white">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-ink text-sm font-semibold text-canvas">
           {number}
         </span>
         <span className="min-w-0 flex-1 text-[15px] text-ink">{SKILL_LABELS[q.skill]}</span>
@@ -446,7 +446,7 @@ function ReviewCard({ q, number, r, chosen }: { q: PublicQuestion; number: numbe
                     aria-hidden="true"
                     className={cn(
                       "flex size-7 shrink-0 items-center justify-center rounded-full border text-sm font-semibold",
-                      isAnswer ? "border-ink bg-ink text-white" : "border-ink/40 text-muted",
+                      isAnswer ? "border-ink bg-ink text-canvas" : "border-ink/40 text-muted",
                     )}
                   >
                     {l}

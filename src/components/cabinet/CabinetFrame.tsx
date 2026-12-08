@@ -9,6 +9,7 @@ import { WhatsAppIcon } from "@/components/icons";
 import { Logo } from "@/components/layout/Logo";
 import { getSession, hasCabinet, type Session } from "@/lib/auth";
 import { cn } from "@/lib/utils";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { ActiveTabIntoView } from "./ActiveTabIntoView";
 
 export type CabinetTab = "home" | "schedule" | "homework" | "tests" | "essays" | "deadlines";
@@ -38,12 +39,15 @@ function CabinetHeader({ session, active }: { session: Session; active: CabinetT
             </Link>
           )}
         </div>
-        <form action="/auth/signout" method="post" className="flex items-center gap-3">
-          <span className="hidden text-sm text-muted sm:inline">{session.user.email}</span>
-          <Button type="submit" variant="ghost" size="sm" iconLeft={<LogOut className="size-4" aria-hidden="true" />}>
-            Выйти
-          </Button>
-        </form>
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <form action="/auth/signout" method="post" className="flex items-center gap-3">
+            <span className="hidden text-sm text-muted sm:inline">{session.user.email}</span>
+            <Button type="submit" variant="ghost" size="sm" iconLeft={<LogOut className="size-4" aria-hidden="true" />}>
+              Выйти
+            </Button>
+          </form>
+        </div>
       </Container>
       {!session.blocked && (
         <Container className="pb-3">
@@ -56,7 +60,7 @@ function CabinetHeader({ session, active }: { session: Session; active: CabinetT
                     aria-current={t.id === active ? "page" : undefined}
                     className={cn(
                       "flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm whitespace-nowrap transition-colors",
-                      t.id === active ? "bg-ink text-white" : "text-ink hover:bg-canvas",
+                      t.id === active ? "bg-ink text-canvas" : "text-ink hover:bg-canvas",
                     )}
                   >
                     {t.label}
@@ -206,7 +210,7 @@ export function AdmissionsNav({ active }: { active: (typeof admissionsTabs)[numb
               aria-current={t.id === active ? "page" : undefined}
               className={cn(
                 "inline-flex rounded-full border px-4 py-1.5 text-sm transition-colors",
-                t.id === active ? "border-ink bg-ink text-white" : "border-line-strong text-ink hover:border-ink",
+                t.id === active ? "border-ink bg-ink text-canvas" : "border-line-strong text-ink hover:border-ink",
               )}
             >
               {t.label}

@@ -392,7 +392,7 @@ export function SatTest({ sections, mock }: { sections: PublicSection[]; mock?: 
                 aria-label={`Осталось ${formatTime(remaining)}`}
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[15px] font-semibold tabular-nums",
-                  lowTime ? "bg-ink text-white" : "text-ink",
+                  lowTime ? "bg-ink text-canvas" : "text-ink",
                 )}
               >
                 <Clock aria-hidden="true" className="size-4" />
@@ -515,7 +515,7 @@ export function SatTest({ sections, mock }: { sections: PublicSection[]; mock?: 
               type="button"
               onClick={() => navRef.current?.showModal()}
               aria-haspopup="dialog"
-              className="inline-flex h-9 items-center gap-1 rounded-full bg-ink px-4 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              className="inline-flex h-9 items-center gap-1 rounded-full bg-ink px-4 text-sm font-medium text-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             >
               Вопрос {progress.index + 1} из {questions.length}
               <ChevronDown aria-hidden="true" className="size-4" />
@@ -612,7 +612,7 @@ function QuestionGrid({ questions, answers, marked, current, onPick, className }
                 aria-label={`Вопрос ${i + 1}: ${answered ? "отвечен" : "без ответа"}${isMarked ? ", отмечен" : ""}`}
                 className={cn(
                   "relative flex h-10 w-full items-center justify-center rounded-lg text-sm font-semibold tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
-                  answered ? "bg-ink text-white" : "border border-dashed border-ink text-ink hover:bg-ink/5",
+                  answered ? "bg-ink text-canvas" : "border border-dashed border-ink text-ink hover:bg-ink/5",
                   i === current && "ring-2 ring-ink ring-offset-2 ring-offset-surface",
                 )}
               >

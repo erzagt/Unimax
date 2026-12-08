@@ -96,7 +96,7 @@ export function Hero() {
               size="lg"
               variant="secondary"
               iconLeft={
-                <span className="flex size-6 items-center justify-center rounded-full bg-ink text-white">
+                <span className="flex size-6 items-center justify-center rounded-full bg-ink text-canvas">
                   <Play className="size-3 fill-current" aria-hidden="true" />
                 </span>
               }

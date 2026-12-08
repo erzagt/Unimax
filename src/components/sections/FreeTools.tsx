@@ -28,7 +28,7 @@ export function FreeTools() {
                     </IconTile>
                     <span
                       aria-hidden="true"
-                      className="flex size-10 items-center justify-center rounded-full border border-line-strong bg-surface transition-colors group-hover:bg-ink group-hover:text-white"
+                      className="flex size-10 items-center justify-center rounded-full border border-line-strong bg-surface transition-colors group-hover:bg-ink group-hover:text-canvas"
                     >
                       <ArrowUpRight className="size-4" />
                     </span>

@@ -7,6 +7,7 @@ import { site } from "@content/site";
 import { Button, Container } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { Logo } from "./Logo";
+import { ThemeToggle } from "./ThemeToggle";
 import { useAccount } from "./useAccount";
 
 export function Navbar() {
@@ -51,6 +52,7 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           {accountLink && (
             <Button
               href={accountLink.href}

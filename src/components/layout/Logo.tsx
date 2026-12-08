@@ -7,7 +7,7 @@ export function Logo({ className, inverse }: { className?: string; inverse?: boo
     <Link
       href="/"
       aria-label={`${site.name} — на главную`}
-      className={cn("inline-flex items-start text-xl font-semibold tracking-tight", inverse ? "text-white" : "text-ink", className)}
+      className={cn("inline-flex items-start text-xl font-semibold tracking-tight", inverse ? "text-canvas" : "text-ink", className)}
     >
       {site.logo}
       <span aria-hidden="true" className="ml-px text-sm leading-none font-medium">

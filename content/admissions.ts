@@ -31,7 +31,7 @@ export const CALENDAR_KIND_LABELS: Record<CalendarKind, string> = {
 const sat = (date: string): CalendarEvent => ({
   id: `sat-${date}`,
   date,
-  org: "SAT в НИШ Семей",
+  org: "SAT",
   what: "День экзамена",
   kind: "sat",
 });

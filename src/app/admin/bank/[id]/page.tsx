@@ -250,7 +250,7 @@ function ModuleBlock({
           {list.map((q, i) => (
             <li key={q.id}>
               <Card padding="sm" className="flex items-start gap-3 p-3">
-                <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-ink text-xs font-semibold text-white tabular-nums">
+                <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-ink text-xs font-semibold text-canvas tabular-nums">
                   {i + 1}
                 </span>
                 <div className="min-w-0 flex-1">

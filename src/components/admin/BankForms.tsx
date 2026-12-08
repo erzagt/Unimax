@@ -309,7 +309,7 @@ export function QuestionEditor({
                   key={k}
                   className={cn(
                     "cursor-pointer rounded-full border px-4 py-2 text-sm transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink",
-                    kind === k ? "border-ink bg-ink text-white" : "border-line-strong text-ink hover:border-ink/50",
+                    kind === k ? "border-ink bg-ink text-canvas" : "border-line-strong text-ink hover:border-ink/50",
                   )}
                 >
                   <input type="radio" name="kindPick" value={k} checked={kind === k} onChange={() => setKind(k)} className="sr-only" />
@@ -428,7 +428,7 @@ export function QuestionEditor({
                     <label
                       className={cn(
                         "mt-1.5 flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border text-sm font-semibold transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink",
-                        letter === l ? "border-ink bg-ink text-white" : "border-line-strong text-ink hover:border-ink/50",
+                        letter === l ? "border-ink bg-ink text-canvas" : "border-line-strong text-ink hover:border-ink/50",
                       )}
                     >
                       <input

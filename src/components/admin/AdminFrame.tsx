@@ -7,6 +7,7 @@ import { Badge, Button, Card, Container } from "@/components/ui";
 import { Logo } from "@/components/layout/Logo";
 import { getAuth, type AuthState, type Role } from "@/lib/auth";
 import { cn } from "@/lib/utils";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 
 export type AdminTab = "leads" | "users" | "school" | "bank" | "log";
 export type AdminAuth = Extract<AuthState, { status: "ok" }>;
@@ -28,6 +29,7 @@ function AdminHeader({ email, active, role = "admin" }: { email?: string; active
           <div className="flex items-center gap-3">
             <Logo />
             <Badge tone="outline">{role === "admin" ? "Админка" : "Наставник"}</Badge>
+            <ThemeToggle />
           </div>
           {email && (
             <form action="/auth/signout" method="post" className="sm:hidden">
@@ -47,7 +49,7 @@ function AdminHeader({ email, active, role = "admin" }: { email?: string; active
                     aria-current={t.id === active ? "page" : undefined}
                     className={cn(
                       "block rounded-full px-4 py-1.5 text-sm whitespace-nowrap transition-colors",
-                      t.id === active ? "bg-ink text-white" : "text-ink hover:bg-canvas",
+                      t.id === active ? "bg-ink text-canvas" : "text-ink hover:bg-canvas",
                     )}
                   >
                     {t.label}

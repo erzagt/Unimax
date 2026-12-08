@@ -314,7 +314,7 @@ function DraftCard({
     <li>
       <Card padding="sm" className={cn("grid gap-3 p-4", !ok && "ring-2 ring-danger/40")}>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-ink text-sm font-semibold text-white tabular-nums">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-ink text-sm font-semibold text-canvas tabular-nums">
             {position}
           </span>
           {d.n !== position && <span className="text-xs text-muted">в тексте № {d.n}</span>}
@@ -343,7 +343,7 @@ function DraftCard({
             {d.choices.map((c, k) => {
               const right = d.answer === LETTERS[k];
               return (
-                <li key={k} className={cn("flex items-start gap-2 rounded-lg px-2 py-1", right ? "bg-ink text-white" : "text-ink")}>
+                <li key={k} className={cn("flex items-start gap-2 rounded-lg px-2 py-1", right ? "bg-ink text-canvas" : "text-ink")}>
                   <span className="font-semibold">{LETTERS[k]}</span>
                   <span className="min-w-0 break-words">{plain(c) || "—"}</span>
                   {right && <span className="sr-only">(правильный)</span>}

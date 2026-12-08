@@ -114,7 +114,7 @@ export function AuthFlow({ mode }: { mode: Mode }) {
     return (
       <div className="flex flex-col gap-6">
         <div className="flex items-start gap-4">
-          <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-ink text-white">
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-ink text-canvas">
             <MailCheck aria-hidden="true" className="size-5" />
           </span>
           <div>

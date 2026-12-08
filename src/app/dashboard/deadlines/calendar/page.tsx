@@ -76,7 +76,7 @@ function Calendar({ filter }: { filter: (typeof FILTERS)[number] }) {
       <PageTitle
         title="Календарь"
         italic="сезона."
-        text={`Ключевые даты поступления ${ADMISSIONS_SEASON}: SAT в НИШ Семей, регистрация на SAT, раунды вузов Азии и Европы, стипендии. Даты меняются — перед подачей сверяйся с сайтом вуза.`}
+        text={`Ключевые даты поступления ${ADMISSIONS_SEASON}: даты и регистрация на SAT, раунды вузов Азии и Европы, стипендии. Даты меняются — перед подачей сверяйся с сайтом вуза.`}
       />
       <AdmissionsNav active="calendar" />
 

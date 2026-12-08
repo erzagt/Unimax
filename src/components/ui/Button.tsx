@@ -9,10 +9,10 @@ const base =
   "inline-flex shrink-0 items-center justify-center gap-2 rounded-full font-medium whitespace-nowrap transition-[background-color,border-color,color,box-shadow,transform] duration-200 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-3";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-ink text-white shadow-soft hover:bg-ink-soft focus-visible:outline-ink",
+  primary: "bg-ink text-canvas shadow-soft hover:bg-ink-soft focus-visible:outline-ink",
   secondary:
     "bg-surface text-ink border border-line-strong hover:border-ink focus-visible:outline-ink",
-  inverse: "bg-surface text-ink hover:bg-canvas focus-visible:outline-white",
+  inverse: "bg-surface text-ink hover:bg-canvas focus-visible:outline-canvas",
   ghost: "text-ink hover:bg-ink/5 focus-visible:outline-ink",
 };
 

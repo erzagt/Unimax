@@ -93,7 +93,7 @@ export function LeadForm({ source = "landing" }: { source?: LeadSource }) {
   if (submitted) {
     return (
       <GlassCard padding="lg" className="text-center" role="status" aria-live="polite">
-        <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-ink text-white">
+        <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-ink text-canvas">
           <Check aria-hidden="true" className="size-6" />
         </span>
         <h3 className="mt-6 font-serif text-3xl font-medium text-ink">

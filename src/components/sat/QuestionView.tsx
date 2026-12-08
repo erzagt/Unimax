@@ -95,7 +95,7 @@ export function QuestionPanel({ q, number, selected, marked, onSelect, onToggleM
   return (
     <div>
       <div className="flex items-center gap-3 border-b border-dashed border-line-strong pb-3">
-        <span className="flex size-8 items-center justify-center rounded-lg bg-ink text-sm font-semibold text-white">
+        <span className="flex size-8 items-center justify-center rounded-lg bg-ink text-sm font-semibold text-canvas">
           {number}
         </span>
         <button
@@ -138,7 +138,7 @@ export function QuestionPanel({ q, number, selected, marked, onSelect, onToggleM
                     aria-hidden="true"
                     className={cn(
                       "flex size-7 shrink-0 items-center justify-center rounded-full border text-sm font-semibold",
-                      checked ? "border-ink bg-ink text-white" : "border-ink/60",
+                      checked ? "border-ink bg-ink text-canvas" : "border-ink/60",
                     )}
                   >
                     {letter}

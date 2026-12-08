@@ -262,28 +262,28 @@ export function BootcampPrice() {
     <Section id="price" eyebrow="Цена" title="Одна цена —" italic="вся программа.">
       <Card tone="dark" padding="lg" className="mx-auto grid max-w-4xl gap-8 md:grid-cols-[1fr_1.2fr]">
         <div className="flex flex-col">
-          <p className="text-xs font-medium tracking-[0.16em] text-white/70 uppercase">Буткэмп · 3 месяца</p>
-          <p className="mt-4 font-serif text-5xl text-white sm:text-6xl">{money.format(price.amount)} ₸</p>
-          <p className="mt-1 text-white/75">{price.period}</p>
-          <p className="mt-5 text-[15px] text-white/90">{price.installments}</p>
-          <p className="mt-2 text-sm text-white/70">
+          <p className="text-xs font-medium tracking-[0.16em] text-canvas/70 uppercase">Буткэмп · 3 месяца</p>
+          <p className="mt-4 font-serif text-5xl text-canvas sm:text-6xl">{money.format(price.amount)} ₸</p>
+          <p className="mt-1 text-canvas/75">{price.period}</p>
+          <p className="mt-5 text-[15px] text-canvas/90">{price.installments}</p>
+          <p className="mt-2 text-sm text-canvas/70">
             Возврат: <WithPlaceholders text={price.refund} />
           </p>
-          <p className="mt-2 text-sm text-white/70">{price.note}</p>
+          <p className="mt-2 text-sm text-canvas/70">{price.note}</p>
           <div className="mt-auto pt-8">
             <Button href="#apply" variant="inverse" size="lg" className="w-full" icon={<ArrowRight className="size-4" aria-hidden="true" />}>
               Подать заявку
             </Button>
-            <p className="mt-3 text-center text-sm text-white/70">
+            <p className="mt-3 text-center text-sm text-canvas/70">
               Старт {bootcamp.startShort} · набор до {bootcamp.applyUntil} · {bootcamp.seats} мест
             </p>
           </div>
         </div>
-        <div className="border-t border-white/15 pt-6 md:border-t-0 md:border-l md:pt-0 md:pl-8">
-          <p className="text-sm font-medium text-white/70">Что входит</p>
+        <div className="border-t border-canvas/15 pt-6 md:border-t-0 md:border-l md:pt-0 md:pl-8">
+          <p className="text-sm font-medium text-canvas/70">Что входит</p>
           <ul className="mt-4 flex flex-col gap-3">
             {price.includes.map((t) => (
-              <li key={t} className="flex gap-3 text-[15px] leading-snug text-white/90">
+              <li key={t} className="flex gap-3 text-[15px] leading-snug text-canvas/90">
                 <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
                 {t}
               </li>

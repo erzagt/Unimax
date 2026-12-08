@@ -73,12 +73,12 @@ async function Item({ session, id }: { session: Session; id: string }) {
 
       {s?.feedback && (
         <Card tone="dark" padding="md" className="mt-6">
-          <p className="flex items-center gap-2 text-sm text-white/70">
+          <p className="flex items-center gap-2 text-sm text-canvas/70">
             <MessageSquareText aria-hidden="true" className="size-4" />
             {s.status === "reviewed" ? "Отзыв наставника" : "Отзыв на прошлую версию"}
             {s.reviewed_at && <> · {formatDateTime(s.reviewed_at)}</>}
           </p>
-          <Linkify text={s.feedback} className="mt-3 text-[15px] leading-relaxed whitespace-pre-line [&_a]:text-white" />
+          <Linkify text={s.feedback} className="mt-3 text-[15px] leading-relaxed whitespace-pre-line [&_a]:text-canvas" />
         </Card>
       )}
 

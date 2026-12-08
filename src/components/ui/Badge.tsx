@@ -5,7 +5,7 @@ export type Tone = "neutral" | "dark" | "outline" | "sat" | "ielts" | "ec" | "es
 
 const tones: Record<Tone, string> = {
   neutral: "bg-ink/[0.06] text-ink",
-  dark: "bg-ink text-white",
+  dark: "bg-ink text-canvas",
   outline: "border border-line-strong text-ink",
   sat: "bg-sat text-sat-ink",
   ielts: "bg-ielts text-ielts-ink",
