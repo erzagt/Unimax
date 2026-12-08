@@ -90,7 +90,7 @@ export function BootcampForm() {
           Заявка <em>принята!</em>
         </h3>
         <p className="mx-auto mt-3 max-w-md text-[15px] leading-relaxed text-muted">
-          Скоро напишем и пришлём анкету с диагностическим тестом. Хочешь быстрее — напиши сам.
+          Скоро напишем и расскажем детали. Хочешь быстрее — напиши сам.
         </p>
         <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
           <Button

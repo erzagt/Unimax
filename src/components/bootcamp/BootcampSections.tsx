@@ -4,11 +4,11 @@ import {
   CalendarDays,
   Check,
   ClipboardList,
-  Laptop,
   ListChecks,
-  MapPin,
   ShieldAlert,
+  Timer,
   UserRound,
+  Video,
   X,
 } from "lucide-react";
 import Image from "next/image";
@@ -142,7 +142,7 @@ export function BootcampProgram() {
       eyebrow="Программа"
       title="3 месяца —"
       italic="3 части заявки."
-      description="Каждый месяц закрывает одну часть заявки в зарубежный вуз. Пробники в формате SAT — каждую субботу до конца курса."
+      description="Каждый месяц — одна часть заявки в зарубежный вуз. Пробники в формате SAT — каждую субботу до конца курса."
     >
       <ol className="grid gap-4 lg:grid-cols-3 lg:gap-5">
         {bootcamp.program.map((m, i) => (
@@ -182,8 +182,8 @@ export function BootcampProgram() {
 // ---------------------------------------------------------------------------
 const formatIcons: Record<(typeof bootcamp.format)[number]["icon"], ReactNode> = {
   calendar: <CalendarDays />,
-  map: <MapPin />,
-  laptop: <Laptop />,
+  video: <Video />,
+  test: <Timer />,
   check: <ListChecks />,
   alert: <ShieldAlert />,
   report: <ClipboardList />,
@@ -191,7 +191,7 @@ const formatIcons: Record<(typeof bootcamp.format)[number]["icon"], ReactNode> =
 
 export function BootcampFormat() {
   return (
-    <Section id="format" eyebrow="Формат и правила" title="Очно, в группе," italic="всерьёз.">
+    <Section id="format" eyebrow="Формат и правила" title="Онлайн, в группе," italic="всерьёз.">
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {bootcamp.format.map((f) => (
           <li key={f.title}>
@@ -320,7 +320,7 @@ export function BootcampApply({ form }: { form: ReactNode }) {
           <Card padding="lg">
             <h3 className="text-lg font-semibold text-ink">Есть вопросы?</h3>
             <p className="mt-2 text-[15px] leading-relaxed text-muted">
-              Напиши напрямую — ответим про программу, отбор и оплату.
+              Напиши напрямую — ответим про программу, формат и оплату.
             </p>
             <div className="mt-6 flex flex-col gap-3">
               <Button
@@ -341,9 +341,7 @@ export function BootcampApply({ form }: { form: ReactNode }) {
                 WhatsApp {site.contacts.phoneDisplay}
               </Button>
             </div>
-            <p className="mt-6 border-t border-line pt-4 text-sm text-muted">
-              {bootcamp.school.short} · {bootcamp.school.address}
-            </p>
+            <p className="mt-6 border-t border-line pt-4 text-sm text-muted">Онлайн · {bootcamp.online}</p>
           </Card>
           <Card padding="lg">
             <Badge tone="sat">Бесплатно</Badge>

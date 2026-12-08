@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Mail, MapPin, Phone } from "lucide-react";
+import { Mail, Phone, Video } from "lucide-react";
 import { bootcamp } from "@content/bootcamp";
 import { site } from "@content/site";
 import { Button, Container } from "@/components/ui";
@@ -91,12 +91,8 @@ export function Footer() {
                   </li>
                 )}
                 <li className="flex items-start gap-3 text-white/70">
-                  <MapPin aria-hidden="true" className="mt-1 size-4 shrink-0" />
-                  <span>
-                    {bootcamp.school.short}
-                    <br />
-                    {bootcamp.school.address}
-                  </span>
+                  <Video aria-hidden="true" className="mt-1 size-4 shrink-0" />
+                  <span>Онлайн · {bootcamp.online}</span>
                 </li>
               </ul>
             </div>
