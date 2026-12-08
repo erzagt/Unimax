@@ -1,10 +1,11 @@
 import { Fragment, type ReactNode } from "react";
 
-const TOKEN = /(<frac>.*?<\/frac>|<u>.*?<\/u>|<i>.*?<\/i>|<sup>.*?<\/sup>|<sub>.*?<\/sub>|_{4,})/g;
+const TOKEN = /(<frac>.*?<\/frac>|<u>.*?<\/u>|<i>.*?<\/i>|<b>.*?<\/b>|<sup>.*?<\/sup>|<sub>.*?<\/sub>|_{4,})/g;
 
 /**
  * Рендерит простую разметку заданий без dangerouslySetInnerHTML:
- * <u>…</u> — подчёркнуто, <i>…</i> — курсив, <sup>…</sup> — степень, <sub>…</sub> — индекс,
+ * <u>…</u> — подчёркнуто, <i>…</i> — курсив, <b>…</b> — жирный (теория курса),
+ * <sup>…</sup> — степень, <sub>…</sub> — индекс,
  * <frac>числитель|знаменатель</frac> — дробь, ______ — пропуск.
  */
 export function RichText({ text }: { text: string }) {
@@ -36,7 +37,8 @@ function render(text: string): ReactNode[] {
           </u>
         );
       }
-      if (part.startsWith("<i>")) return <i key={i}>{part.slice(3, -4)}</i>;
+      if (part.startsWith("<i>")) return <i key={i}>{render(part.slice(3, -4))}</i>;
+      if (part.startsWith("<b>")) return <b key={i} className="font-semibold">{render(part.slice(3, -4))}</b>;
       if (part.startsWith("<sup>")) return <sup key={i}>{part.slice(5, -6)}</sup>;
       if (part.startsWith("<sub>")) return <sub key={i}>{part.slice(5, -6)}</sub>;
       if (/^_{4,}$/.test(part)) {

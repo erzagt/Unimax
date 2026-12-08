@@ -9,6 +9,7 @@ import {
   ClipboardList,
   FileText,
   GraduationCap,
+  ListChecks,
   Lock,
   Trophy,
 } from "lucide-react";
@@ -19,6 +20,7 @@ import { Badge, Button, Card, GlassCard, Heading, IconTile, type Tone } from "@/
 import { ContentIcon, WhatsAppIcon } from "@/components/icons";
 import { CabinetFrame } from "@/components/cabinet/CabinetFrame";
 import { hasCabinet, type Session } from "@/lib/auth";
+import { COURSE_STEPS } from "@/lib/course";
 import { dayKey, daysUntil, formatDateTime } from "@/lib/cabinet/shared";
 import { cn, plural } from "@/lib/utils";
 
@@ -37,6 +39,7 @@ type Tile = {
 };
 
 const tiles: Tile[] = [
+  { href: "/dashboard/course", icon: ListChecks, title: "Курс SAT: шаги после уроков", tone: "sat", locked: true },
   { href: "/dashboard/schedule", icon: BookOpen, title: "Расписание", tone: "sat", locked: true },
   { href: "/dashboard/homework", icon: ClipboardList, title: "Домашние задания", tone: "ielts", locked: true },
   { href: "/dashboard/tests", icon: Trophy, title: "Пробные тесты и прогресс", tone: "ec" },
@@ -110,12 +113,14 @@ async function tileStatus(session: Session, open: boolean): Promise<Record<strin
 
   if (!open) return out;
 
-  const [lesson, assignments, subs, essays] = await Promise.all([
+  const [lesson, assignments, subs, essays, course] = await Promise.all([
     db.from("lessons").select("starts_at, title").gte("starts_at", nowIso).order("starts_at").limit(1),
     db.from("assignments").select("id"),
     db.from("submissions").select("assignment_id").eq("student_id", uid),
     db.from("essays").select("status").eq("student_id", uid),
+    db.from("course_progress").select("step_id", { count: "exact", head: true }).eq("user_id", uid),
   ]);
+  out["/dashboard/course"] = `Пройдено шагов: ${course.count ?? 0} из ${COURSE_STEPS.length}`;
   const l = lesson.data?.[0];
   out["/dashboard/schedule"] = l ? `Ближайшее: ${formatDateTime(l.starts_at)}` : "Занятий пока нет";
   const done = new Set((subs.data ?? []).map((x) => x.assignment_id as string));

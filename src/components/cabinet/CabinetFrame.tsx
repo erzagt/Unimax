@@ -12,10 +12,11 @@ import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { ActiveTabIntoView } from "./ActiveTabIntoView";
 
-export type CabinetTab = "home" | "schedule" | "homework" | "tests" | "essays" | "deadlines";
+export type CabinetTab = "home" | "course" | "schedule" | "homework" | "tests" | "essays" | "deadlines";
 
 const tabs: { id: CabinetTab; label: string; href: string; locked?: boolean }[] = [
   { id: "home", label: "Главная", href: "/dashboard" },
+  { id: "course", label: "Курс SAT", href: "/dashboard/course", locked: true },
   { id: "schedule", label: "Расписание", href: "/dashboard/schedule", locked: true },
   { id: "homework", label: "Домашка", href: "/dashboard/homework", locked: true },
   { id: "tests", label: "Пробники", href: "/dashboard/tests" },
