@@ -16,6 +16,8 @@
    После неё — `20261210000001_teacher_school.sql`: доступ наставника (роль «Учитель») к разделу «Обучение».
    Затем — `20261211000001_teacher_tracks.sql`: направления наставника (`profiles.teacher_tracks`, функция `staff_can`).
    Наставник видит работы учеников только по своим направлениям; назначаются в Админка → Пользователи → карточка учителя.
+   Затем — `20261212000001_question_bank.sql`: банк вопросов SAT (`mocks`, `mock_questions`), пробники как домашка
+   (`assignments.mock_id`), попытки (`sat_attempts.mock_id`) и бакет Storage `sat-images` для картинок к вопросам.
 
 ## 3. Ссылки для входа
 **Authentication → URL Configuration**:

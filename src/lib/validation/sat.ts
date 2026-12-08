@@ -44,3 +44,14 @@ export const satUnlockRequestSchema = satUnlockSchema.extend({
   attemptId: z.uuid(),
   website: z.string().max(200).optional().default(""),
 });
+
+/** Пробник из банка: id вопросов — uuid. */
+export const mockSubmitSchema = z.object({
+  mockId: z.uuid(),
+  assignmentId: z.uuid().nullable(),
+  mode: z.enum(["full", "rw", "math"]),
+  answers: z
+    .record(z.uuid(), answerValue)
+    .refine((v) => Object.keys(v).length <= 100, "Слишком много ответов"),
+  durationSec: z.number().int().min(0).max(86400),
+});

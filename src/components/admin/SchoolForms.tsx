@@ -1,11 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { Button, Input, Select, Textarea } from "@/components/ui";
 import { ActionStatus } from "@/components/admin/ActionForm";
 import { useFormAction } from "@/components/cabinet/useFormAction";
 import { reviewEssay, reviewSubmission, saveAssignment, saveLesson } from "@/app/admin/school/actions";
 import { toLocalInput, TRACK_LABELS, TRACKS, type Assignment, type Lesson, type Track } from "@/lib/cabinet/shared";
+import { MOCK_MODE_LABELS, type MockOption } from "@/lib/sat/bank-shared";
 
 const trackOptions = (tracks: readonly Track[]) =>
   TRACKS.filter((t) => tracks.includes(t)).map((t) => ({ value: t, label: TRACK_LABELS[t] }));
@@ -85,9 +87,24 @@ export function LessonForm({ lesson, tracks }: { lesson?: Lesson; tracks: readon
   );
 }
 
-export function AssignmentForm({ assignment, tracks }: { assignment?: Assignment; tracks: readonly Track[] }) {
+export function AssignmentForm({
+  assignment,
+  tracks,
+  mocks = [],
+}: {
+  assignment?: Assignment;
+  tracks: readonly Track[];
+  /** Опубликованные пробники из банка — можно задать тестом (только SAT). */
+  mocks?: MockOption[];
+}) {
   const { state, pending, errors, form } = useFormAction(saveAssignment);
   const p = assignment ? `as-${assignment.id}` : "as-new";
+  const [mockId, setMockId] = useState(assignment?.mock_id ?? "");
+  const canMock = tracks.includes("sat") && (mocks.length > 0 || Boolean(assignment?.mock_id));
+  const options = mocks.some((m) => m.id === assignment?.mock_id) || !assignment?.mock_id
+    ? mocks
+    : [{ id: assignment.mock_id, title: "Тест снят с публикации", modes: [] }, ...mocks];
+  const chosen = options.find((m) => m.id === mockId);
   return (
     <form {...form} className="grid gap-4 sm:grid-cols-2">
       <input type="hidden" name="id" value={assignment?.id ?? ""} />
@@ -101,7 +118,35 @@ export function AssignmentForm({ assignment, tracks }: { assignment?: Assignment
         error={errors.title}
         wrapperClassName="sm:col-span-2"
       />
-      <Select name="track" id={`${p}-track`} label="Направление" options={trackOptions(tracks)} defaultValue={assignment?.track ?? tracks[0]} error={errors.track} />
+      {canMock && (
+        <Select
+          name="mockId"
+          id={`${p}-mock`}
+          label="Тест из банка вопросов"
+          value={mockId}
+          onChange={(e) => setMockId(e.target.value)}
+          options={[{ value: "", label: "Без теста — ответ текстом или ссылкой" }, ...options.map((m) => ({ value: m.id, label: m.title }))]}
+          error={errors.mockId}
+          hint={mockId ? "Ученик пройдёт тест в кабинете, результат сразу попадёт в сдачи." : undefined}
+          wrapperClassName="sm:col-span-2"
+        />
+      )}
+      {chosen && chosen.modes.length > 0 && (
+        <Select
+          name="mockMode"
+          id={`${p}-mock-mode`}
+          label="Что проходить"
+          defaultValue={assignment?.mock_mode ?? chosen.modes[0]}
+          key={chosen.id}
+          options={chosen.modes.map((m) => ({ value: m, label: MOCK_MODE_LABELS[m] }))}
+          wrapperClassName="sm:col-span-2"
+        />
+      )}
+      {mockId ? (
+        <input type="hidden" name="track" value="sat" />
+      ) : (
+        <Select name="track" id={`${p}-track`} label="Направление" options={trackOptions(tracks)} defaultValue={assignment?.track ?? tracks[0]} error={errors.track} />
+      )}
       <Input
         name="dueAt"
         id={`${p}-due`}
@@ -116,9 +161,9 @@ export function AssignmentForm({ assignment, tracks }: { assignment?: Assignment
         id={`${p}-body`}
         label="Описание"
         optional
-        rows={6}
+        rows={mockId ? 3 : 6}
         maxLength={5000}
-        placeholder="Что сделать, в каком виде сдать, ссылки на материалы"
+        placeholder={mockId ? "Например: сделай за один раз, с таймером, без подсказок" : "Что сделать, в каком виде сдать, ссылки на материалы"}
         defaultValue={assignment?.body ?? ""}
         error={errors.body}
         wrapperClassName="sm:col-span-2"

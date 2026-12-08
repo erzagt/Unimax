@@ -89,6 +89,7 @@ function List({ rows }: { rows: (Assignment & { state: ReturnType<typeof homewor
               <div className="min-w-0 flex-1">
                 <p className="text-xs text-muted">
                   {TRACK_LABELS[r.track]}
+                  {r.mock_id && " · тест"}
                   {r.due_at && <> · сдать до {formatDateTime(r.due_at)}</>}
                 </p>
                 <p className="mt-1 text-[16px] font-medium text-ink">{r.title}</p>

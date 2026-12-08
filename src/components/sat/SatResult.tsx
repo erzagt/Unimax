@@ -16,6 +16,7 @@ import { Logo } from "@/components/layout/Logo";
 import { cn } from "@/lib/utils";
 import { RichText } from "./RichText";
 import { Stimulus } from "./QuestionView";
+import type { MockConfig } from "./MockIntro";
 import type { Finished } from "./SatTest";
 
 export type Unlocked = { review: ReviewItem[]; skills: SkillStat[] };
@@ -27,20 +28,28 @@ type Props = {
   onRestart: () => void;
   /** Просмотр прошлой попытки в кабинете ученика. */
   cabinet?: boolean;
+  /** Пробник из банка: свой заголовок, ссылка назад, без формы контакта. */
+  mock?: Pick<MockConfig, "title" | "backHref" | "backLabel" | "assignmentId">;
 };
 
-export function SatResult({ sections, finished, onUnlocked, onRestart, cabinet }: Props) {
+export function SatResult({ sections, finished, onUnlocked, onRestart, cabinet, mock }: Props) {
   const { summary, unlocked } = finished;
   const full = summary.sections.length > 1;
   const max = full ? 1600 : 800;
-  const title = full ? "Мини-пробник SAT" : `Мини-пробник SAT · ${SECTION_TITLES[summary.sections[0]?.section ?? "rw"]}`;
+  const base = mock ? mock.title : "Мини-пробник SAT";
+  // У домашки своё название (обычно уже с разделом) — не дублируем
+  const title = full || mock?.assignmentId ? base : `${base} · ${SECTION_TITLES[summary.sections[0]?.section ?? "rw"]}`;
 
   return (
     <div className="min-h-dvh">
       <header>
         <Container className="flex h-18 items-center justify-between">
           <Logo />
-          {cabinet || finished.inCabinet ? (
+          {mock ? (
+            <Link href={mock.backHref} className="text-sm font-medium text-muted underline-offset-4 hover:text-ink hover:underline">
+              ← {mock.backLabel}
+            </Link>
+          ) : cabinet || finished.inCabinet ? (
             <Link
               href="/dashboard/tests"
               className="text-sm font-medium text-muted underline-offset-4 hover:text-ink hover:underline"
@@ -118,7 +127,12 @@ export function SatResult({ sections, finished, onUnlocked, onRestart, cabinet }
 
           {unlocked ? (
             <Review sections={sections} finished={finished} unlocked={unlocked} />
-          ) : (
+          ) : finished.lockedNote ? (
+            <Card padding="lg" className="flex gap-4">
+              <Lock aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-muted" />
+              <p className="text-[15px] leading-relaxed text-ink">{finished.lockedNote}</p>
+            </Card>
+          ) : mock ? null : (
             <UnlockForm attemptId={finished.attemptId} onUnlocked={onUnlocked} />
           )}
 
@@ -133,7 +147,18 @@ export function SatResult({ sections, finished, onUnlocked, onRestart, cabinet }
           )}
 
           {/* Что дальше */}
-          {cabinet ? (
+          {mock ? (
+            <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <Button href={mock.backHref} icon={<ArrowRight aria-hidden="true" className="size-4" />}>
+                {mock.backLabel}
+              </Button>
+              {!mock.assignmentId && !cabinet && (
+                <Button variant="secondary" onClick={onRestart} iconLeft={<RotateCcw aria-hidden="true" className="size-4" />}>
+                  Пройти ещё раз
+                </Button>
+              )}
+            </div>
+          ) : cabinet ? (
             <div className="flex justify-center">
               <Button href="/tools/sat-mini" iconLeft={<RotateCcw aria-hidden="true" className="size-4" />}>
                 Пройти пробник ещё раз

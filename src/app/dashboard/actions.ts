@@ -49,8 +49,14 @@ export async function submitHomework(_prev: ActionState, fd: FormData): Promise<
   const v = parsed.data;
 
   // Задание видно ученику (RLS) — значит, его можно сдавать.
-  const { data: assignment } = await s.supabase.from("assignments").select("id").eq("id", v.assignmentId).maybeSingle();
+  const { data: assignment } = await s.supabase
+    .from("assignments")
+    .select("id, mock_id")
+    .eq("id", v.assignmentId)
+    .maybeSingle<{ id: string; mock_id: string | null }>();
   if (!assignment) return { status: "error", message: "Задание не найдено" };
+  // Задание-тест сдаётся только прохождением теста
+  if (assignment.mock_id) return { status: "error", message: "Это задание — тест: нажми «Начать тест»." };
 
   const { error } = await createAdminClient()
     .from("submissions")

@@ -83,7 +83,16 @@ export type ShapeFigure = {
   alt: string;
 };
 
-export type Figure = PlaneFigure | ShapeFigure;
+/** Картинка из банка вопросов (график, таблица, фигура). */
+export type ImageFigure = {
+  kind: "image";
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+};
+
+export type Figure = PlaneFigure | ShapeFigure | ImageFigure;
 
 /** Вопрос без ответа — то, что уходит в браузер. Без choices — ответ вписывается. */
 export type PublicQuestion = {

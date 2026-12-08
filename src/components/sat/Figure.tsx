@@ -1,8 +1,25 @@
-import type { Figure as FigureData, PlaneFigure, ShapeFigure } from "@/lib/sat/types";
+import Image from "next/image";
+import type { Figure as FigureData, ImageFigure, PlaneFigure, ShapeFigure } from "@/lib/sat/types";
 
-/** Рисунок к заданию: график на плоскости или фигура. */
+/** Рисунок к заданию: график на плоскости, фигура или картинка из банка вопросов. */
 export function Figure({ figure }: { figure: FigureData }) {
+  if (figure.kind === "image") return <Picture f={figure} />;
   return figure.kind === "plane" ? <Plane f={figure} /> : <Shape f={figure} />;
+}
+
+function Picture({ f }: { f: ImageFigure }) {
+  return (
+    <figure className="mx-auto w-full" style={{ maxWidth: Math.min(f.width, 560) }}>
+      <Image
+        src={f.src}
+        alt={f.alt}
+        width={f.width}
+        height={f.height}
+        unoptimized
+        className="h-auto w-full rounded-lg"
+      />
+    </figure>
+  );
 }
 
 const SIZE = 320;

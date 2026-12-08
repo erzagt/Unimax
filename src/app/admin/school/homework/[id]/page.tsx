@@ -17,7 +17,31 @@ import {
   type Assignment,
   type Submission,
 } from "@/lib/cabinet/shared";
+import { publishedMocks } from "@/lib/sat/bank";
+import { MOCK_MODE_LABELS } from "@/lib/sat/bank-shared";
+import type { Summary } from "@/lib/sat/score";
+import { SECTION_TITLES } from "@/lib/sat/types";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { deleteAssignment } from "../../actions";
+
+type AttemptRow = {
+  id: string;
+  score_low: number;
+  score_high: number;
+  duration_sec: number | null;
+  details: { sections?: Summary["sections"] } | null;
+};
+
+/** Результаты теста по сдачам (service role: доступ к сдачам уже проверен RLS выше). */
+async function attemptsOf(submissions: Submission[]) {
+  const ids = submissions.map((s) => s.attempt_id).filter((x): x is string => Boolean(x));
+  if (ids.length === 0) return new Map<string, AttemptRow>();
+  const { data } = await createAdminClient()
+    .from("sat_attempts")
+    .select("id, score_low, score_high, duration_sec, details")
+    .in("id", ids);
+  return new Map(((data ?? []) as AttemptRow[]).map((a) => [a.id, a]));
+}
 
 export const metadata: Metadata = {
   title: "Задание — админка UniMax",
@@ -49,6 +73,24 @@ async function AssignmentView({ auth, id }: { auth: AdminAuth; id: string }) {
     ...studentIds,
   ]);
   const done = new Set(submissions.map((s) => s.student_id));
+  const [attempts, mocks, mockTitle] = await Promise.all([
+    a.mock_id ? attemptsOf(submissions) : Promise.resolve(new Map<string, AttemptRow>()),
+    auth.tracks.includes("sat") ? publishedMocks() : Promise.resolve([]),
+    a.mock_id
+      ? auth.supabase
+          .from("mocks")
+          .select("title")
+          .eq("id", a.mock_id)
+          .maybeSingle<{ title: string }>()
+          .then((r) => r.data?.title ?? null)
+      : Promise.resolve(null),
+  ]);
+  const results = submissions
+    .flatMap((s) => {
+      const at = s.attempt_id ? attempts.get(s.attempt_id) : undefined;
+      return at ? [{ s, at }] : [];
+    })
+    .sort((x, y) => y.at.score_low - x.at.score_low);
   const missing = studentIds.filter((sid) => !done.has(sid));
 
   return (
@@ -57,6 +99,57 @@ async function AssignmentView({ auth, id }: { auth: AdminAuth; id: string }) {
         <ArrowLeft aria-hidden="true" className="size-4" /> Все задания
       </Link>
       <Heading as="h1" title={a.title} className="mt-4 text-4xl sm:text-5xl" />
+      {a.mock_id && (
+        <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted">
+          <Badge tone="sat">Тест</Badge>
+          {mockTitle ?? "Пробник удалён или снят с публикации"} · {MOCK_MODE_LABELS[a.mock_mode ?? "full"]}
+          {a.due_at && <> · срок {formatDateTime(a.due_at)}</>}
+        </p>
+      )}
+
+      {results.length > 0 && (
+        <section aria-labelledby="results-title" className="mt-8">
+          <h2 id="results-title" className="mb-3 text-sm font-medium text-muted">
+            Результаты теста · {results.length}
+          </h2>
+          <Card padding="sm" className="overflow-x-auto p-0 sm:p-0">
+            <table className="w-full min-w-[520px] text-left text-sm">
+              <thead className="border-b border-line text-xs text-muted">
+                <tr>
+                  <th scope="col" className="px-4 py-3 font-medium">Ученик</th>
+                  {(results[0].at.details?.sections ?? []).map((sec) => (
+                    <th key={sec.section} scope="col" className="px-4 py-3 font-medium">
+                      {SECTION_TITLES[sec.section]}
+                    </th>
+                  ))}
+                  <th scope="col" className="px-4 py-3 font-medium">Балл</th>
+                  <th scope="col" className="px-4 py-3 font-medium">Время</th>
+                </tr>
+              </thead>
+              <tbody>
+                {results.map(({ s, at }) => (
+                  <tr key={s.id} className="border-b border-line last:border-0">
+                    <th scope="row" className="px-4 py-3 font-medium text-ink">
+                      {names.get(s.student_id) ?? "Ученик"}
+                    </th>
+                    {(at.details?.sections ?? []).map((sec) => (
+                      <td key={sec.section} className="px-4 py-3 text-ink tabular-nums">
+                        {sec.correct}/{sec.total}
+                      </td>
+                    ))}
+                    <td className="px-4 py-3 font-semibold text-ink tabular-nums">
+                      {at.score_low}–{at.score_high}
+                    </td>
+                    <td className="px-4 py-3 text-muted tabular-nums">
+                      {at.duration_sec != null ? `${Math.max(1, Math.round(at.duration_sec / 60))} мин` : "—"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Card>
+        </section>
+      )}
 
       <h2 className="mt-10 mb-3 text-sm font-medium text-muted">Работы · {submissions.length}</h2>
       {submissions.length === 0 ? (
@@ -106,7 +199,7 @@ async function AssignmentView({ auth, id }: { auth: AdminAuth; id: string }) {
           Изменить задание
         </summary>
         <div className="space-y-5 border-t border-line p-5">
-          <AssignmentForm assignment={a} tracks={auth.tracks} />
+          <AssignmentForm assignment={a} tracks={auth.tracks} mocks={mocks} />
           <ActionForm
             action={deleteAssignment}
             fields={{ id: a.id }}

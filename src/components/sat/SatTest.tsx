@@ -17,12 +17,14 @@ import {
 } from "lucide-react";
 import type { SubmitResult } from "@/app/tools/sat-mini/actions";
 import { submitSatTest } from "@/app/tools/sat-mini/actions";
+import { submitMock } from "@/app/dashboard/tests/actions";
 import type { Answers, Summary } from "@/lib/sat/score";
 import type { Mode, PublicQuestion, PublicSection, SectionId } from "@/lib/sat/types";
 import { MODE_SECTIONS } from "@/lib/sat/types";
 import { Button, Container } from "@/components/ui";
 import { cn, plural } from "@/lib/utils";
 import { QuestionPanel, Stimulus, hasStimulus } from "./QuestionView";
+import { MockIntro, type MockConfig } from "./MockIntro";
 import { SatIntro } from "./SatIntro";
 import { SatResult, type Unlocked } from "./SatResult";
 
@@ -46,6 +48,8 @@ export type Finished = {
   unlocked?: Unlocked;
   /** Попытка сохранена в кабинете вошедшего ученика. */
   inCabinet?: boolean;
+  /** Разбор пока закрыт (домашка до срока сдачи). */
+  lockedNote?: string | null;
 };
 
 type Stored = { progress?: Progress; finished?: Finished };
@@ -54,18 +58,18 @@ const STORAGE_KEY = "unimax:sat:v2";
 const DESMOS = "https://www.desmos.com/calculator";
 const VALID_ANSWER = /^(?:[ABCD]|-?[0-9.,/]{1,5})$/;
 
-function load(): Stored {
+function load(key: string): Stored {
   try {
-    const raw = window.sessionStorage.getItem(STORAGE_KEY);
+    const raw = window.sessionStorage.getItem(key);
     return raw ? (JSON.parse(raw) as Stored) : {};
   } catch {
     return {};
   }
 }
 
-function save(value: Stored) {
+function save(key: string, value: Stored) {
   try {
-    window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(value));
+    window.sessionStorage.setItem(key, JSON.stringify(value));
   } catch {
     // приватный режим или переполнение — прогресс просто не сохранится
   }
@@ -78,8 +82,12 @@ function formatTime(ms: number) {
   return `${m}:${String(s).padStart(2, "0")}`;
 }
 
-/** Мини-пробник: выбор режима → раздел(ы) с таймером → проверка → результат. */
-export function SatTest({ sections }: { sections: PublicSection[] }) {
+/**
+ * Тест SAT: выбор режима → раздел(ы) с таймером → проверка → результат.
+ * Без `mock` — бесплатный мини-пробник; с `mock` — пробник из банка в кабинете.
+ */
+export function SatTest({ sections, mock }: { sections: PublicSection[]; mock?: MockConfig }) {
+  const storageKey = mock ? `unimax:mock:v1:${mock.id}:${mock.assignmentId ?? "practice"}` : STORAGE_KEY;
   const [progress, setProgress] = useState<Progress | null>(null);
   const [finished, setFinished] = useState<Finished | null>(null);
   const [now, setNow] = useState(0);
@@ -96,18 +104,18 @@ export function SatTest({ sections }: { sections: PublicSection[] }) {
 
   // Восстановление после перезагрузки вкладки
   useEffect(() => {
-    const stored = load();
+    const stored = load(storageKey);
     /* eslint-disable react-hooks/set-state-in-effect -- sessionStorage доступен только в браузере */
     if (stored.finished) setFinished(stored.finished);
     else if (stored.progress) setProgress(stored.progress);
     setNow(Date.now());
     /* eslint-enable react-hooks/set-state-in-effect */
-  }, []);
+  }, [storageKey]);
 
   useEffect(() => {
-    if (finished) save({ finished });
-    else if (progress) save({ progress });
-  }, [progress, finished]);
+    if (finished) save(storageKey, { finished });
+    else if (progress) save(storageKey, { progress });
+  }, [progress, finished, storageKey]);
 
   const running = progress !== null && finished === null && progress.phase !== "break";
 
@@ -131,9 +139,11 @@ export function SatTest({ sections }: { sections: PublicSection[] }) {
     setError(null);
     const answers = Object.fromEntries(Object.entries(progress.answers).filter(([, v]) => VALID_ANSWER.test(v)));
     const durationSec = Math.max(0, Math.round((Math.min(Date.now(), progress.deadline) - progress.startedAt) / 1000));
-    let res: SubmitResult;
+    let res: SubmitResult & { lockedNote?: string | null };
     try {
-      res = await submitSatTest({ mode: progress.mode, answers, durationSec });
+      res = mock
+        ? await submitMock({ mockId: mock.id, assignmentId: mock.assignmentId, mode: progress.mode, answers, durationSec })
+        : await submitSatTest({ mode: progress.mode, answers, durationSec });
     } catch {
       res = { ok: false, error: "Нет соединения. Проверь интернет и нажми «Сдать тест» ещё раз." };
     }
@@ -143,9 +153,16 @@ export function SatTest({ sections }: { sections: PublicSection[] }) {
       setProgress({ ...progress, phase: "check" });
       return;
     }
-    setFinished({ attemptId: res.attemptId, summary: res.summary, answers, unlocked: res.unlocked, inCabinet: Boolean(res.unlocked && res.attemptId) });
+    setFinished({
+      attemptId: res.attemptId,
+      summary: res.summary,
+      answers,
+      unlocked: res.unlocked,
+      inCabinet: Boolean((mock || res.unlocked) && res.attemptId),
+      lockedNote: res.lockedNote,
+    });
     setProgress(null);
-  }, [progress, submitting]);
+  }, [progress, submitting, mock]);
 
   /** Завершить текущий раздел: следующий раздел через перерыв или сдача. */
   const finishSection = useCallback(() => {
@@ -195,7 +212,7 @@ export function SatTest({ sections }: { sections: PublicSection[] }) {
     setFinished(null);
     setProgress(null);
     try {
-      window.sessionStorage.removeItem(STORAGE_KEY);
+      window.sessionStorage.removeItem(storageKey);
     } catch {
       // ничего страшного
     }
@@ -208,11 +225,14 @@ export function SatTest({ sections }: { sections: PublicSection[] }) {
         finished={finished}
         onUnlocked={(unlocked) => setFinished({ ...finished, unlocked })}
         onRestart={restart}
+        mock={mock}
       />
     );
   }
 
-  if (!progress || !section) return <SatIntro sections={sections} onStart={start} />;
+  if (!progress || !section) {
+    return mock ? <MockIntro mock={mock} sections={sections} onStart={start} /> : <SatIntro sections={sections} onStart={start} />;
+  }
 
   if (progress.phase === "break") {
     return (

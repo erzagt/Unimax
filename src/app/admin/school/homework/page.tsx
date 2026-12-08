@@ -6,6 +6,7 @@ import { AdminFrame, type AdminAuth } from "@/components/admin/AdminFrame";
 import { AssignmentForm } from "@/components/admin/SchoolForms";
 import { SchoolNav } from "@/components/admin/SchoolNav";
 import { activeStudentIds, pendingCounts } from "@/lib/cabinet/admin-queries";
+import { publishedMocks } from "@/lib/sat/bank";
 import { ASSIGNMENT_COLUMNS, formatDateTime, TRACK_LABELS, TRACK_TONES, type Assignment } from "@/lib/cabinet/shared";
 
 export const metadata: Metadata = {
@@ -18,11 +19,12 @@ export default function SchoolHomeworkPage() {
 }
 
 async function Homework({ auth }: { auth: AdminAuth }) {
-  const [{ data }, { data: subs }, counts, studentIds] = await Promise.all([
+  const [{ data }, { data: subs }, counts, studentIds, mocks] = await Promise.all([
     auth.supabase.from("assignments").select(ASSIGNMENT_COLUMNS).order("created_at", { ascending: false }).limit(500),
     auth.supabase.from("submissions").select("assignment_id, status"),
     pendingCounts(auth.supabase),
     activeStudentIds(),
+    auth.tracks.includes("sat") ? publishedMocks() : Promise.resolve([]),
   ]);
   const students = studentIds.length;
   const assignments = ((data ?? []) as Assignment[]).filter((a) => auth.tracks.includes(a.track));
@@ -48,7 +50,7 @@ async function Homework({ auth }: { auth: AdminAuth }) {
           <Plus aria-hidden="true" className="size-4" /> Новое задание
         </summary>
         <div className="border-t border-line p-5">
-          <AssignmentForm tracks={auth.tracks} />
+          <AssignmentForm tracks={auth.tracks} mocks={mocks} />
         </div>
       </details>
 
@@ -65,6 +67,7 @@ async function Homework({ auth }: { auth: AdminAuth }) {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge tone={TRACK_TONES[a.track]}>{TRACK_LABELS[a.track]}</Badge>
+                      {a.mock_id && <Badge tone="outline">Тест</Badge>}
                       {st.submitted > 0 && <Badge tone="dark">Ждут проверки: {st.submitted}</Badge>}
                     </div>
                     <p className="mt-2 font-medium text-ink">{a.title}</p>

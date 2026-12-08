@@ -59,6 +59,9 @@ export const assignmentSchema = z.object({
   track: trackSchema,
   body: z.string().trim().max(5000, "Не больше 5000 символов"),
   dueAt: localDateTime(false),
+  // Тест из банка вопросов: id пробника и что проходить
+  mockId: z.union([z.uuid(), z.literal("")]).transform((v) => v || null),
+  mockMode: z.union([z.enum(["full", "rw", "math"]), z.literal("")]).transform((v) => v || null),
 });
 
 export const reviewSchema = z.object({

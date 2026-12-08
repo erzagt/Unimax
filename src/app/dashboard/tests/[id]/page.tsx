@@ -4,9 +4,12 @@ import { Suspense } from "react";
 import { Container } from "@/components/ui";
 import { AttemptResult } from "@/components/sat/AttemptResult";
 import { getSession } from "@/lib/auth";
+import { loadMock, publicMockSections } from "@/lib/sat/bank";
 import { grade } from "@/lib/sat/grade";
+import { reviewLockedNote } from "@/lib/sat/mock-access";
 import type { Answers } from "@/lib/sat/score";
 import { modeOfTestId, publicSections, sectionsFor } from "@/lib/sat/tests";
+import type { Mode } from "@/lib/sat/types";
 
 export const metadata: Metadata = {
   title: "Разбор пробника — кабинет UniMax",
@@ -30,10 +33,18 @@ async function Attempt({ params }: { params: PageProps<"/dashboard/tests/[id]">[
 
   const { data } = await session.supabase
     .from("sat_attempts")
-    .select("id, test_id, answers")
+    .select("id, test_id, answers, mock_id, assignment_id, details")
     .eq("id", id)
     .eq("user_id", session.user.id)
-    .maybeSingle<{ id: string; test_id: string; answers: Answers }>();
+    .maybeSingle<{
+      id: string;
+      test_id: string;
+      answers: Answers;
+      mock_id: string | null;
+      assignment_id: string | null;
+      details: { mode?: string; title?: string } | null;
+    }>();
+  if (data?.mock_id) return <MockAttempt session={session} attempt={{ ...data, mock_id: data.mock_id }} />;
   const mode = data ? modeOfTestId(data.test_id) : null;
   if (!data || !mode) notFound();
 
@@ -46,6 +57,54 @@ async function Attempt({ params }: { params: PageProps<"/dashboard/tests/[id]">[
         answers: data.answers,
         summary: { mode: g.mode, sections: g.sections, range: g.range, correct: g.correct, total: g.total },
         unlocked: { review: g.review, skills: g.skills },
+      }}
+    />
+  );
+}
+
+async function MockAttempt({
+  session,
+  attempt,
+}: {
+  session: NonNullable<Awaited<ReturnType<typeof getSession>>>;
+  attempt: {
+    id: string;
+    answers: Answers;
+    mock_id: string;
+    assignment_id: string | null;
+    details: { mode?: string; title?: string } | null;
+  };
+}) {
+  const raw = attempt.details?.mode;
+  const mode: Mode = raw === "rw" || raw === "math" ? raw : "full";
+  const loaded = await loadMock(attempt.mock_id, mode);
+  if (!loaded) notFound();
+
+  const { data: hw } = attempt.assignment_id
+    ? await session.supabase
+        .from("assignments")
+        .select("id, title, due_at")
+        .eq("id", attempt.assignment_id)
+        .maybeSingle<{ id: string; title: string; due_at: string | null }>()
+    : { data: null };
+  const lockedNote = reviewLockedNote(hw);
+  const g = grade(mode, loaded.sections, attempt.answers);
+
+  return (
+    <AttemptResult
+      sections={publicMockSections(loaded)}
+      mock={{
+        title: attempt.details?.title ?? loaded.mock.title,
+        backHref: hw ? `/dashboard/homework/${hw.id}` : "/dashboard/tests",
+        backLabel: hw ? "К заданию" : "Все пробники",
+        assignmentId: hw?.id ?? null,
+      }}
+      finished={{
+        attemptId: attempt.id,
+        answers: attempt.answers,
+        summary: { mode: g.mode, sections: g.sections, range: g.range, correct: g.correct, total: g.total },
+        lockedNote,
+        ...(lockedNote ? {} : { unlocked: { review: g.review, skills: g.skills } }),
       }}
     />
   );

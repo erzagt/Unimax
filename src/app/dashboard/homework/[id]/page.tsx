@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowUpRight, MessageSquareText } from "lucide-react";
-import { Badge, Card, Heading } from "@/components/ui";
+import { ArrowLeft, ArrowRight, ArrowUpRight, ClipboardCheck, MessageSquareText, Play } from "lucide-react";
+import { Badge, Button, Card, Heading } from "@/components/ui";
 import { CabinetFrame } from "@/components/cabinet/CabinetFrame";
 import { Linkify } from "@/components/cabinet/Linkify";
 import { HomeworkForm } from "@/components/cabinet/StudentForms";
@@ -19,6 +19,7 @@ import {
   type Assignment,
   type Submission,
 } from "@/lib/cabinet/shared";
+import { MOCK_MODE_LABELS } from "@/lib/sat/bank-shared";
 
 export const metadata: Metadata = {
   title: "Задание — кабинет UniMax",
@@ -81,6 +82,9 @@ async function Item({ session, id }: { session: Session; id: string }) {
         </Card>
       )}
 
+      {a.mock_id ? (
+        <MockHomework session={session} assignment={a} submission={s} />
+      ) : (
       <Card padding="md" className="mt-6">
         <h2 className="font-serif text-2xl font-medium text-ink">{s ? "Твой ответ" : "Сдать задание"}</h2>
         {s && (
@@ -101,6 +105,55 @@ async function Item({ session, id }: { session: Session; id: string }) {
           />
         </div>
       </Card>
+      )}
     </div>
+  );
+}
+
+/** Задание-тест: кнопка «Начать тест» или результат попытки. */
+async function MockHomework({ session, assignment: a, submission: s }: { session: Session; assignment: Assignment; submission: Submission | null }) {
+  if (s) {
+    return (
+      <Card padding="md" className="mt-6">
+        <p className="flex items-center gap-2 text-sm text-muted">
+          <ClipboardCheck aria-hidden="true" className="size-4" />
+          Тест сдан {formatDateTime(s.submitted_at)}
+        </p>
+        <p className="mt-3 text-[16px] leading-relaxed text-ink">{s.answer}</p>
+        {s.attempt_id && (
+          <Button href={`/dashboard/tests/${s.attempt_id}`} className="mt-5" icon={<ArrowRight aria-hidden="true" className="size-4" />}>
+            Результат и разбор
+          </Button>
+        )}
+      </Card>
+    );
+  }
+  const { data: mock } = await session.supabase
+    .from("mocks")
+    .select("id, title")
+    .eq("id", a.mock_id ?? "")
+    .maybeSingle<{ id: string; title: string }>();
+  return (
+    <Card padding="md" className="mt-6">
+      <h2 className="font-serif text-2xl font-medium text-ink">Тест</h2>
+      {mock ? (
+        <>
+          <p className="mt-2 text-[15px] text-muted">
+            {mock.title} · {MOCK_MODE_LABELS[a.mock_mode ?? "full"]}. Сдать можно один раз — результат сразу появится здесь и у
+            наставника.
+          </p>
+          <Button
+            href={`/dashboard/tests/mock/${mock.id}?hw=${a.id}`}
+            size="lg"
+            className="mt-5 w-full sm:w-auto"
+            iconLeft={<Play aria-hidden="true" className="size-4" />}
+          >
+            Начать тест
+          </Button>
+        </>
+      ) : (
+        <p className="mt-2 text-[15px] text-muted">Тест сейчас недоступен — напиши наставнику.</p>
+      )}
+    </Card>
   );
 }

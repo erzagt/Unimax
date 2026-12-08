@@ -22,9 +22,15 @@ export const AUDIT_LABELS: Record<string, string> = {
   submission_review: "Проверил домашку",
   essay_review: "Разобрал эссе",
   teacher_tracks: "Изменил направления наставника",
+  mock_save: "Сохранил пробник",
+  mock_delete: "Удалил пробник",
+  mock_publish: "Изменил публикацию пробника",
+  mock_practice: "Изменил доступ к тренировке",
+  mock_question_save: "Сохранил вопрос пробника",
+  mock_question_delete: "Удалил вопрос пробника",
 };
 
-export type AuditTarget = "user" | "lead" | "lesson" | "assignment" | "submission" | "essay";
+export type AuditTarget = "user" | "lead" | "lesson" | "assignment" | "submission" | "essay" | "mock";
 
 /**
  * Запись в журнал действий админов. Пишется через service role;

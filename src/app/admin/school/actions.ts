@@ -6,6 +6,7 @@ import { fieldErrorsOf, type ActionState } from "@/lib/action-state";
 import { audit } from "@/lib/admin/audit";
 import { getAuth } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { publishedMocks } from "@/lib/sat/bank";
 import { assignmentSchema, idSchema, lessonSchema, reviewSchema } from "@/lib/validation/cabinet";
 
 const NO_ACCESS: ActionState = { status: "error", message: "Нет доступа" };
@@ -90,11 +91,21 @@ export async function saveAssignment(_prev: ActionState, fd: FormData): Promise<
     track: fd.get("track"),
     body: fd.get("body") ?? "",
     dueAt: fd.get("dueAt") ?? "",
+    mockId: fd.get("mockId") ?? "",
+    mockMode: fd.get("mockMode") ?? "",
   });
   if (!parsed.success) return { status: "error", message: "Проверьте поля", fieldErrors: fieldErrorsOf(parsed.error.issues) };
   const v = parsed.data;
-  if (!auth.tracks.includes(v.track)) return NO_TRACK;
-  const row = { title: v.title, track: v.track, body: v.body, due_at: v.dueAt };
+  // Тест из банка — это всегда SAT
+  const track = v.mockId ? "sat" : v.track;
+  if (!auth.tracks.includes(track)) return v.mockId ? { status: "error", message: "Тесты задаёт наставник SAT" } : NO_TRACK;
+  let mockMode = null as typeof v.mockMode;
+  if (v.mockId) {
+    const mock = (await publishedMocks()).find((m) => m.id === v.mockId);
+    if (!mock) return { status: "error", message: "Проверьте поля", fieldErrors: { mockId: "Этот тест не опубликован" } };
+    mockMode = v.mockMode && mock.modes.includes(v.mockMode) ? v.mockMode : mock.modes[0];
+  }
+  const row = { title: v.title, track, body: v.body, due_at: v.dueAt, mock_id: v.mockId, mock_mode: mockMode };
 
   const res = v.id
     ? await auth.supabase.from("assignments").update(row).eq("id", v.id).select("id").single()

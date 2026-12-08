@@ -91,8 +91,11 @@ export type Assignment = {
   body: string;
   due_at: string | null;
   created_at: string;
+  /** Тест из банка вопросов (вместо текстового ответа). */
+  mock_id: string | null;
+  mock_mode: "full" | "rw" | "math" | null;
 };
-export const ASSIGNMENT_COLUMNS = "id, track, title, body, due_at, created_at";
+export const ASSIGNMENT_COLUMNS = "id, track, title, body, due_at, created_at, mock_id, mock_mode";
 
 export type Submission = {
   id: string;
@@ -104,9 +107,11 @@ export type Submission = {
   feedback: string | null;
   submitted_at: string;
   reviewed_at: string | null;
+  /** Попытка теста, если задание — пробник. */
+  attempt_id: string | null;
 };
 export const SUBMISSION_COLUMNS =
-  "id, assignment_id, student_id, answer, link, status, feedback, submitted_at, reviewed_at";
+  "id, assignment_id, student_id, answer, link, status, feedback, submitted_at, reviewed_at, attempt_id";
 
 export type Essay = {
   id: string;

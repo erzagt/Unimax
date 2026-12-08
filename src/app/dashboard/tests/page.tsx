@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ChevronRight } from "lucide-react";
+import { ArrowRight, ChevronRight, Play } from "lucide-react";
 import { Badge, Button, Card } from "@/components/ui";
 import { CabinetFrame, Empty, PageTitle } from "@/components/cabinet/CabinetFrame";
-import type { Session } from "@/lib/auth";
+import { hasCabinet, type Session } from "@/lib/auth";
+import { practiceMocks } from "@/lib/sat/mock-access";
 import { formatDateTime } from "@/lib/cabinet/shared";
 import type { Summary } from "@/lib/sat/score";
 import { modeOfTestId } from "@/lib/sat/tests";
@@ -30,8 +31,14 @@ type Row = {
   score_low: number;
   score_high: number;
   duration_sec: number | null;
-  details: { sections?: Summary["sections"] } | null;
+  mock_id: string | null;
+  details: { sections?: Summary["sections"]; mode?: string; title?: string } | null;
 };
+
+function modeOf(r: Row): Mode | null {
+  if (r.mock_id) return r.details?.mode === "rw" || r.details?.mode === "math" ? r.details.mode : "full";
+  return modeOfTestId(r.test_id);
+}
 
 export default function TestsPage() {
   return <CabinetFrame active="tests" next="/dashboard/tests" render={(s) => <Tests session={s} />} />;
@@ -40,14 +47,15 @@ export default function TestsPage() {
 async function Tests({ session }: { session: Session }) {
   const { data } = await session.supabase
     .from("sat_attempts")
-    .select("id, created_at, test_id, correct, total, score_low, score_high, duration_sec, details")
+    .select("id, created_at, test_id, correct, total, score_low, score_high, duration_sec, mock_id, details")
     .eq("user_id", session.user.id)
     .order("created_at", { ascending: false })
     .limit(100);
   const rows = ((data ?? []) as Row[]).flatMap((r) => {
-    const mode = modeOfTestId(r.test_id);
+    const mode = modeOf(r);
     return mode ? [{ ...r, mode }] : [];
   });
+  const practice = hasCabinet(session) ? await practiceMocks() : [];
 
   const full = rows.filter((r) => r.mode === "full");
   const best = full.reduce<(typeof rows)[number] | null>((b, r) => (!b || r.score_high > b.score_high ? r : b), null);
@@ -60,13 +68,48 @@ async function Tests({ session }: { session: Session }) {
       <PageTitle
         title="Пробники"
         italic="и прогресс."
-        text="Проходи мини-пробник SAT, пока ты в аккаунте: результат и разбор каждого вопроса сохранятся здесь."
+        text="Пробники от наставников и бесплатный мини-пробник SAT: результат и разбор каждого вопроса сохраняются здесь."
         action={
-          <Button href="/tools/sat-mini" icon={<ArrowRight aria-hidden="true" className="size-4" />}>
-            Пройти пробник
+          <Button href="/tools/sat-mini" variant={practice.length ? "secondary" : "primary"} icon={<ArrowRight aria-hidden="true" className="size-4" />}>
+            Мини-пробник
           </Button>
         }
       />
+
+      {practice.length > 0 && (
+        <section aria-labelledby="practice-title" className="mt-8">
+          <h2 id="practice-title" className="mb-3 text-sm font-medium text-muted">
+            Тренировочные пробники
+          </h2>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {practice.map((m) => (
+              <li key={m.id}>
+                <Card padding="sm" className="flex h-full flex-col gap-3">
+                  <div className="flex flex-wrap gap-2">
+                    {m.counts.rw > 0 && <Badge tone="essay">Reading & Writing · {m.counts.rw}</Badge>}
+                    {m.counts.math > 0 && <Badge tone="ielts">Math · {m.counts.math}</Badge>}
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-lg font-semibold text-ink">{m.title}</p>
+                    {m.description && <p className="mt-1 line-clamp-2 text-sm text-muted">{m.description}</p>}
+                    <p className="mt-1 text-xs text-muted">
+                      {(m.counts.rw ? m.rw_minutes : 0) + (m.counts.math ? m.math_minutes : 0)} мин · можно проходить много раз
+                    </p>
+                  </div>
+                  <Button
+                    href={`/dashboard/tests/mock/${m.id}`}
+                    size="sm"
+                    iconLeft={<Play aria-hidden="true" className="size-4" />}
+                    className="self-start"
+                  >
+                    Начать
+                  </Button>
+                </Card>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {best && (
         <dl className="mt-8 grid gap-3 sm:grid-cols-3">
@@ -108,7 +151,10 @@ async function Tests({ session }: { session: Session }) {
                       <p className="text-xs text-muted">из {r.mode === "full" ? 1600 : 800}</p>
                     </div>
                     <div className="min-w-0 flex-1">
-                      <Badge tone={r.mode === "math" ? "ielts" : r.mode === "rw" ? "essay" : "sat"}>{MODE_LABELS[r.mode]}</Badge>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge tone={r.mode === "math" ? "ielts" : r.mode === "rw" ? "essay" : "sat"}>{MODE_LABELS[r.mode]}</Badge>
+                        <span className="text-xs text-muted">{r.mock_id ? (r.details?.title ?? "Пробник UniMax") : "Мини-пробник"}</span>
+                      </div>
                       <p className="mt-2 text-sm text-ink">
                         {(r.details?.sections ?? []).map((s) => `${SECTION_TITLES[s.section]}: ${s.correct}/${s.total}`).join(" · ") ||
                           `${r.correct}/${r.total}`}
