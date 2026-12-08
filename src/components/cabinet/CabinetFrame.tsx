@@ -19,7 +19,7 @@ const tabs: { id: CabinetTab; label: string; href: string; locked?: boolean }[] 
   { id: "homework", label: "Домашка", href: "/dashboard/homework", locked: true },
   { id: "tests", label: "Пробники", href: "/dashboard/tests" },
   { id: "essays", label: "Эссе", href: "/dashboard/essays", locked: true },
-  { id: "deadlines", label: "Дедлайны", href: "/dashboard/deadlines" },
+  { id: "deadlines", label: "Поступление", href: "/dashboard/deadlines" },
 ];
 
 function CabinetHeader({ session, active }: { session: Session; active: CabinetTab }) {
@@ -182,6 +182,36 @@ export function PageTitle({ title, italic, text, action }: { title: string; ital
       </div>
       {action}
     </div>
+  );
+}
+
+const admissionsTabs = [
+  { id: "mine", label: "Мои дедлайны", href: "/dashboard/deadlines" },
+  { id: "calendar", label: "Календарь сезона", href: "/dashboard/deadlines/calendar" },
+  { id: "universities", label: "Вузы с финпомощью", href: "/dashboard/deadlines/universities" },
+] as const;
+
+/** Подразделы «Поступления». */
+export function AdmissionsNav({ active }: { active: (typeof admissionsTabs)[number]["id"] }) {
+  return (
+    <nav aria-label="Подразделы поступления" className="mt-6">
+      <ul className="flex flex-wrap gap-2">
+        {admissionsTabs.map((t) => (
+          <li key={t.id}>
+            <Link
+              href={t.href}
+              aria-current={t.id === active ? "page" : undefined}
+              className={cn(
+                "inline-flex rounded-full border px-4 py-1.5 text-sm transition-colors",
+                t.id === active ? "border-ink bg-ink text-white" : "border-line-strong text-ink hover:border-ink",
+              )}
+            >
+              {t.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }
 

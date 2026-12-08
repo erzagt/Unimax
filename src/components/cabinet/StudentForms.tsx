@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2, Send, Trash2 } from "lucide-react";
+import { Check, Loader2, Plus, Send, Trash2 } from "lucide-react";
 import { Button, Input, Select, Textarea } from "@/components/ui";
 import { ActionStatus } from "@/components/admin/ActionForm";
 import {
+  addCalendarDeadline,
   addDeadline,
   deleteDeadline,
   deleteEssay,
@@ -184,11 +185,19 @@ export function DeleteEssayButton({ id }: { id: string }) {
 const roundOptions = ROUNDS.map((r) => ({ value: r, label: ROUND_LABELS[r] }));
 const statusOptions = DEADLINE_STATUSES.map((s) => ({ value: s, label: DEADLINE_STATUS_LABELS[s] }));
 
-export function DeadlineForm() {
+export function DeadlineForm({ university = "" }: { university?: string }) {
   const { state, pending, errors, form } = useFormAction(addDeadline, { resetOnOk: true });
   return (
     <form {...form} className="grid gap-4">
-      <Input name="university" id="dl-university" label="Вуз или стипендия" placeholder="Например: NYU Abu Dhabi" maxLength={150} error={errors.university} />
+      <Input
+        name="university"
+        id="dl-university"
+        label="Вуз или стипендия"
+        placeholder="Например: NYU Abu Dhabi"
+        maxLength={150}
+        defaultValue={university}
+        error={errors.university}
+      />
       <Input name="program" id="dl-program" label="Программа" optional placeholder="Computer Science" maxLength={150} error={errors.program} />
       <Select name="round" id="dl-round" label="Тип дедлайна" options={roundOptions} defaultValue="RD" error={errors.round} />
       <Input name="dueOn" id="dl-due" label="Дата" type="date" min="2024-01-01" max="2035-12-31" error={errors.dueOn} />
@@ -207,6 +216,28 @@ export function DeadlineForm() {
         </Button>
         <ActionStatus state={state} pending={pending} />
       </div>
+    </form>
+  );
+}
+
+/** Кнопка «В мои дедлайны» у события календаря. */
+export function AddCalendarButton({ eventId, label }: { eventId: string; label: string }) {
+  const { state, pending, form } = useFormAction(addCalendarDeadline);
+  const done = state.status === "ok";
+  return (
+    <form {...form} className="flex flex-wrap items-center gap-2">
+      <input type="hidden" name="eventId" value={eventId} />
+      <Button
+        type="submit"
+        size="sm"
+        variant="secondary"
+        disabled={pending || done}
+        aria-label={`Добавить в мои дедлайны: ${label}`}
+        iconLeft={pending ? spinner : done ? <Check className="size-4" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />}
+      >
+        {done ? "Добавлено" : "В мои дедлайны"}
+      </Button>
+      {state.status === "error" && <ActionStatus state={state} />}
     </form>
   );
 }

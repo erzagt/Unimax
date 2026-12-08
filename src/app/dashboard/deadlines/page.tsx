@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { ADMISSIONS_CALENDAR } from "@content/admissions";
 import { Badge, Card } from "@/components/ui";
-import { CabinetFrame, Empty, PageTitle } from "@/components/cabinet/CabinetFrame";
+import { AdmissionsNav, CabinetFrame, Empty, PageTitle } from "@/components/cabinet/CabinetFrame";
 import { DeadlineForm, DeadlineStatusForm, DeleteDeadlineButton } from "@/components/cabinet/StudentForms";
 import type { Session } from "@/lib/auth";
 import {
@@ -17,8 +19,17 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function DeadlinesPage() {
-  return <CabinetFrame active="deadlines" next="/dashboard/deadlines" render={(s) => <Deadlines session={s} />} />;
+export default function DeadlinesPage({ searchParams }: PageProps<"/dashboard/deadlines">) {
+  return (
+    <CabinetFrame
+      active="deadlines"
+      next="/dashboard/deadlines"
+      render={async (s) => {
+        const u = (await searchParams).university;
+        return <Deadlines session={s} university={typeof u === "string" ? u.slice(0, 150) : ""} />;
+      }}
+    />
+  );
 }
 
 function left(days: number) {
@@ -28,7 +39,7 @@ function left(days: number) {
   return `через ${days} ${plural(days, ["день", "дня", "дней"])}`;
 }
 
-async function Deadlines({ session }: { session: Session }) {
+async function Deadlines({ session, university }: { session: Session; university: string }) {
   const { data } = await session.supabase
     .from("deadlines")
     .select(DEADLINE_COLUMNS)
@@ -38,6 +49,7 @@ async function Deadlines({ session }: { session: Session }) {
   const now = new Date();
   const active = rows.filter((r) => r.status !== "submitted" && daysUntil(r.due_on, now) >= 0);
   const rest = rows.filter((r) => !active.includes(r));
+  const soon = ADMISSIONS_CALENDAR.filter((e) => daysUntil(e.date, now) >= 0).slice(0, 4);
 
   return (
     <>
@@ -46,6 +58,7 @@ async function Deadlines({ session }: { session: Session }) {
         italic="поступления."
         text="Твой список вузов и стипендий. Проверяй даты на официальных сайтах — они меняются каждый год."
       />
+      <AdmissionsNav active="mine" />
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_380px] lg:items-start">
         <div className="space-y-8">
@@ -77,12 +90,35 @@ async function Deadlines({ session }: { session: Session }) {
           )}
         </div>
 
-        <Card padding="md" className="lg:sticky lg:top-6">
-          <h2 className="font-serif text-2xl font-medium text-ink">Добавить</h2>
-          <div className="mt-5">
-            <DeadlineForm />
-          </div>
-        </Card>
+        <div className="grid gap-4 lg:sticky lg:top-6">
+          <Card padding="md" id="add" className="scroll-mt-6">
+            <h2 className="font-serif text-2xl font-medium text-ink">Добавить</h2>
+            <div className="mt-5">
+              <DeadlineForm key={university} university={university} />
+            </div>
+          </Card>
+          {soon.length > 0 && (
+            <Card padding="md">
+              <h2 className="font-serif text-xl font-medium text-ink">Скоро в календаре</h2>
+              <ul className="mt-4 space-y-3">
+                {soon.map((e) => (
+                  <li key={e.id} className="text-sm">
+                    <p className="text-xs text-muted">{formatDateOnly(e.date)}</p>
+                    <p className="text-ink">
+                      <span className="font-medium">{e.org}</span> — {e.what.toLowerCase()}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+              <Link
+                href="/dashboard/deadlines/calendar"
+                className="mt-4 inline-block text-sm font-medium text-ink underline underline-offset-4"
+              >
+                Весь календарь сезона
+              </Link>
+            </Card>
+          )}
+        </div>
       </div>
     </>
   );

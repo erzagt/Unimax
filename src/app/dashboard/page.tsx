@@ -8,9 +8,11 @@ import {
   ChevronRight,
   ClipboardList,
   FileText,
+  GraduationCap,
   Lock,
   Trophy,
 } from "lucide-react";
+import { ADMISSIONS_CALENDAR, FULL_NEED_UNIVERSITIES } from "@content/admissions";
 import { freeTools } from "@content/tools";
 import { site, whatsappLink } from "@content/site";
 import { Badge, Button, Card, GlassCard, Heading, IconTile, type Tone } from "@/components/ui";
@@ -40,6 +42,7 @@ const tiles: Tile[] = [
   { href: "/dashboard/tests", icon: Trophy, title: "Пробные тесты и прогресс", tone: "ec" },
   { href: "/dashboard/essays", icon: FileText, title: "Эссе с разбором наставника", tone: "essay", locked: true },
   { href: "/dashboard/deadlines", icon: CalendarClock, title: "Дедлайны поступления", tone: "neutral" },
+  { href: "/dashboard/deadlines/universities", icon: GraduationCap, title: "Вузы с полной финпомощью", tone: "sat" },
 ];
 
 export default function DashboardPage() {
@@ -99,9 +102,13 @@ async function tileStatus(session: Session, open: boolean): Promise<Record<strin
   const t = tests.data?.[0];
   out["/dashboard/tests"] = t ? `Последний: ${t.score_low}–${t.score_high}` : "Пройди первый пробник";
   const d = deadlines.data?.[0];
+  const next = ADMISSIONS_CALENDAR.find((e) => daysUntil(e.date, now) >= 0);
   out["/dashboard/deadlines"] = d
     ? `${d.university}: ${daysLeft(daysUntil(d.due_on, now))}`
-    : "Добавь вузы и даты";
+    : next
+      ? `Скоро: ${next.org} — ${daysLeft(daysUntil(next.date, now))}`
+      : "Добавь вузы и даты";
+  out["/dashboard/deadlines/universities"] = `${FULL_NEED_UNIVERSITIES.length} ${plural(FULL_NEED_UNIVERSITIES.length, ["вуз", "вуза", "вузов"])} в списке`;
 
   if (!open) return out;
 

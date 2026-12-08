@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
+import { ADMISSIONS_CALENDAR } from "@content/admissions";
 import { fieldErrorsOf, type ActionState } from "@/lib/action-state";
 import { getSession, hasCabinet } from "@/lib/auth";
 import { wordCount, type EssayStatus } from "@/lib/cabinet/shared";
@@ -228,6 +229,41 @@ export async function addDeadline(_prev: ActionState, fd: FormData): Promise<Act
   }
   refresh();
   return { status: "ok", message: "Добавлено" };
+}
+
+/** Добавить событие из календаря сезона в свои дедлайны. */
+export async function addCalendarDeadline(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const s = await signedIn();
+  if (!s) return NO_ACCESS;
+  if (!(await rateLimit(`cab:deadline:${s.user.id}`, 60, 60 * 60))) return TOO_MANY;
+
+  const id = String(fd.get("eventId") ?? "");
+  const event = ADMISSIONS_CALENDAR.find((e) => e.id === id);
+  if (!event) return FAILED;
+
+  const { data: existing, count } = await s.supabase
+    .from("deadlines")
+    .select("university, due_on", { count: "exact" })
+    .eq("student_id", s.user.id);
+  if ((existing ?? []).some((d) => d.university === event.org && d.due_on === event.date)) {
+    return { status: "ok", message: "Уже в твоих дедлайнах" };
+  }
+  if ((count ?? 0) >= MAX_DEADLINES) return { status: "error", message: `Не больше ${MAX_DEADLINES} дедлайнов.` };
+
+  const { error } = await s.supabase.from("deadlines").insert({
+    student_id: s.user.id,
+    university: event.org.slice(0, 150),
+    program: event.what.slice(0, 150),
+    round: "other",
+    due_on: event.date,
+    note: "Из календаря сезона UniMax — сверь дату на сайте вуза.",
+  });
+  if (error) {
+    console.error("[cabinet] дедлайн из календаря:", error.message);
+    return FAILED;
+  }
+  refresh();
+  return { status: "ok", message: "Добавлено в мои дедлайны" };
 }
 
 export async function setDeadlineStatus(_prev: ActionState, fd: FormData): Promise<ActionState> {
