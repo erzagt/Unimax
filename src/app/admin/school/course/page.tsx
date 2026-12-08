@@ -61,8 +61,12 @@ async function Progress({ auth, courseId }: { auth: AdminAuth; courseId: string 
   ]);
   const rows = (progressRes.data ?? []) as Row[];
   const works = (worksRes.data ?? []) as Work[];
-  // Только ученики с оплаченным доступом: тестовые прохождения наставников и админа не показываем
-  const names = await profileNames([...students, ...works.map((w) => w.user_id)]);
+  // Ученики с оплаченным доступом + все, кто что-то сдал (тестовые сдачи наставников и админа — с пометкой)
+  const studentSet = new Set(students);
+  const testers = [...new Set([...works.map((w) => w.user_id), ...rows.map((r) => r.user_id)])].filter(
+    (id) => !studentSet.has(id),
+  );
+  const names = await profileNames([...students, ...testers]);
   const byUser = new Map<string, Map<string, Row>>();
   for (const r of rows) {
     const m = byUser.get(r.user_id) ?? new Map<string, Row>();
@@ -75,8 +79,11 @@ async function Progress({ auth, courseId }: { auth: AdminAuth; courseId: string 
     m.set(w.step_id, w);
     workByUser.set(w.user_id, m);
   }
-  const pending = works.filter((w) => w.status === "submitted" && students.includes(w.user_id));
-  students.sort((a, b) => (names.get(a) ?? "").localeCompare(names.get(b) ?? "", "ru"));
+  const pending = works.filter((w) => w.status === "submitted");
+  const byName = (a: string, b: string) => (names.get(a) ?? "").localeCompare(names.get(b) ?? "", "ru");
+  students.sort(byName);
+  testers.sort(byName);
+  const people = [...students, ...testers];
   const hasTasks = course.steps.some((s) => s.task);
 
   return (
@@ -107,7 +114,7 @@ async function Progress({ auth, courseId }: { auth: AdminAuth; courseId: string 
         </Button>
       </div>
 
-      {hasTasks && <PendingWorks course={course} works={pending} names={names} />}
+      {hasTasks && <PendingWorks course={course} works={pending} names={names} students={studentSet} />}
 
       <h2 className="mt-10 mb-3 text-sm font-medium text-muted">Прогресс учеников</h2>
       <p className="max-w-2xl text-sm text-muted">
@@ -115,7 +122,7 @@ async function Progress({ auth, courseId }: { auth: AdminAuth; courseId: string 
         разобрать.{hasTasks && " Точка под числом — задание: ● ждёт отклика, ✓ отклик дан."} Номер шага — ссылка на него.
       </p>
 
-      {students.length === 0 ? (
+      {people.length === 0 ? (
         <Card padding="md" className="mt-4 text-sm text-muted">
           Учеников с оплаченным доступом пока нет.
         </Card>
@@ -137,13 +144,14 @@ async function Progress({ auth, courseId }: { auth: AdminAuth; courseId: string 
               </tr>
             </thead>
             <tbody>
-              {students.map((id) => {
+              {people.map((id) => {
                 const own = byUser.get(id);
                 const ownWorks = workByUser.get(id);
                 return (
                   <tr key={id} className="border-b border-line last:border-0">
                     <th scope="row" className="sticky left-0 bg-surface px-4 py-3 text-left font-normal">
                       <StudentName id={id} name={names.get(id)} admin={admin} />
+                      {!studentSet.has(id) && <span className="ml-2 text-xs text-muted">тест</span>}
                     </th>
                     {course.steps.map((s) => {
                       const r = own?.get(s.id);
@@ -191,7 +199,17 @@ async function Progress({ auth, courseId }: { auth: AdminAuth; courseId: string 
   );
 }
 
-function PendingWorks({ course, works, names }: { course: Course; works: Work[]; names: Map<string, string> }) {
+function PendingWorks({
+  course,
+  works,
+  names,
+  students,
+}: {
+  course: Course;
+  works: Work[];
+  names: Map<string, string>;
+  students: Set<string>;
+}) {
   return (
     <section aria-labelledby="pending-works" className="mt-8">
       <h2 id="pending-works" className="mb-3 text-sm font-medium text-muted">
@@ -213,7 +231,10 @@ function PendingWorks({ course, works, names }: { course: Course; works: Work[];
                 >
                   <Card padding="sm" className="flex items-center gap-4">
                     <div className="min-w-0 flex-1">
-                      <p className="font-medium text-ink">{names.get(w.user_id) ?? "Ученик"}</p>
+                      <p className="font-medium text-ink">
+                        {names.get(w.user_id) ?? "Ученик"}
+                        {!students.has(w.user_id) && <span className="ml-2 text-xs font-normal text-muted">тестовая сдача</span>}
+                      </p>
                       <p className="mt-0.5 text-sm text-muted">
                         Шаг {step?.n} · {step?.task?.title ?? step?.title} · {formatDateTime(w.submitted_at)}
                       </p>
