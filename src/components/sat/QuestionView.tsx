@@ -36,7 +36,9 @@ export function Stimulus({ q }: { q: PublicQuestion }) {
           <p className="mb-2 text-[15px] text-muted">While researching a topic, a student has taken the following notes:</p>
           <ul className="list-disc space-y-2 pl-5">
             {q.notes.map((n, i) => (
-              <li key={i}>{n}</li>
+              <li key={i}>
+                <RichText text={n} />
+              </li>
             ))}
           </ul>
         </div>
