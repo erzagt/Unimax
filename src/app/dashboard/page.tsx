@@ -199,7 +199,7 @@ function FreeView({ hello, status }: { hello: string; status: Record<string, str
             breakBeforeItalic
           />
           <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-muted">
-            Попробуй бесплатные инструменты, чтобы понять свой уровень. Полный кабинет с уроками и наставником
+            Пройди бесплатный мини-пробник SAT, чтобы понять свой уровень. Полный кабинет с уроками и наставником
             откроется после записи на курс.
           </p>
         </div>

@@ -11,7 +11,7 @@ export function FreeTools() {
       eyebrow="Бесплатно"
       title="Начни прямо сейчас —"
       italic="бесплатно."
-      description="Три инструмента, чтобы понять свой уровень и следующий шаг. Без регистрации."
+      description="Мини-пробник SAT, чтобы понять свой уровень и следующий шаг. Без регистрации."
     >
       <ul className="grid gap-4 md:grid-cols-3 lg:gap-5">
         {freeTools.map((tool, i) => (

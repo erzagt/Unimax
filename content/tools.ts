@@ -1,7 +1,7 @@
 import type { FreeTool } from "./types";
 
-/** Бесплатные инструменты (лид-магниты). Сами инструменты — этап 3. */
-export const freeTools: FreeTool[] = [
+/** Бесплатные инструменты (лид-магниты). Готовые — без `soon`. */
+export const allFreeTools: FreeTool[] = [
   {
     id: "essay-check",
     href: "/tools/essay-check",
@@ -11,6 +11,7 @@ export const freeTools: FreeTool[] = [
     icon: "pen",
     tone: "essay",
     meta: "До 650 слов",
+    soon: true,
   },
   {
     id: "sat-mini",
@@ -30,5 +31,9 @@ export const freeTools: FreeTool[] = [
     icon: "target",
     tone: "ec",
     meta: "5 минут",
+    soon: true,
   },
 ];
+
+/** Только готовые инструменты — для списков на сайте и в кабинете. */
+export const freeTools = allFreeTools.filter((t) => !t.soon);

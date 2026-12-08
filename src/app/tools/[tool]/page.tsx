@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { freeTools } from "@content/tools";
+import { allFreeTools as freeTools } from "@content/tools";
 import { site } from "@content/site";
 import { Badge, Button, Container, GlassCard, Heading, IconTile } from "@/components/ui";
 import { ContentIcon } from "@/components/icons";

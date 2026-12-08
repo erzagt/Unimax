@@ -66,4 +66,6 @@ export type FreeTool = {
   icon: IconKey;
   tone: DirectionId;
   meta: string;
+  /** Инструмент ещё не готов: не показываем его в списках, чтобы не вводить в заблуждение. */
+  soon?: boolean;
 };
