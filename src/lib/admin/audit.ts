@@ -28,6 +28,7 @@ export const AUDIT_LABELS: Record<string, string> = {
   mock_practice: "Изменил доступ к тренировке",
   mock_question_save: "Сохранил вопрос пробника",
   mock_question_delete: "Удалил вопрос пробника",
+  mock_question_import: "Импортировал вопросы в пробник",
 };
 
 export type AuditTarget = "user" | "lead" | "lesson" | "assignment" | "submission" | "essay" | "mock";

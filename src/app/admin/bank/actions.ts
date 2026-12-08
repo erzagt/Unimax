@@ -8,7 +8,14 @@ import { getAuth } from "@/lib/auth";
 import { publishProblem, SECTION_LIMITS } from "@/lib/sat/bank-shared";
 import type { SectionId } from "@/lib/sat/types";
 import { idSchema } from "@/lib/validation/cabinet";
-import { mockFlagSchema, mockSchema, questionMoveSchema, questionSchema } from "@/lib/validation/bank";
+import {
+  importItemToForm,
+  importSchema,
+  mockFlagSchema,
+  mockSchema,
+  questionMoveSchema,
+  questionSchema,
+} from "@/lib/validation/bank";
 
 const NO_ACCESS: ActionState = { status: "error", message: "Нет доступа" };
 const FAILED: ActionState = { status: "error", message: "Не удалось сохранить" };
@@ -228,6 +235,72 @@ export async function saveQuestion(_prev: ActionState, fd: FormData): Promise<Ac
     redirect(`/admin/bank/${v.mockId}/q/new?section=${v.section}`);
   }
   redirect(`/admin/bank/${v.mockId}#${v.section}`);
+}
+
+/**
+ * Импорт списком: вопросы разобраны в браузере (parseImport), здесь каждый
+ * заново проверяется той же схемой, что и форма вопроса, и все пишутся разом.
+ */
+export async function importQuestions(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const auth = await requireAdmin();
+  if (!auth) return NO_ACCESS;
+  let items: unknown;
+  try {
+    items = JSON.parse(String(fd.get("items") ?? ""));
+  } catch {
+    return { status: "error", message: "Не удалось прочитать вопросы — вставьте текст заново" };
+  }
+  const parsed = importSchema.safeParse({ mockId: fd.get("mockId"), section: fd.get("section"), items });
+  if (!parsed.success) return { status: "error", message: parsed.error.issues[0]?.message ?? "Проверьте вопросы" };
+  const { mockId, section } = parsed.data;
+
+  const rows = [];
+  for (const [i, item] of parsed.data.items.entries()) {
+    const q = questionSchema.safeParse(importItemToForm(item, mockId, section));
+    if (!q.success) {
+      return { status: "error", message: `Вопрос ${i + 1}: ${q.error.issues[0]?.message ?? "ошибка в полях"}` };
+    }
+    const v = q.data;
+    const mcq = v.kind === "mcq";
+    rows.push({
+      mock_id: mockId,
+      section,
+      domain: v.domain,
+      skill: v.skill,
+      difficulty: v.difficulty,
+      passage: v.passage,
+      prompt: v.prompt,
+      choices: mcq ? [v.choiceA, v.choiceB, v.choiceC, v.choiceD] : null,
+      answer: mcq ? v.letter : v.spr,
+      explanation: v.explanation,
+    });
+  }
+
+  const mock = await mockInfo(auth, mockId);
+  if (!mock) return { status: "error", message: "Пробник не найден" };
+  if (mock.status === "published") return PUBLISHED_LOCKED;
+
+  const { data: existing } = await auth.supabase
+    .from("mock_questions")
+    .select("position")
+    .eq("mock_id", mockId)
+    .eq("section", section);
+  const taken = (existing ?? []) as { position: number }[];
+  const free = SECTION_LIMITS[section] - taken.length;
+  if (rows.length > free) {
+    return {
+      status: "error",
+      message: free > 0 ? `В разделе осталось мест: ${free}, а вопросов ${rows.length}.` : "Раздел уже заполнен.",
+    };
+  }
+  const start = taken.reduce((max, r) => Math.max(max, r.position), 0);
+  const { error } = await auth.supabase.from("mock_questions").insert(rows.map((r, i) => ({ ...r, position: start + i + 1 })));
+  if (error) {
+    console.error("[bank] импорт:", error.message);
+    return FAILED;
+  }
+  await audit(auth.user, "mock_question_import", { type: "mock", id: mockId, label: mock.title }, { section, count: rows.length });
+  redirect(`/admin/bank/${mockId}#${section}`);
 }
 
 export async function deleteQuestion(_prev: ActionState, fd: FormData): Promise<ActionState> {

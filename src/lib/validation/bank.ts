@@ -84,3 +84,48 @@ export const questionMoveSchema = z.object({
   id: z.uuid(),
   dir: z.enum(["up", "down"]),
 });
+
+/** Импорт списком: вопросы уже разобраны в браузере, сервер проверяет каждый той же схемой. */
+export const importItemSchema = z.object({
+  passage: z.string(),
+  prompt: z.string(),
+  choices: z.array(z.string()).length(4).nullable(),
+  answer: z.string().max(10),
+  explanation: z.string(),
+  domain: z.string(),
+  skill: z.string(),
+  difficulty: z.enum(["easy", "medium", "hard"]),
+});
+
+export const importSchema = z.object({
+  mockId: z.uuid(),
+  section: z.enum(["rw", "math"]),
+  items: z.array(importItemSchema).min(1, "Нет вопросов для импорта").max(27, "Слишком много вопросов"),
+});
+
+/** Вопрос импорта → поля обычной формы вопроса (чтобы проверить его questionSchema). */
+export function importItemToForm(item: z.infer<typeof importItemSchema>, mockId: string, section: "rw" | "math") {
+  const mcq = item.choices !== null;
+  return {
+    id: "",
+    mockId,
+    section,
+    domain: item.domain,
+    skill: item.skill,
+    difficulty: item.difficulty,
+    passage: item.passage,
+    prompt: item.prompt,
+    kind: mcq ? "mcq" : "spr",
+    choiceA: item.choices?.[0] ?? "",
+    choiceB: item.choices?.[1] ?? "",
+    choiceC: item.choices?.[2] ?? "",
+    choiceD: item.choices?.[3] ?? "",
+    letter: mcq ? item.answer : "",
+    spr: mcq ? "" : item.answer,
+    explanation: item.explanation,
+    imagePath: "",
+    imageAlt: "",
+    imageWidth: "",
+    imageHeight: "",
+  };
+}

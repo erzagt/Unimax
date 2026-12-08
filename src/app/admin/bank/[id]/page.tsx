@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Eye, EyeOff, Image as ImageIcon, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, ClipboardPaste, Eye, EyeOff, Image as ImageIcon, Pencil, Plus, Trash2 } from "lucide-react";
 import { Badge, Button, Card, Container, Heading } from "@/components/ui";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { AdminFrame, type AdminAuth } from "@/components/admin/AdminFrame";
@@ -124,9 +124,19 @@ async function MockView({ auth, id }: { auth: AdminAuth; id: string }) {
                   </span>
                 </h2>
                 {!published && !full && (
-                  <Button href={`/admin/bank/${mock.id}/q/new?section=${s}`} size="sm" iconLeft={<Plus aria-hidden="true" className="size-4" />}>
-                    Вопрос
-                  </Button>
+                  <div className="flex flex-wrap justify-end gap-2">
+                    <Button
+                      href={`/admin/bank/${mock.id}/import?section=${s}`}
+                      size="sm"
+                      variant="secondary"
+                      iconLeft={<ClipboardPaste aria-hidden="true" className="size-4" />}
+                    >
+                      Вставить списком
+                    </Button>
+                    <Button href={`/admin/bank/${mock.id}/q/new?section=${s}`} size="sm" iconLeft={<Plus aria-hidden="true" className="size-4" />}>
+                      Вопрос
+                    </Button>
+                  </div>
                 )}
               </div>
               <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-line" aria-hidden="true">
@@ -135,7 +145,7 @@ async function MockView({ auth, id }: { auth: AdminAuth; id: string }) {
 
               {list.length === 0 ? (
                 <Card padding="sm" className="mt-4 text-sm text-muted">
-                  Вопросов пока нет.{" "}
+                  Вопросов пока нет. Добавляйте по одному или «Вставить списком» — сразу все из документа.{" "}
                   {s === "rw" ? "Можно сделать пробник только по Math." : "Можно сделать пробник только по Reading and Writing."}
                 </Card>
               ) : (
