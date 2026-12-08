@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { Card, Container } from "@/components/ui";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import { Button, Card, Container } from "@/components/ui";
 import { AdminFrame, type AdminAuth } from "@/components/admin/AdminFrame";
 import { SchoolNav, StudentName } from "@/components/admin/SchoolNav";
 import { activeStudentIds, pendingCounts, profileNames } from "@/lib/cabinet/admin-queries";
@@ -53,7 +55,16 @@ async function Progress({ auth }: { auth: AdminAuth }) {
   return (
     <Container className="py-8 sm:py-10">
       <SchoolNav active="course" badges={counts} tracks={auth.tracks} teacher={!admin} />
-      <p className="mt-3 max-w-2xl text-sm text-muted">
+      <Button
+        href="/dashboard/course"
+        variant="secondary"
+        size="sm"
+        className="mt-6"
+        icon={<ArrowUpRight className="size-4" aria-hidden="true" />}
+      >
+        Открыть курс (все шаги открыты для наставника)
+      </Button>
+      <p className="mt-4 max-w-2xl text-sm text-muted">
         В клетке — результат первой попытки практики (сколько верных из 10). Если ученик пересдавал, в подсказке —
         лучший результат и число попыток. Тёмная клетка — 8 и больше, пунктир — меньше половины: тему стоит разобрать.
       </p>
@@ -71,8 +82,10 @@ async function Progress({ auth }: { auth: AdminAuth }) {
                   Ученик
                 </th>
                 {COURSE_STEPS.map((s) => (
-                  <th key={s.id} scope="col" title={s.title} className="px-2 py-3 text-center font-medium text-muted tabular-nums">
-                    {s.n}
+                  <th key={s.id} scope="col" className="px-2 py-3 text-center font-medium text-muted tabular-nums">
+                    <Link href={`/dashboard/course/${s.id}`} title={s.title} className="underline-offset-4 hover:text-ink hover:underline">
+                      {s.n}
+                    </Link>
                   </th>
                 ))}
                 <th scope="col" className="px-4 py-3 text-right font-medium text-muted">
