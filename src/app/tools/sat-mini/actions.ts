@@ -1,5 +1,6 @@
 "use server";
 
+import { logActivity } from "@/lib/cabinet/activity";
 import { getSession } from "@/lib/auth";
 import { insertSatLead } from "@/lib/leads";
 import { clientIp, hashKey, rateLimit } from "@/lib/rate-limit";
@@ -80,6 +81,7 @@ export async function submitSatTest(input: unknown): Promise<SubmitResult> {
     console.error("[sat] не удалось сохранить попытку:", error);
     return { ok: true, attemptId: null, summary, ...unlocked };
   }
+  if (userId) await logActivity(userId, "test");
   return { ok: true, attemptId: data.id as string, summary, ...unlocked };
 }
 

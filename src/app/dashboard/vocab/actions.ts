@@ -1,5 +1,6 @@
 "use server";
 
+import { logActivity } from "@/lib/cabinet/activity";
 import { z } from "zod";
 import { getSession, hasCabinet } from "@/lib/auth";
 import { rateLimit } from "@/lib/rate-limit";
@@ -52,6 +53,7 @@ export async function markWord(input: unknown): Promise<VocabResult> {
     console.error("[vocab] markWord:", error.message);
     return { ok: false, error: "Не удалось сохранить. Попробуй ещё раз." };
   }
+  await logActivity(session.user.id, "vocab");
   return { ok: true };
 }
 

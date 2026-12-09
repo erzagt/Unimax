@@ -19,6 +19,8 @@ import { site, whatsappLink } from "@content/site";
 import { Badge, Button, Card, GlassCard, Heading, IconTile, type Tone } from "@/components/ui";
 import { ContentIcon, WhatsAppIcon } from "@/components/icons";
 import { CabinetFrame } from "@/components/cabinet/CabinetFrame";
+import { ActivityCard, TodayPlan, WeakSkills } from "@/components/cabinet/HomeWidgets";
+import { loadActivity, todayPlan, weakSkills } from "@/lib/cabinet/home";
 import { hasCabinet, type Session } from "@/lib/auth";
 import { COURSES } from "@/lib/course";
 import { dayKey, daysUntil, formatDateTime } from "@/lib/cabinet/shared";
@@ -77,13 +79,33 @@ async function Home({ session }: { session: Session }) {
 
   if (!open) return <FreeView hello={hello} status={status} />;
 
+  const [activity, plan, weak] = await Promise.all([
+    loadActivity(session.user.id),
+    todayPlan(session).catch((e) => {
+      console.error("[home] план:", e instanceof Error ? e.message : e);
+      return [];
+    }),
+    weakSkills(session.user.id).catch((e) => {
+      console.error("[home] навыки:", e instanceof Error ? e.message : e);
+      return [];
+    }),
+  ]);
+
   return (
     <>
       <Heading as="h1" title={hello} italic="Твой кабинет." className="text-4xl sm:text-5xl" breakBeforeItalic />
       <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-muted">
-        Расписание, домашка, пробники SAT, эссе и дедлайны — всё в одном месте.
+        Что сделать сегодня, твоя серия занятий и темы, которые стоит подтянуть.
       </p>
-      <Tiles status={status} open />
+      <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
+          <TodayPlan items={plan} />
+          <WeakSkills skills={weak} />
+        </div>
+        <ActivityCard activity={activity} />
+      </div>
+      <h2 className="mt-12 text-xs font-medium tracking-[0.16em] text-muted uppercase">Все разделы</h2>
+      <Tiles status={status} open only="all" />
     </>
   );
 }
@@ -146,7 +168,7 @@ function daysLeft(n: number) {
   return `через ${n} ${plural(n, ["день", "дня", "дней"])}`;
 }
 
-function Tiles({ status, open, only }: { status: Record<string, string>; open: boolean; only?: "free" | "locked" }) {
+function Tiles({ status, open, only }: { status: Record<string, string>; open: boolean; only?: "free" | "locked" | "all" }) {
   const list = tiles.filter((t) => (only === "free" ? !t.locked : only === "locked" ? t.locked : true));
   return (
     <ul className={cn("grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3", only ? "mt-4" : "mt-10")}>

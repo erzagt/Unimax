@@ -1,5 +1,6 @@
 "use server";
 
+import { logActivity } from "@/lib/cabinet/activity";
 import { getSession } from "@/lib/auth";
 import { rateLimit } from "@/lib/rate-limit";
 import { gradeSections, toPublic } from "@/lib/sat/bank";
@@ -84,6 +85,7 @@ export async function submitMock(input: unknown): Promise<SubmitResult & { locke
     if (subError) console.error("[mock] не удалось записать сдачу домашки:", subError.message);
   }
 
+  await logActivity(session.user.id, access.homework ? "homework" : "test");
   const lockedNote = reviewLockedNote(access.homework);
   return {
     ok: true,

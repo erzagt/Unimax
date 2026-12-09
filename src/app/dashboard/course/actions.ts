@@ -1,5 +1,6 @@
 "use server";
 
+import { logActivity } from "@/lib/cabinet/activity";
 import { getSession, hasCabinet, type Session } from "@/lib/auth";
 import { getCourse, getStep, gradePractice, stepStates } from "@/lib/course";
 import type { CourseStep } from "@/lib/course/build";
@@ -91,6 +92,7 @@ export async function submitCoursePractice(input: unknown): Promise<PracticeSubm
     return { ok: false, error: "Не удалось сохранить результат. Нажми «Проверить» ещё раз." };
   }
 
+  await logActivity(session.user.id, "course");
   return { ok: true, correct, total, review, best, attempts };
 }
 
@@ -158,5 +160,6 @@ export async function submitCourseWork(input: unknown): Promise<WorkSubmit> {
     return { ok: false, error: "Не удалось отправить задание. Попробуй ещё раз." };
   }
   await removeReplacedFiles(before?.files ?? [], parsed.data.files);
+  await logActivity(session.user.id, "course");
   return { ok: true, submittedAt: now };
 }

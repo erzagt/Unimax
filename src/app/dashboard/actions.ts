@@ -1,5 +1,6 @@
 "use server";
 
+import { logActivity } from "@/lib/cabinet/activity";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { ADMISSIONS_CALENDAR } from "@content/admissions";
@@ -90,6 +91,7 @@ export async function submitHomework(_prev: ActionState, fd: FormData): Promise<
     return FAILED;
   }
   await removeReplacedFiles(before?.files ?? [], v.files);
+  await logActivity(s.user.id, "homework");
   refresh();
   return { status: "ok", message: "Отправлено. Наставник проверит и оставит отзыв." };
 }
@@ -155,6 +157,7 @@ export async function saveEssay(_prev: ActionState, fd: FormData): Promise<Actio
       console.error("[cabinet] новое эссе:", error?.message);
       return FAILED;
     }
+    await logActivity(s.user.id, "essay");
     redirect(`/dashboard/essays/${data.id}`);
   }
 
@@ -174,6 +177,7 @@ export async function saveEssay(_prev: ActionState, fd: FormData): Promise<Actio
     console.error("[cabinet] сохранение эссе:", error.message);
     return FAILED;
   }
+  await logActivity(s.user.id, "essay");
   refresh();
   return {
     status: "ok",
