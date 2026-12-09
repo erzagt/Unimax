@@ -46,6 +46,11 @@ export function Footer() {
                   </Link>
                 </li>
                 <li>
+                  <Link href="/terms" className="text-[15px] text-canvas/85 hover:text-canvas">
+                    Условия участия
+                  </Link>
+                </li>
+                <li>
                   <Link href="/auth/home" prefetch={false} className="text-sm text-canvas/60 hover:text-canvas">
                     Войти в кабинет
                   </Link>
