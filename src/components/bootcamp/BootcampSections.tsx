@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { bootcamp } from "@content/bootcamp";
 import { site } from "@content/site";
 import { Accordion, Badge, Button, Card, Container, GlassCard, Heading, IconTile, Reveal, Section } from "@/components/ui";
@@ -272,7 +273,10 @@ export function BootcampPrice() {
           <p className="mt-1 text-canvas/75">{price.period}</p>
           <p className="mt-5 text-[15px] text-canvas/90">{price.installments}</p>
           <p className="mt-2 text-sm text-canvas/70">
-            Возврат: <WithPlaceholders text={price.refund} />
+            Возврат: <WithPlaceholders text={price.refund} />.{" "}
+            <Link href="/terms#refund" className="underline underline-offset-4 hover:text-canvas">
+              Подробнее
+            </Link>
           </p>
           <p className="mt-2 text-sm text-canvas/70">{price.note}</p>
           <div className="mt-auto pt-8">
