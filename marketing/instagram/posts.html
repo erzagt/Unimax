@@ -5,7 +5,7 @@
 <title>UniMax — посты Instagram</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@400;500;600&family=Montserrat:wght@600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
 <!--
   Посты UniMax для Instagram (@unimaxprep). Данные постов — posts.js, рендер в PNG — render.cjs.
   Каждый <section class="slide"> — картинка 1080×1350 (4:5). Правила стиля — README.md.
@@ -18,7 +18,7 @@
     --muted: #5c5b57;
     --line: #e3e1db;
     --line-strong: #cbc8c0;
-    --brand: #486bf5;   /* деталь в логотипе */
+    --brand: #3d6bff;   /* деталь в логотипе */
 
     --sat: #ece7ff;   --sat-ink: #5a46c8;
     --essay: #e1edfa; --essay-ink: #2c66a3;
@@ -28,7 +28,6 @@
 
     --serif: "Playfair Display", "Times New Roman", serif;
     --sans: "Inter", system-ui, sans-serif;
-    --logo: "Montserrat", var(--sans);
 
     --m: 88px;
     --r-card: 44px;
@@ -54,8 +53,7 @@
 
   /* шапка и подвал */
   .top { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; flex: none; }
-  .logo { font-family: var(--logo); font-weight: 600; font-size: 36px; letter-spacing: -0.01em; display: inline-flex; align-items: flex-start; line-height: 1; }
-  .logo svg { width: 22px; height: 22px; margin: -5px 0 0 3px; fill: var(--brand); }
+  .logo { height: 40px; width: auto; display: block; }
   .handle { font-size: 24px; font-weight: 500; color: var(--muted); }
   .bottom { position: relative; z-index: 2; margin-top: auto; padding-top: 28px; display: flex; align-items: center; justify-content: space-between; font-size: 24px; color: var(--muted); font-weight: 500; flex: none; }
   .count { display: inline-flex; align-items: center; gap: 14px; font-variant-numeric: tabular-nums; }
@@ -131,13 +129,13 @@
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <!-- та же форма детали, что на сайте (src/lib/puzzle.ts) и в логотипе -->
-    <path id="piece" d="M100 100 L133.1 100 C140.1 100 142.1 94 137.1 88 C131.1 80 138.1 73 148.1 73 C158.1 73 165.1 80 159.1 88 C154.1 94 156.1 100 163.1 100 L200 100 L200 131.8 C200 138.8 206 140.8 212 135.8 C220 129.8 227 136.8 227 146.8 C227 156.8 220 163.8 212 157.8 C206 152.8 200 154.8 200 161.8 L200 200 L167.9 200 C160.9 200 158.9 194 163.9 188 C169.9 180 162.9 173 152.9 173 C142.9 173 135.9 180 141.9 188 C146.9 194 144.9 200 137.9 200 L100 200 L100 165.9 C100 158.9 106 156.9 112 161.9 C120 167.9 127 160.9 127 150.9 C127 140.9 120 133.9 112 139.9 C106 144.9 100 142.9 100 135.9 L100 100 Z" />
+    <!-- деталь из логотипа (src/components/layout/logo-paths.ts) -->
+    <path id="piece" d="M5 17H25V11A11 11 0 0 1 47 11V17H67A5 5 0 0 1 72 22V42H77A11 11 0 0 1 77 64H72V84A5 5 0 0 1 67 89H47V83A11 11 0 0 0 25 83V89H5A5 5 0 0 1 0 84V64H6A11 11 0 0 0 6 42H0V22A5 5 0 0 1 5 17Z" />
   </defs>
 </svg>
 <script src="posts.js"></script>
 <script>
-  const PIECE = (cls = "", style = "") => `<svg class="${cls}" viewBox="70 70 160 160" style="${style}"><use href="#piece" /></svg>`;
+  const PIECE = (cls = "", style = "") => `<svg class="${cls}" viewBox="-4 -4 96 97" style="${style}"><use href="#piece" /></svg>`;
   const title = (t, i, cls = "h2", style = "") => `<h2 class="${cls}" style="${style}">${t}${i ? `<br><em>${i}</em>` : ""}</h2>`;
 
   const R = {
@@ -231,7 +229,7 @@
       el.id = `${post.id}-${n}`;
       if (s.type === "cover") el.style.setProperty("--cover-top", (s.top ?? 150) + "px");
       el.innerHTML = `
-        <div class="top"><span class="logo">UniMax${PIECE()}</span><span class="handle">@unimaxprep</span></div>
+        <div class="top"><img class="logo" src="assets/logo.svg" alt="UniMax" /><span class="handle">@unimaxprep</span></div>
         <div class="main t-${s.type}">${R[s.type](s)}</div>
         <div class="bottom"><span class="count">${PIECE()}${n} / ${String(post.slides.length).padStart(2, "0")}</span>
           <span class="swipe">${last ? (post.last ?? "Сохрани, чтобы не потерять") : "Листай →"}</span></div>`;

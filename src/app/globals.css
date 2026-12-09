@@ -22,6 +22,8 @@
   --color-scrim: rgb(10 10 9 / 0.58); /* затемнение под туром и модальными окнами (одинаковое в обеих темах) */
   --color-line-strong: #cbc8c0; /* рамки кнопок/полей */
   --color-danger: #a8321f; /* ошибки форм — контраст 6.4:1 */
+  --color-brand: #3d6bff; /* деталь пазла в логотипе */
+  --color-logo-piece: var(--color-brand); /* в тёмной теме — цвет текста, как в тёмной версии логотипа */
 
   /* Пастельные акценты направлений — только в маленьких иконках */
   --color-sat: #ece7ff;
@@ -82,6 +84,7 @@
 }
 
 [data-theme="dark"] {
+  --color-logo-piece: currentColor;
   color-scheme: dark;
   --color-canvas: #141413;
   --color-surface: #1d1c1a;

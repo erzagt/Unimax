@@ -34,7 +34,7 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-50 border-b border-transparent bg-canvas/80 backdrop-blur-md supports-[backdrop-filter]:bg-canvas/70">
       <Container className="flex h-18 items-center justify-between gap-4">
-        <Logo />
+        <Logo markClassName="h-4.5 sm:h-5.5" />
 
         <nav aria-label="Основное меню" className="hidden lg:block">
           <ul className="flex items-center gap-1 rounded-full border border-line bg-surface/70 p-1 shadow-soft">
@@ -65,7 +65,7 @@ export function Navbar() {
             </Button>
           )}
           {/* Кнопка заявки видна всегда, в том числе на телефоне */}
-          <Button href={site.cta.href} size="sm" icon={<ArrowUpRight className="size-4" aria-hidden="true" />}>
+          <Button href={site.cta.href} size="sm" icon={<ArrowUpRight className="size-4 max-sm:hidden" aria-hidden="true" />}>
             {site.cta.label}
           </Button>
           <button
