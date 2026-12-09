@@ -7,7 +7,6 @@ import {
   ListChecks,
   ShieldAlert,
   Timer,
-  UserRound,
   Video,
   X,
 } from "lucide-react";
@@ -215,40 +214,46 @@ export function BootcampFormat() {
 // 5. Кто ведёт
 // ---------------------------------------------------------------------------
 export function BootcampFounder() {
-  const { founder } = bootcamp;
+  const { team } = bootcamp;
   return (
-    <Section id="founder" eyebrow="Кто ведёт" title="Буткэмп ведёт" italic="основатель лично.">
-      <Card padding="lg" className="grid gap-8 md:grid-cols-[260px_1fr] md:items-center">
-        <div className="relative mx-auto aspect-[4/5] w-full max-w-[260px] overflow-hidden rounded-[1.5rem] bg-gradient-to-b from-line to-line-strong">
-          {founder.photo ? (
-            <Image
-              src={founder.photo}
-              alt={`${founder.name}, основатель UniMax, на Модели ООН`}
-              fill
-              sizes="260px"
-              className="object-cover object-top"
-            />
-          ) : (
-            <div className="flex size-full flex-col items-center justify-center gap-2 text-muted">
-              <UserRound aria-hidden="true" className="size-12" strokeWidth={1.2} />
-              <mark className="rounded bg-ec px-1 text-xs text-ec-ink">[ВСТАВИТЬ: фото]</mark>
-            </div>
-          )}
-        </div>
-        <div>
-          <h3 className="font-serif text-4xl font-medium text-ink">{founder.name}</h3>
-          <p className="mt-1 text-[15px] text-muted">{founder.role}</p>
-          <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {founder.facts.map((f) => (
-              <div key={f.label} className="rounded-2xl border border-line p-3 sm:p-4">
-                <dt className="text-xs text-muted sm:text-sm">{f.label}</dt>
-                <dd className="mt-1 font-serif text-xl text-ink sm:text-2xl">{f.value}</dd>
+    <Section id="founder" eyebrow={team.eyebrow} title={team.title} italic={team.italic}>
+      <p className="mx-auto -mt-4 mb-10 max-w-2xl text-center text-[16px] leading-relaxed text-muted sm:text-[17px]">{team.intro}</p>
+      <div className="grid gap-6">
+        {team.mentors.map((m) => {
+          const initials = m.name
+            .split(" ")
+            .map((w) => w[0])
+            .join("");
+          return (
+            <Card key={m.name} padding="lg" className="grid gap-8 md:grid-cols-[260px_1fr] md:items-center">
+              <div className="relative mx-auto aspect-[4/5] w-full max-w-[260px] overflow-hidden rounded-[1.5rem] bg-gradient-to-b from-line to-line-strong">
+                {m.photo ? (
+                  <Image src={m.photo} alt={m.photoAlt} fill sizes="260px" className="object-cover object-top" />
+                ) : (
+                  <div className="flex size-full items-center justify-center" role="img" aria-label={m.photoAlt}>
+                    <span aria-hidden="true" className="font-serif text-6xl text-ink/70">
+                      {initials}
+                    </span>
+                  </div>
+                )}
               </div>
-            ))}
-          </dl>
-          <p className="mt-6 max-w-xl text-[15px] leading-relaxed text-ink">{founder.about}</p>
-        </div>
-      </Card>
+              <div>
+                <h3 className="font-serif text-4xl font-medium text-ink">{m.name}</h3>
+                <p className="mt-1 text-[15px] text-muted">{m.role}</p>
+                <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  {m.facts.map((f) => (
+                    <div key={f.label} className="rounded-2xl border border-line p-3 sm:p-4">
+                      <dt className="text-xs text-muted sm:text-sm">{f.label}</dt>
+                      <dd className="mt-1 font-serif text-xl text-ink sm:text-2xl">{f.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <p className="mt-6 max-w-xl text-[15px] leading-relaxed text-ink">{m.about}</p>
+              </div>
+            </Card>
+          );
+        })}
+      </div>
     </Section>
   );
 }
