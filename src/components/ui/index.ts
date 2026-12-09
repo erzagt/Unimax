@@ -4,6 +4,7 @@ export { Card, GlassCard } from "./Card";
 export { Badge, IconTile } from "./Badge";
 export type { Tone } from "./Badge";
 export { Input, Textarea, Select, Checkbox } from "./Field";
+export type { InputProps } from "./Field";
 export type { SelectOption } from "./Field";
 export { Section, Container, Heading } from "./Section";
 export { Accordion } from "./Accordion";

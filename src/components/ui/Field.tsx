@@ -53,20 +53,34 @@ type BaseFieldProps = {
   wrapperClassName?: string;
 };
 
-export type InputProps = BaseFieldProps & Omit<ComponentProps<"input">, "name">;
+export type InputProps = BaseFieldProps &
+  Omit<ComponentProps<"input">, "name"> & {
+    /** Кнопка или иконка внутри поля справа (например, «показать пароль»). */
+    suffix?: ReactNode;
+  };
 
-export function Input({ name, label, hint, error, optional, wrapperClassName, id, className, ...rest }: InputProps) {
+export function Input({ name, label, hint, error, optional, wrapperClassName, id, className, suffix, ...rest }: InputProps) {
   const fieldId = id ?? `field-${name}`;
+  const input = (
+    <input
+      id={fieldId}
+      name={name}
+      aria-invalid={error ? true : undefined}
+      aria-describedby={describedBy(fieldId, hint, error)}
+      className={cn(control, "h-12", suffix && "pr-12", className)}
+      {...rest}
+    />
+  );
   return (
     <FieldShell id={fieldId} label={label} hint={hint} error={error} optional={optional} className={wrapperClassName}>
-      <input
-        id={fieldId}
-        name={name}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy(fieldId, hint, error)}
-        className={cn(control, "h-12", className)}
-        {...rest}
-      />
+      {suffix ? (
+        <div className="relative">
+          {input}
+          <div className="absolute inset-y-0 right-1.5 flex items-center">{suffix}</div>
+        </div>
+      ) : (
+        input
+      )}
     </FieldShell>
   );
 }

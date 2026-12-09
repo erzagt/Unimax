@@ -2,6 +2,8 @@
 
 /* Тёмная тема включается атрибутом <html data-theme="dark"> (кнопка ThemeToggle) */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+/* Свёрнутый сайдбар админки: <html data-sidebar="collapsed"> (AdminSidebar) */
+@custom-variant sidebar-collapsed (&:where([data-sidebar="collapsed"] *));
 
 /*
  * Дизайн-токены UniPath.

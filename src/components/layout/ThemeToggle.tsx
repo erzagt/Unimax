@@ -10,7 +10,10 @@ export const THEME_KEY = "unimax:theme";
  * Ставит тему до первой отрисовки, чтобы не было вспышки светлой страницы.
  * По умолчанию — светлая (фирменный вид); выбор пользователя хранится в localStorage.
  */
-export const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("${THEME_KEY}");if(t==="dark"){document.documentElement.dataset.theme="dark";}}catch(e){}})();`;
+/** Свёрнутый сайдбар админки (тот же скрипт ставит атрибут до отрисовки, чтобы не было прыжка). */
+export const SIDEBAR_KEY = "unimax:sidebar";
+
+export const THEME_SCRIPT = `(function(){try{var d=document.documentElement,t=localStorage.getItem("${THEME_KEY}");if(t==="dark"){d.dataset.theme="dark";}if(localStorage.getItem("${SIDEBAR_KEY}")==="collapsed"){d.dataset.sidebar="collapsed";}}catch(e){}})();`;
 
 /**
  * Кнопка «светлая / тёмная тема». Иконка выбирается через CSS (dark:),

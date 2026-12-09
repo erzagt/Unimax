@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function LoginPage() {
   return (
-    <AuthCard title="Вход в" italic="кабинет." subtitle="Пришлём на почту код и ссылку для входа — пароль не нужен.">
+    <AuthCard title="Вход в" italic="кабинет." subtitle="Войдите по паролю или получите код на почту.">
       <Suspense>
         <AuthFlow key="login" mode="login" />
       </Suspense>

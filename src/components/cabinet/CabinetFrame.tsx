@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { ArrowRight, Lock, LogOut, ShieldAlert } from "lucide-react";
+import { ArrowRight, KeyRound, Lock, LogOut, ShieldAlert } from "lucide-react";
 import { site } from "@content/site";
 import { Badge, Button, Card, Container, Heading, IconTile } from "@/components/ui";
 import { WhatsAppIcon } from "@/components/icons";
@@ -42,6 +42,14 @@ function CabinetHeader({ session, active }: { session: Session; active: CabinetT
         </div>
         <div className="flex items-center gap-2">
           <ThemeToggle />
+          <Link
+            href="/account/password"
+            className="inline-flex size-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-line/60 hover:text-ink focus-visible:outline-2 focus-visible:outline-ink"
+            title="Пароль для входа"
+          >
+            <KeyRound aria-hidden="true" className="size-4" />
+            <span className="sr-only">Пароль для входа</span>
+          </Link>
           <form action="/auth/signout" method="post" className="flex items-center gap-3">
             <span className="hidden text-sm text-muted sm:inline">{session.user.email}</span>
             <Button type="submit" variant="ghost" size="sm" iconLeft={<LogOut className="size-4" aria-hidden="true" />}>

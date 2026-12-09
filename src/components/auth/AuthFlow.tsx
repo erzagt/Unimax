@@ -3,15 +3,18 @@
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { AlertCircle, ArrowLeft, ArrowRight, Loader2, MailCheck, RotateCw } from "lucide-react";
+import { AlertCircle, ArrowLeft, ArrowRight, KeyRound, Loader2, Mail, MailCheck, RotateCw } from "lucide-react";
 import { gradeOptions } from "@content/lead-form";
 import { Button, Checkbox, Input, Select } from "@/components/ui";
 import {
   requestLoginCode,
   requestRegisterCode,
+  signInWithPassword,
   verifyLoginCode,
   type AuthResult,
 } from "@/app/login/actions";
+import { cn } from "@/lib/utils";
+import { PasswordInput } from "./PasswordInput";
 
 type Mode = "login" | "register";
 type Errors = Record<string, string>;
@@ -32,17 +35,20 @@ function Alert({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * Вход и регистрация по email: шаг 1 — данные и отправка письма,
- * шаг 2 — код из письма (или кнопка в письме), повторная отправка, смена email.
+ * Вход и регистрация по email.
+ * Вход: по паролю или по коду из письма (переключатель).
+ * Регистрация: данные + пароль → код из письма подтверждает email → пароль сохраняется.
  */
 export function AuthFlow({ mode }: { mode: Mode }) {
   const params = useSearchParams();
   const next = params.get("next") ?? "";
   const [step, setStep] = useState<"form" | "code">("form");
+  const [method, setMethod] = useState<"password" | "code">(params.get("method") === "code" ? "code" : "password");
   const [values, setValues] = useState({
     email: params.get("email") ?? "",
     fullName: "",
     grade: "",
+    password: "",
     consent: false,
   });
   const [errors, setErrors] = useState<Errors>({});
@@ -92,6 +98,16 @@ export function AuthFlow({ mode }: { mode: Mode }) {
 
   function onSubmitForm(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (mode === "login" && method === "password") {
+      setFormError(null);
+      setNotFound(false);
+      startTransition(async () => {
+        // При успехе действие делает redirect и сюда не возвращается
+        const res = await signInWithPassword({ email: values.email, password: values.password, next });
+        applyResult(res, () => {});
+      });
+      return;
+    }
     send(() => {
       setCode("");
       setStep("code");
@@ -103,7 +119,12 @@ export function AuthFlow({ mode }: { mode: Mode }) {
     setFormError(null);
     startTransition(async () => {
       // При успехе действие делает redirect и сюда не возвращается
-      const res = await verifyLoginCode({ email: values.email, token: code, next });
+      const res = await verifyLoginCode({
+        email: values.email,
+        token: code,
+        next,
+        ...(mode === "register" ? { password: values.password } : {}),
+      });
       if (!res.ok) setFormError(res.error);
     });
   }
@@ -188,8 +209,39 @@ export function AuthFlow({ mode }: { mode: Mode }) {
 
   const set = (key: keyof typeof values) => (v: string | boolean) => setValues((s) => ({ ...s, [key]: v }));
 
+  const passwordLogin = mode === "login" && method === "password";
+
   return (
     <form onSubmit={onSubmitForm} noValidate className="flex flex-col gap-5">
+      {mode === "login" && (
+        <div role="radiogroup" aria-label="Способ входа" className="grid grid-cols-2 gap-1 rounded-full border border-line bg-surface/70 p-1">
+          {(
+            [
+              ["password", "Пароль", KeyRound],
+              ["code", "По коду", Mail],
+            ] as const
+          ).map(([id, label, Icon]) => (
+            <button
+              key={id}
+              type="button"
+              role="radio"
+              aria-checked={method === id}
+              onClick={() => {
+                setMethod(id);
+                setFormError(null);
+                setErrors({});
+              }}
+              className={cn(
+                "inline-flex items-center justify-center gap-2 rounded-full px-3 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
+                method === id ? "bg-ink text-canvas" : "text-ink hover:bg-canvas",
+              )}
+            >
+              <Icon aria-hidden="true" className="size-4" />
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
       {mode === "register" && (
         <>
           <Input
@@ -223,6 +275,21 @@ export function AuthFlow({ mode }: { mode: Mode }) {
         onChange={(e) => set("email")(e.target.value)}
         error={errors.email}
       />
+      {(passwordLogin || mode === "register") && (
+        <PasswordInput
+          name="password"
+          label={mode === "register" ? "Придумайте пароль" : "Пароль"}
+          autoComplete={mode === "register" ? "new-password" : "current-password"}
+          value={values.password}
+          onChange={(e) => set("password")(e.target.value)}
+          error={errors.password}
+          hint={
+            mode === "register"
+              ? "Минимум 8 символов, хотя бы одна буква и одна цифра. Email подтвердим кодом из письма."
+              : undefined
+          }
+        />
+      )}
       {mode === "register" && (
         <Checkbox
           name="consent"
@@ -262,8 +329,33 @@ export function AuthFlow({ mode }: { mode: Mode }) {
           )
         }
       >
-        {pending ? "Отправляем…" : mode === "login" ? "Получить код для входа" : "Зарегистрироваться"}
+        {pending
+          ? passwordLogin
+            ? "Входим…"
+            : "Отправляем…"
+          : passwordLogin
+            ? "Войти"
+            : mode === "login"
+              ? "Получить код для входа"
+              : "Зарегистрироваться"}
       </Button>
+
+      {passwordLogin && (
+        <p className="text-center text-sm text-muted">
+          Забыли пароль или ещё не задавали его?{" "}
+          <button
+            type="button"
+            onClick={() => {
+              setMethod("code");
+              setFormError(null);
+            }}
+            className="font-medium text-ink underline underline-offset-4"
+          >
+            Войти по коду
+          </button>{" "}
+          — потом пароль можно задать в аккаунте.
+        </p>
+      )}
 
       <p className="text-center text-sm text-muted">
         {mode === "login" ? (
