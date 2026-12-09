@@ -14,7 +14,15 @@ export const metadata: Metadata = {
 };
 
 export default function KnownWordsPage() {
-  return <CabinetFrame active="vocab" next="/dashboard/vocab/known" render={(s) => <Known session={s} />} />;
+  return (
+    <CabinetFrame
+      active="vocab"
+      next="/dashboard/vocab/known"
+      needsCabinet
+      lockedTitle="SAT Vocab"
+      render={(s) => <Known session={s} />}
+    />
+  );
 }
 
 async function Known({ session }: { session: Session }) {

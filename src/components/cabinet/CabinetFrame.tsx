@@ -15,7 +15,7 @@ export type CabinetTab = "home" | "course" | "vocab" | "schedule" | "homework" |
 const tabs: { id: CabinetTab; label: string; href: string; locked?: boolean }[] = [
   { id: "home", label: "Главная", href: "/dashboard" },
   { id: "course", label: "Курсы", href: "/dashboard/course", locked: true },
-  { id: "vocab", label: "SAT Vocab", href: "/dashboard/vocab" },
+  { id: "vocab", label: "SAT Vocab", href: "/dashboard/vocab", locked: true },
   { id: "schedule", label: "Расписание", href: "/dashboard/schedule", locked: true },
   { id: "homework", label: "Домашка", href: "/dashboard/homework", locked: true },
   { id: "tests", label: "Пробники", href: "/dashboard/tests" },

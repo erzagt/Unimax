@@ -15,7 +15,15 @@ export const metadata: Metadata = {
 };
 
 export default function VocabPage() {
-  return <CabinetFrame active="vocab" next="/dashboard/vocab" render={(s) => <Vocab session={s} />} />;
+  return (
+    <CabinetFrame
+      active="vocab"
+      next="/dashboard/vocab"
+      needsCabinet
+      lockedTitle="SAT Vocab"
+      render={(s) => <Vocab session={s} />}
+    />
+  );
 }
 
 async function Vocab({ session }: { session: Session }) {
@@ -76,7 +84,7 @@ async function Vocab({ session }: { session: Session }) {
         </Card>
       </div>
 
-      <Flashcards key={deck.day} cards={deck.cards} doneBefore={deck.done} total={deck.total} />
+      <Flashcards key={`${deck.day}:${deck.cards.map((c) => c.key).join(",")}`} cards={deck.cards} doneBefore={deck.done} total={deck.total} />
 
       <p className="text-center text-xs text-muted">
         Всего в словаре {words(VOCAB.length)}. Новые слова дня открываются в полночь по времени Казахстана.

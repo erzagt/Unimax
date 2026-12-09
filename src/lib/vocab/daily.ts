@@ -84,7 +84,12 @@ export async function loadDeck(userId: string, now = new Date()): Promise<Deck> 
           { onConflict: "user_id,word", ignoreDuplicates: true },
         );
       if (error) throw new Error(error.message);
-      rows = await loadProgress(userId);
+      // Не перечитываем таблицу: Next.js в рамках одной отрисовки отдаёт тот же (старый) ответ
+      // на одинаковый запрос. Добавляем только что открытые слова сами.
+      rows = [
+        ...rows,
+        ...fresh.map((word) => ({ word, status: "learning" as const, first_seen: day, last_seen: null, seen_count: 0, known_at: null })),
+      ];
     }
   }
 

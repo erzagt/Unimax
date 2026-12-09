@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { getSession } from "@/lib/auth";
+import { getSession, hasCabinet } from "@/lib/auth";
 import { rateLimit } from "@/lib/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { VOCAB_BY_KEY } from "@/lib/vocab/words";
@@ -22,6 +22,7 @@ export async function markWord(input: unknown): Promise<VocabResult> {
   if (!parsed.success || !VOCAB_BY_KEY.has(parsed.data.word)) return { ok: false, error: "Слово не найдено." };
   const session = await getSession();
   if (!session || session.blocked) return { ok: false, error: "Войдите в аккаунт." };
+  if (!hasCabinet(session)) return { ok: false, error: "Словарь открыт для учеников UniMax." };
   if (!(await rateLimit(`vocab:${session.user.id}`, 400, 60 * 60))) {
     return { ok: false, error: "Слишком много ответов подряд. Передохни немного." };
   }
@@ -60,6 +61,7 @@ export async function unlearnWord(input: unknown): Promise<VocabResult> {
   if (!parsed.success || !VOCAB_BY_KEY.has(parsed.data.word)) return { ok: false, error: "Слово не найдено." };
   const session = await getSession();
   if (!session || session.blocked) return { ok: false, error: "Войдите в аккаунт." };
+  if (!hasCabinet(session)) return { ok: false, error: "Словарь открыт для учеников UniMax." };
   if (!(await rateLimit(`vocab:${session.user.id}`, 400, 60 * 60))) {
     return { ok: false, error: "Слишком много действий подряд." };
   }
