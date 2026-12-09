@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Генератор постов Instagram — не код сайта (браузерный скрипт и Node-рендер).
+    "marketing/**",
   ]),
 ]);
 
