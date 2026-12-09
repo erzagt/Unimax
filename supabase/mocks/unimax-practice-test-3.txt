@@ -1,0 +1,1866 @@
+UniMax Practice Test 3 — оригинальный пробник UniMax (формат цифрового SAT)
+
+# READING AND WRITING
+
+=== BASELINE ===
+
+1.
+In 1987, Wilma Mankiller became the first woman elected principal chief of the Cherokee Nation. In that role, she ______ projects to improve health care, education, and access to clean water in Cherokee communities.
+
+Which choice completes the text with the most logical and precise word or phrase?
+A) postponed
+B) opposed
+C) championed
+D) ignored
+Answer: C
+Explanation: Речь о проектах, которые улучшали жизнь общин, — она их продвигала и отстаивала (championed). Остальные глаголы противоречат смыслу.
+Skill: words
+Difficulty: easy
+
+2.
+Some deep-sea fish produce their own light, a trait called bioluminescence. The anglerfish, for example, uses a glowing lure on its head to ______ smaller fish in the darkness far below the surface.
+
+Which choice completes the text with the most logical and precise word or phrase?
+A) attract
+B) resemble
+C) avoid
+D) release
+Answer: A
+Explanation: Приманка («lure») нужна, чтобы привлекать добычу — attract. «Avoid» — обратный смысл, «resemble» и «release» не подходят к приманке.
+Skill: words
+Difficulty: easy
+
+3.
+Although the Wright brothers are remembered for their 1903 flight, their success was hardly ______: it followed years of careful experiments with kites, gliders, and a homemade wind tunnel.
+
+Which choice completes the text with the most logical and precise word or phrase?
+A) sudden
+B) famous
+C) brief
+D) measurable
+Answer: A
+Explanation: После двоеточия — годы экспериментов, то есть успех был не внезапным (sudden). «Famous» противоречит первой части предложения, «brief» и «measurable» не связаны с объяснением.
+Skill: words
+Difficulty: medium
+
+4.
+The architect wanted the library's main reading room to feel ______, so she designed tall windows on three sides that fill the space with natural light throughout the day.
+
+Which choice completes the text with the most logical and precise word or phrase?
+A) noisy
+B) cramped
+C) dim
+D) luminous
+Answer: D
+Explanation: Высокие окна, комната полна света — luminous (светлый, залитый светом). «Dim» — тусклый, обратное значение.
+Skill: words
+Difficulty: medium
+
+5.
+Critics praised the documentary for its ______ approach: rather than telling viewers what to think about the land dispute, it presented the perspectives of all sides and let the evidence speak for itself.
+
+Which choice completes the text with the most logical and precise word or phrase?
+A) sensational
+B) evenhanded
+C) superficial
+D) polemical
+Answer: B
+Explanation: Фильм показывает все стороны и не навязывает мнение — это беспристрастность (evenhanded). «Polemical» — полемичный, однобокий, противоположность.
+Skill: words
+Difficulty: hard
+
+6.
+Bamboo is technically a grass, yet some species can grow nearly a meter in a single day. Because it is both strong and quick to replace, bamboo has long been a popular building material in parts of Asia, where it is used for scaffolding even on tall buildings.
+
+Which choice best states the main purpose of the text?
+A) To compare bamboo with other types of grass
+B) To argue that bamboo should replace steel in all buildings
+C) To describe a plant's characteristics and explain why it is useful in construction
+D) To explain how bamboo scaffolding is assembled
+Answer: C
+Explanation: Текст называет свойства бамбука (быстрый рост, прочность) и объясняет, почему его используют в строительстве. Призыва заменить сталь, сравнения с другими травами и инструкции по сборке нет.
+Skill: structure
+Difficulty: easy
+
+7.
+Scientists once assumed that the deep ocean floor, far beyond the reach of sunlight, could support very little life. In 1977, however, researchers exploring near the Galápagos Islands discovered hydrothermal vents surrounded by giant tube worms, clams, and other animals. These communities depend not on sunlight but on bacteria that draw energy from chemicals in the hot water flowing from the vents.
+
+Which choice best describes the overall structure of the text?
+A) It describes a problem and then proposes several possible solutions.
+B) It describes an assumption, presents a discovery that contradicted it, and explains how the discovered life is sustained.
+C) It compares two theories about how hydrothermal vents form.
+D) It explains how sunlight reaches the deep ocean floor.
+Answer: B
+Explanation: Предположение → «however» и открытие 1977 года → объяснение, за счёт чего живут сообщества (бактерии и химическая энергия). D противоречит тексту: свет туда не доходит.
+Skill: structure
+Difficulty: medium
+
+8.
+Text 1
+In a 2014 study, psychologists found that students who took notes by hand during lectures performed better on conceptual questions afterward than students who typed notes on laptops. The researchers suggested that writing by hand forces students to summarize ideas in their own words rather than copying lectures word for word.
+
+Text 2
+Later attempts to repeat the 2014 study produced mixed results. In several replications, the advantage of handwritten notes was smaller than originally reported or did not appear at all.
+
+Based on the texts, how would the authors of the replications in Text 2 most likely respond to the findings in Text 1?
+A) By claiming that students should not take notes during lectures
+B) By arguing that typing notes leads to much better test performance than writing by hand
+C) By agreeing that handwritten notes always produce better results
+D) By suggesting that the advantage reported in Text 1 may be less reliable than it first appeared
+Answer: D
+Explanation: Повторные исследования дали «mixed results»: эффект меньше или его нет. Значит, вывод Text 1 не так надёжен. Утверждать, что набор на ноутбуке лучше (B), они не стали бы, C противоречит их данным, A в тексте не обсуждается.
+Skill: cross-text
+Difficulty: medium
+
+9.
+The following text is from a short story. Inés is about to speak at a town council meeting.
+
+Inés had rehearsed her speech about the closed library a dozen times, polishing every sentence until it shone. But when the council president called her name and she stood, she found that her notes had slipped beneath her chair. For a moment she considered crawling after them. Instead she simply told the council what the library had meant to her as a girl—the smell of the old paper, the librarian who saved new books for her—and when she sat down, the room was quiet in a way she had not expected.
+
+Which choice best states the main idea of the text?
+A) Inés convinces the council to reopen the library immediately.
+B) Inés is too nervous to speak, so she leaves the meeting.
+C) Without her prepared speech, Inés speaks simply and personally, and her words have a strong effect.
+D) Inés regrets not rehearsing her speech more carefully.
+Answer: C
+Explanation: Записи упали, она говорит просто и от себя, и зал затихает — её слова подействовали. Она не уходит, текст не говорит о решении совета, и она много репетировала.
+Skill: central-idea
+Difficulty: easy
+
+10.
+The Svalbard Global Seed Vault, built into a mountain on a Norwegian island in the Arctic, stores duplicate samples of seeds from gene banks around the world, protecting them from loss due to war or natural disasters. The site was chosen partly because the surrounding permafrost would help keep the seeds frozen even if the vault's cooling systems were to fail.
+
+According to the text, why was the vault's location chosen?
+A) The mountain contains rare plants that scientists wanted to study.
+B) The island is close to most of the world's gene banks.
+C) The permafrost would help keep the seeds frozen if the cooling systems failed.
+D) The location allows seeds to be planted directly outside the vault.
+Answer: C
+Explanation: Текст прямо говорит: вечная мерзлота сохранит семена замороженными, даже если откажет охлаждение. Остальные причины не упоминаются.
+Skill: central-idea
+Difficulty: easy
+
+11.
+Researchers wanted to test whether Asian elephants can recognize themselves in a mirror. They placed a large mirror in an elephant enclosure and painted a white mark on one elephant's forehead—a spot the elephant could see only in the mirror. They also painted a second mark with clear paint, which looked and felt the same but could not be seen.
+
+Which finding, if true, would most directly support the claim that the elephant recognized itself in the mirror?
+A) The elephant spent more time near the mirror than near other objects in the enclosure.
+B) After looking in the mirror, the elephant repeatedly touched the white mark with its trunk but did not touch the clear mark.
+C) Other elephants in the enclosure ignored the mirror entirely.
+D) The elephant touched both marks equally often before the mirror was installed.
+Answer: B
+Explanation: Если слон трогает только видимую метку и только после взгляда в зеркало, значит, он понимает, что видит себя. Прозрачная метка исключает реакцию на ощущение краски. Просто интерес к зеркалу (A) ничего не доказывает.
+Skill: evidence-text
+Difficulty: medium
+
+12.
+In Walt Whitman's 1865 poem "O Captain! My Captain!," the speaker contrasts the public's celebration with his own private sorrow.
+
+Which quotation from the poem most effectively illustrates the claim?
+A) "Exult O shores, and ring O bells! / But I with mournful tread, / Walk the deck my Captain lies,"
+B) "The port is near, the bells I hear, the people all exulting,"
+C) "O Captain! my Captain! our fearful trip is done, / The ship has weather'd every rack, the prize we sought is won,"
+D) "Fallen cold and dead."
+Answer: A
+Explanation: Нужен контраст: ликование толпы («Exult O shores, and ring O bells!») и скорбь самого героя («But I with mournful tread»). Он есть только в A. B — только праздник, D — только горе, C — о завершённом плавании.
+Skill: evidence-text
+Difficulty: medium
+
+13.
+Table: Residents who use public transit at least once a week, by distance from home to the nearest station
+| Distance to nearest station | Percent who use transit weekly |
+| Less than 0.5 km | 64 |
+| 0.5 to 1 km | 41 |
+| 1 to 2 km | 23 |
+| More than 2 km | 9 |
+
+City planners surveyed residents about their travel habits. The planners concluded that people who live closer to a transit station are more likely to use public transit regularly. The data support this conclusion: ______
+
+Which choice most effectively uses data from the table to complete the statement?
+A) residents living 1 to 2 km from a station used transit more often than those living 0.5 to 1 km away.
+B) 41 percent of residents living 0.5 to 1 km from a station used transit weekly.
+C) fewer than half of all residents surveyed used transit weekly.
+D) 64 percent of residents living less than 0.5 km from a station used transit weekly, compared with only 9 percent of those living more than 2 km away.
+Answer: D
+Explanation: Чтобы показать зависимость от расстояния, нужно сравнить близких и далёких: 64% против 9%. B — одна группа без сравнения, C в таблице не показано, A неверно (23 < 41).
+Skill: evidence-data
+Difficulty: medium
+
+14.
+Many bird species that nest on open ground lay eggs speckled with brown and gray, while species that nest in enclosed holes in trees, where eggs are hidden from view, often lay plain white eggs. This pattern suggests that speckled coloring may ______
+
+Which choice most logically completes the text?
+A) attract predators away from the nest.
+B) make eggs stronger and less likely to crack.
+C) help camouflage eggs from predators in exposed nests.
+D) be the result of the bird's diet rather than its nesting habits.
+Answer: C
+Explanation: Пёстрые яйца — у птиц с открытыми гнёздами, где яйца видны, белые — у тех, чьи яйца спрятаны. Логичный вывод: окраска маскирует. Прочность и рацион текст не обсуждает, A противоречит смыслу.
+Skill: inference
+Difficulty: medium
+
+15.
+In the 1840s, physician Ignaz Semmelweis noticed that women giving birth in a Vienna hospital ward staffed by doctors died of fever far more often than women in a ward staffed by midwives. The doctors, unlike the midwives, often came directly from performing autopsies. When Semmelweis required the doctors to wash their hands in a chlorine solution before examining patients, death rates in their ward fell sharply. These results suggest that ______
+
+Which choice most logically completes the text?
+A) chlorine solution has no effect on the spread of disease.
+B) midwives were more skilled at delivering babies than doctors were.
+C) something carried on the doctors' hands from the autopsies was likely causing the fevers.
+D) the fevers were caused by the design of the doctors' ward.
+Answer: C
+Explanation: Отличие врачей — вскрытия; после мытья рук смертность упала. Значит, причина переносилась на руках. B и D не объясняют, почему помогло мытьё, A противоречит результату.
+Skill: inference
+Difficulty: hard
+
+16.
+The Amazon River carries more water than any other river in the ______ its mouth, it releases more than 200,000 cubic meters of water into the Atlantic Ocean every second.
+
+Which choice completes the text so that it conforms to the conventions of Standard English?
+A) world, at
+B) world. At
+C) world at
+D) world; and at
+Answer: B
+Explanation: Это два самостоятельных предложения — нужна точка. Запятая даёт comma splice, без знака непонятно, к чему относится «at its mouth», «; and» — лишний союз.
+Skill: boundaries
+Difficulty: easy
+
+17.
+Neither of the proposals submitted to the committee ______ enough support to be approved at the first meeting.
+
+Which choice completes the text so that it conforms to the conventions of Standard English?
+A) have received
+B) has received
+C) are receiving
+D) were receiving
+Answer: B
+Explanation: «Neither» (ни одно из двух) — единственное число, нужен has. «Proposals» — внутри «of the proposals».
+Skill: form
+Difficulty: medium
+
+18.
+The museum's archive contains more than 5,000 historical ______ only a small fraction of them are on display at any given time.
+
+Which choice completes the text so that it conforms to the conventions of Standard English?
+A) photographs but,
+B) photographs but
+C) photographs,
+D) photographs, but
+Answer: D
+Explanation: Два самостоятельных предложения соединяются запятой с союзом. Без запятой (B) или только с запятой (C) — ошибка, а запятая после «but» (A) не нужна.
+Skill: boundaries
+Difficulty: easy
+
+19.
+When Mount Vesuvius erupted in 79 CE, it ______ the Roman city of Pompeii under several meters of volcanic ash and stone.
+
+Which choice completes the text so that it conforms to the conventions of Standard English?
+A) buried
+B) buries
+C) will bury
+D) has buried
+Answer: A
+Explanation: Событие 79 года нашей эры, глагол «erupted» в прошедшем — нужен buried.
+Skill: form
+Difficulty: easy
+
+20.
+The two researchers presented ______ findings on coral reef recovery at an international conference in Lisbon.
+
+Which choice completes the text so that it conforms to the conventions of Standard English?
+A) its
+B) there
+C) they're
+D) their
+Answer: D
+Explanation: Притяжательное местоимение для «researchers» (множественное число) — their. «There» и «they're» — другие слова, «its» — единственное число.
+Skill: form
+Difficulty: easy
+
+21.
+The poet Gwendolyn ______ in 1950 became the first Black author to win the Pulitzer Prize, wrote vividly about everyday life in Chicago.
+
+Which choice completes the text so that it conforms to the conventions of Standard English?
+A) Brooks who
+B) Brooks, who
+C) Brooks; who
+D) Brooks: who
+Answer: B
+Explanation: «Who in 1950 became…» — дополнительная информация, которая закрывается запятой перед «wrote». Значит, и открыться она должна запятой.
+Skill: boundaries
+Difficulty: medium
+
+22.
+The number of students applying to the summer engineering program ______ every year since the program was founded in 2015.
+
+Which choice completes the text so that it conforms to the conventions of Standard English?
+A) has increased
+B) have increased
+C) are increasing
+D) were increasing
+Answer: A
+Explanation: Подлежащее — «the number» (число), единственное. «Since … 2015» требует Present Perfect: has increased. Ловушка — согласовать с «students».
+Skill: form
+Difficulty: hard
+
+23.
+Octopuses can change both the color and the texture of their skin in a fraction of a second. ______ they can blend in with rocks, coral, or sand almost instantly.
+
+Which choice completes the text with the most logical transition?
+A) Nevertheless,
+B) In contrast,
+C) As a result,
+D) Previously,
+Answer: C
+Explanation: Быстрая смена цвета и текстуры — причина, мгновенная маскировка — следствие. Нужно «As a result».
+Skill: transitions
+Difficulty: easy
+
+24.
+The first email between two computers was sent in 1971 by engineer Ray Tomlinson, who chose the @ symbol to separate a user's name from the name of the computer. ______ the symbol had been used mainly in accounting and commerce, to indicate prices "at" a certain rate.
+
+Which choice completes the text with the most logical transition?
+A) Before then,
+B) As a result,
+C) In other words,
+D) Similarly,
+Answer: A
+Explanation: Второе предложение рассказывает, как символ использовали до 1971 года, — нужна временная связка Before then. Следствия или пересказа здесь нет.
+Skill: transitions
+Difficulty: medium
+
+25.
+While researching a topic, a student has taken the following notes:
+• Valentina Tereshkova is a Soviet cosmonaut.
+• On June 16, 1963, she became the first woman to travel to space.
+• Her spacecraft was called Vostok 6.
+• During the mission, she orbited Earth 48 times.
+• The flight lasted nearly three days.
+
+The student wants to emphasize the length of Tereshkova's mission. Which choice most effectively uses relevant information from the notes to accomplish this goal?
+A) During her flight aboard Vostok 6, Valentina Tereshkova orbited Earth 48 times over nearly three days.
+B) Tereshkova's spacecraft was called Vostok 6.
+C) On June 16, 1963, Valentina Tereshkova became the first woman to travel to space.
+D) Valentina Tereshkova is a Soviet cosmonaut.
+Answer: A
+Explanation: Длительность миссии показывают 48 витков и почти три дня. Это только A. C — главный факт о Терешковой, но не о продолжительности полёта.
+Skill: synthesis
+Difficulty: easy
+
+26.
+While researching a topic, a student has taken the following notes:
+• Alligators and crocodiles are both large reptiles.
+• Alligators have wide, U-shaped snouts.
+• Crocodiles have narrower, V-shaped snouts.
+• Alligators live mainly in freshwater.
+• Many crocodiles can live in salt water.
+
+The student wants to explain how to tell alligators and crocodiles apart by their appearance. Which choice most effectively uses relevant information from the notes to accomplish this goal?
+A) Alligators and crocodiles are both large reptiles.
+B) Alligators can be recognized by their wide, U-shaped snouts, while crocodiles have narrower, V-shaped snouts.
+C) Alligators live mainly in freshwater, while many crocodiles can live in salt water.
+D) Many crocodiles can live in salt water.
+Answer: B
+Explanation: Цель — отличить по внешнему виду, то есть по форме морды. Это B. C и D говорят о местах обитания, а не о внешности, A — о сходстве.
+Skill: synthesis
+Difficulty: medium
+
+27.
+While researching a topic, a student has taken the following notes:
+• In the 1960s and 1970s, psychologist Walter Mischel offered young children a choice: one marshmallow now, or two if they waited about 15 minutes.
+• Follow-up studies found that children who waited longer tended to have higher test scores as teenagers.
+• A 2018 study repeated the experiment with a larger and more diverse group of children.
+• It found that the link between waiting and later achievement was much weaker once family background was taken into account.
+
+The student wants to present the 2018 study's finding while acknowledging the earlier research. Which choice most effectively uses relevant information from the notes to accomplish this goal?
+A) In the 1960s and 1970s, Walter Mischel offered children one marshmallow now or two if they waited.
+B) Children who waited longer for a second marshmallow tended to have higher test scores as teenagers.
+C) A 2018 study repeated Walter Mischel's experiment with a larger and more diverse group of children.
+D) Although early follow-ups of Walter Mischel's marshmallow experiments linked children's ability to wait with later achievement, a 2018 study found that this link was much weaker once family background was considered.
+Answer: D
+Explanation: Нужно и упомянуть ранние исследования, и изложить вывод 2018 года. D делает и то и другое. A и B — только ранние данные, C описывает метод 2018 года без результата.
+Skill: synthesis
+Difficulty: hard
+=== EASY ===
+
+1.
+The hiking trail around the lake is so ______ that even young children can walk the whole loop without getting tired.
+
+Which choice completes the text with the most logical and precise word or phrase?
+A) steep
+B) gentle
+C) dangerous
+D) crowded
+Answer: B
+Explanation: Тропу легко пройти даже маленьким детям — значит, она пологая и лёгкая (gentle). «Steep» и «dangerous» противоречат этому.
+Skill: words
+Difficulty: easy
+
+2.
+Hummingbirds must eat many times a day because they ______ energy so quickly; during flight, their hearts can beat more than 1,000 times per minute.
+
+Which choice completes the text with the most logical and precise word or phrase?
+A) borrow
+B) save
+C) hide
+D) burn
+Answer: D
+Explanation: Им приходится часто есть, потому что они быстро тратят энергию — burn. «Save» означает обратное.
+Skill: words
+Difficulty: easy
+
+3.
+The scientist was ______ about her results: before announcing them, she repeated the experiment three times to make sure they were correct.
+
+Which choice completes the text with the most logical and precise word or phrase?
+A) secretive
+B) careless
+C) careful
+D) angry
+Answer: C
+Explanation: Трижды повторить опыт перед объявлением — признак тщательности (careful). «Careless» — обратное.
+Skill: words
+Difficulty: easy
+
+4.
+In 1939, singer Marian Anderson gave an outdoor concert at the Lincoln Memorial in Washington, D.C., for a crowd of about 75,000 people. The performance became a ______ moment in the history of the civil rights movement in the United States.
+
+Which choice completes the text with the most logical and precise word or phrase?
+A) private
+B) forgettable
+C) landmark
+D) minor
+Answer: C
+Explanation: Концерт для 75 000 человек, вошедший в историю движения за гражданские права, — знаковое событие (landmark). «Private» и «minor» противоречат масштабу.
+Skill: words
+Difficulty: easy
+
+5.
+A city's new recycling program proved highly ______: within a year, the amount of trash the city sent to landfills dropped by nearly a third.
+
+Which choice completes the text with the most logical and precise word or phrase?
+A) effective
+B) unpopular
+C) expensive
+D) confusing
+Answer: A
+Explanation: Мусора на свалках стало на треть меньше — программа работает (effective). Остальные слова не подтверждаются фактом после двоеточия.
+Skill: words
+Difficulty: medium
+
+6.
+The Eiffel Tower was built for the 1889 World's Fair in Paris and was originally meant to stand for only 20 years. It was saved from being taken down in part because it proved useful as a tall antenna for sending radio signals.
+
+Which choice best states the main purpose of the text?
+A) To explain how a famous structure came to remain standing
+B) To describe the events of the 1889 World's Fair
+C) To argue that all old buildings should be preserved
+D) To explain how radio signals travel
+Answer: A
+Explanation: Текст рассказывает, почему башню, построенную на 20 лет, не разобрали: она пригодилась как радиоантенна. Выставка, сохранение всех зданий и устройство радио — не главное.
+Skill: structure
+Difficulty: easy
+
+7.
+Sunflowers are known for turning to follow the Sun. <u>Young sunflowers face east in the morning, turn slowly west as the day goes on, and then swing back to face east overnight.</u> Once sunflowers mature, however, they stop moving and face east permanently.
+
+Which choice best describes the function of the underlined sentence in the text as a whole?
+A) It explains why mature sunflowers stop moving.
+B) It describes in detail the behavior mentioned in the first sentence.
+C) It compares sunflowers with other kinds of flowers.
+D) It questions whether sunflowers really follow the Sun.
+Answer: B
+Explanation: Первое предложение — общая мысль (подсолнухи следят за Солнцем), подчёркнутое подробно описывает, как именно. Почему взрослые растения перестают двигаться, текст не объясняет.
+Skill: structure
+Difficulty: easy
+
+8.
+Text 1
+Many parents and teachers believe that homework in elementary school helps young students learn and builds good study habits.
+
+Text 2
+Researchers who reviewed dozens of studies found that, for elementary school students, the amount of homework had little connection to academic achievement. For high school students, by contrast, the connection was much stronger.
+
+Based on the texts, how would the researchers in Text 2 most likely respond to the belief described in Text 1?
+A) By noting that homework may have little effect on the achievement of young students
+B) By agreeing that homework greatly improves achievement at every age
+C) By arguing that high school students should not have homework
+D) By claiming that elementary school students do not complete their homework
+Answer: A
+Explanation: Обзор показал: у младших школьников связи домашки с успеваемостью почти нет. Значит, убеждение из Text 1 не подтверждается для младших. B противоречит Text 2, а C и D в нём не говорятся.
+Skill: cross-text
+Difficulty: easy
+
+9.
+The following text is from a short story. Priya is waiting for a train.
+
+Priya checked the departure board again, though it had not changed in twenty minutes. When the announcement came that her train would be delayed another hour, she sighed and dropped onto a bench. Then she remembered the novel in her bag, the one she had been meaning to finish for months. She opened it. By the time the train finally pulled in, she was on the last chapter and almost sorry to have to stop.
+
+Which choice best states the main idea of the text?
+A) Priya turns an annoying delay into an unexpectedly enjoyable opportunity.
+B) Priya is angry that the train company did not warn her about the delay.
+C) Priya decides to cancel her trip.
+D) Priya dislikes the novel she has been reading.
+Answer: A
+Explanation: Сначала задержка раздражает, но потом Прия читает книгу и даже жалеет, что пришлось остановиться. Злости на компанию, отмены поездки и неприязни к книге в тексте нет.
+Skill: central-idea
+Difficulty: easy
+
+10.
+Honeybees build their combs from wax that they produce from special glands on their abdomens. The six-sided cells of a comb are used for storing honey and pollen and for raising young bees.
+
+According to the text, what are the cells of a honeycomb used for?
+A) Communicating the location of flowers
+B) Producing wax for building new combs
+C) Protecting the hive from rain
+D) Storing honey and pollen and raising young bees
+Answer: D
+Explanation: Ответ прямо в тексте: «used for storing honey and pollen and for raising young bees». Воск выделяют железы пчёл, а не ячейки.
+Skill: central-idea
+Difficulty: easy
+
+11.
+A student hypothesized that bean seeds sprout faster in warm soil than in cool soil.
+
+Which finding, if true, would most directly support the student's hypothesis?
+A) Some seeds did not sprout at all.
+B) Seeds planted in warm soil grew into plants with larger leaves.
+C) Seeds planted in soil kept at 25°C sprouted in an average of 5 days, while identical seeds in soil kept at 15°C took an average of 9 days.
+D) Seeds sprouted faster when they were watered every day.
+Answer: C
+Explanation: Гипотеза о скорости прорастания в тёплой и прохладной почве. C сравнивает именно это: 5 дней против 9. B — о размере листьев, D — о поливе, а не о температуре.
+Skill: evidence-text
+Difficulty: easy
+
+12.
+In Emily Dickinson's poem "I'm Nobody! Who are you?," the speaker suggests that being famous is unappealing.
+
+Which quotation from the poem most effectively illustrates the claim?
+A) "How dreary – to be – Somebody! / How public – like a Frog –"
+B) "Are you – Nobody – too?"
+C) "Then there's a pair of us!"
+D) "I'm Nobody! Who are you?"
+Answer: A
+Explanation: «Somebody» — знаменитость, и быть ею «dreary» (скучно, тоскливо) и «public», как лягушка, квакающая на весь пруд. Это и есть мысль, что слава непривлекательна. Остальные строки — знакомство двух «Nobody».
+Skill: evidence-text
+Difficulty: medium
+
+13.
+Table: Average monthly library visits before and after extended weekend hours
+| Day type | Before | After |
+| Weekdays | 1,200 | 1,250 |
+| Weekends | 600 | 1,100 |
+
+A public library began staying open later on Saturdays and Sundays. The librarian claims that the extended weekend hours led to a large increase in weekend visits. The data support this claim: ______
+
+Which choice most effectively uses data from the table to complete the statement?
+A) weekday visits increased from 1,200 to 1,250 per month.
+B) weekday visits were higher than weekend visits both before and after the change.
+C) weekend visits rose from 600 to 1,100 per month, while weekday visits changed very little.
+D) the library had about 1,800 visits per month before the change.
+Answer: C
+Explanation: Выходные визиты почти удвоились, а будние почти не изменились — значит, рост связан именно с продлением часов в выходные. B и D не говорят об изменении в выходные, A — о буднях.
+Skill: evidence-data
+Difficulty: medium
+
+14.
+Lightning heats the air around it so quickly that the air expands violently, producing the sound we call thunder. Because light travels much faster than sound does, ______
+
+Which choice most logically completes the text?
+A) thunder can be heard before the lightning is seen.
+B) people usually see a flash of lightning before they hear the thunder it produces.
+C) lightning never occurs without thunder.
+D) thunder is louder during the day than at night.
+Answer: B
+Explanation: Свет быстрее звука, поэтому вспышка доходит до нас раньше грома. A — обратное, C и D не следуют из скорости света.
+Skill: inference
+Difficulty: easy
+
+15.
+Camels can go many days without drinking. When they find water, they can drink more than 100 liters in just a few minutes. Their humps, however, store fat rather than water. A camel with a large, firm hump is therefore most likely ______
+
+Which choice most logically completes the text?
+A) unable to travel long distances.
+B) carrying a large supply of water in its hump.
+C) about to drink more than 100 liters of water.
+D) well supplied with stored energy, though not necessarily with water.
+Answer: D
+Explanation: Горб хранит жир (запас энергии), а не воду. Большой горб значит много энергии, но не воды. B — распространённое заблуждение, которое текст опровергает.
+Skill: inference
+Difficulty: medium
+
+16.
+My older brother plays the ______ my younger sister plays the violin.
+
+Which choice completes the text so that it conforms to the conventions of Standard English?
+A) cello,
+B) cello;
+C) cello
+D) cello and
+Answer: B
+Explanation: Два полных предложения разделяет точка с запятой. Запятая без союза — comma splice.
+Skill: boundaries
+Difficulty: easy
+
+17.
+The flowers in the school garden ______ blooming earlier than usual this year because of the warm spring weather.
+
+Which choice completes the text so that it conforms to the conventions of Standard English?
+A) has been
+B) is
+C) was
+D) are
+Answer: D
+Explanation: Подлежащее — «flowers» (множественное), «garden» стоит внутри «in the school garden».
+Skill: form
+Difficulty: easy
+
+18.
+For the camping trip, we packed a ______ a flashlight, and extra batteries.
+
+Which choice completes the text so that it conforms to the conventions of Standard English?
+A) tent,
+B) tent;
+C) tent:
+D) tent
+Answer: A
+Explanation: Это список из трёх предметов, его элементы разделяются запятыми.
+Skill: boundaries
+Difficulty: easy
+
+19.
+Yesterday, the students ______ a documentary about the history of the Olympic Games.
+
+Which choice completes the text so that it conforms to the conventions of Standard English?
+A) watched
+B) watch
+C) will watch
+D) watching
+Answer: A
+Explanation: «Yesterday» — прошлое, нужен Past Simple: watched.
+Skill: form
+Difficulty: easy
+
+20.
+The puppy wagged ______ tail excitedly when its owner came through the door.
+
+Which choice completes the text so that it conforms to the conventions of Standard English?
+A) their
+B) it's
+C) its
+D) its'
+Answer: C
+Explanation: Притяжательное местоимение для «puppy» — its. «It's» = «it is».
+Skill: form
+Difficulty: easy
+
+21.
+The Nile, which flows through eleven ______ is often described as the longest river in the world.
+
+Which choice completes the text so that it conforms to the conventions of Standard English?
+A) countries;
+B) countries
+C) countries,
+D) countries:
+Answer: C
+Explanation: Вставка «which flows through eleven countries» открылась запятой и должна закрыться запятой перед «is».
+Skill: boundaries
+Difficulty: medium
+
+22.
+Of all the books I read last summer, this one was the ______.
+
+Which choice completes the text so that it conforms to the conventions of Standard English?
+A) better
+B) best
+C) most good
+D) goodest
+Answer: B
+Explanation: Сравнение со всеми книгами — превосходная степень от «good»: best.
+Skill: form
+Difficulty: easy
+
+23.
+Elephants have an extraordinary sense of smell. ______ some researchers believe that elephants can detect sources of water from several kilometers away.
+
+Which choice completes the text with the most logical transition?
+A) Instead,
+B) However,
+C) In fact,
+D) Meanwhile,
+Answer: C
+Explanation: Второе предложение усиливает первое конкретным примером остроты обоняния: In fact. Противопоставления нет.
+Skill: transitions
+Difficulty: easy
+
+24.
+To make the dough, first mix the flour and the salt in a large bowl. ______ add the water slowly while stirring until the dough comes together.
+
+Which choice completes the text with the most logical transition?
+A) In contrast,
+B) However,
+C) For example,
+D) Next,
+Answer: D
+Explanation: Это инструкция по шагам: сначала одно, затем другое — Next.
+Skill: transitions
+Difficulty: easy
+
+25.
+While researching a topic, a student has taken the following notes:
+• Louis Braille was born in France in 1809.
+• He lost his sight in an accident as a young child.
+• In 1824, at age 15, he created a system of reading and writing using patterns of raised dots.
+• Today, braille is used by blind and visually impaired people around the world.
+
+The student wants to emphasize how young Braille was when he created his system. Which choice most effectively uses relevant information from the notes to accomplish this goal?
+A) Louis Braille was born in France in 1809.
+B) Louis Braille was only 15 years old when he created his system of reading and writing using raised dots.
+C) Braille is used by blind and visually impaired people around the world.
+D) Louis Braille lost his sight in an accident as a young child.
+Answer: B
+Explanation: Цель — подчеркнуть возраст, когда он создал систему. Только B говорит «only 15». D — о возрасте, когда он потерял зрение, а не о создании системы.
+Skill: synthesis
+Difficulty: easy
+
+26.
+While researching a topic, a student has taken the following notes:
+• Mount Everest, on the border of Nepal and China, is 8,849 meters tall.
+• K2, on the border of Pakistan and China, is 8,611 meters tall.
+• Everest was first climbed in 1953.
+• K2 was first climbed in 1954.
+• K2 is widely considered more difficult to climb than Everest.
+
+The student wants to emphasize a similarity between the two mountains. Which choice most effectively uses relevant information from the notes to accomplish this goal?
+A) Mount Everest is 8,849 meters tall, while K2 is 8,611 meters tall.
+B) K2 is widely considered more difficult to climb than Everest.
+C) Mount Everest lies on the border of Nepal and China.
+D) Both Mount Everest and K2 were first climbed in the 1950s: Everest in 1953 and K2 in 1954.
+Answer: D
+Explanation: Сходство — первые восхождения в 1950-х. A и B подчёркивают различия, C говорит только об Эвересте.
+Skill: synthesis
+Difficulty: easy
+
+27.
+While researching a topic, a student has taken the following notes:
+• The Panama Canal opened in 1914.
+• It connects the Atlantic and Pacific Oceans across the Isthmus of Panama.
+• Before the canal, ships traveling between the two oceans had to sail around the southern tip of South America.
+• The canal shortened the sea voyage from New York to San Francisco by about 13,000 kilometers.
+
+The student wants to explain why the Panama Canal was important for shipping. Which choice most effectively uses relevant information from the notes to accomplish this goal?
+A) The Panama Canal opened in 1914.
+B) By connecting the Atlantic and Pacific Oceans, the Panama Canal allowed ships to avoid sailing around South America, shortening some voyages by thousands of kilometers.
+C) The Panama Canal crosses the Isthmus of Panama.
+D) Ships once sailed around the southern tip of South America.
+Answer: B
+Explanation: Важность канала — в сокращении пути: корабли больше не огибают Южную Америку. Это объясняет только B. Остальные варианты — отдельные факты без вывода.
+Skill: synthesis
+Difficulty: medium
+=== HARD ===
+
+1.
+Although the agreement was hailed as a diplomatic breakthrough, its provisions were largely ______: they expressed goals that all parties shared but included no mechanism for enforcing them.
+
+Which choice completes the text with the most logical and precise word or phrase?
+A) technical
+B) binding
+C) punitive
+D) aspirational
+Answer: D
+Explanation: Положения выражают цели, но не обеспечены механизмом исполнения — это благие намерения, aspirational. «Binding» (обязывающие) — прямо противоположно, «punitive» (карательные) не следует из текста.
+Skill: words
+Difficulty: medium
+
+2.
+The biologist cautioned that her conclusions were ______: they were based on a small sample collected during a single season, and confirming them would require several more years of observation.
+
+Which choice completes the text with the most logical and precise word or phrase?
+A) provisional
+B) definitive
+C) redundant
+D) controversial
+Answer: A
+Explanation: Маленькая выборка, один сезон, нужны годы проверки — выводы предварительные (provisional). «Definitive» (окончательные) противоречит осторожности.
+Skill: words
+Difficulty: hard
+
+3.
+Far from ______ the writers who came before her, the novelist openly acknowledged her debt to them, even giving some of her characters names borrowed from their books.
+
+Which choice completes the text with the most logical and precise word or phrase?
+A) admiring
+B) imitating
+C) repudiating
+D) reading
+Answer: C
+Explanation: «Far from X, she openly acknowledged her debt» — X противоположен признанию: отвергать, отрекаться (repudiating). «Imitating» и «admiring» согласуются с признанием, а не противопоставлены ему.
+Skill: words
+Difficulty: hard
+
+4.
+The economist's forecast proved remarkably ______: the growth rate she predicted two years in advance differed from the actual figure by less than a tenth of a percentage point.
+
+Which choice completes the text with the most logical and precise word or phrase?
+A) prescient
+B) pessimistic
+C) vague
+D) controversial
+Answer: A
+Explanation: Прогноз за два года совпал почти точно — она предвидела будущее (prescient). «Vague» противоречит точности, «pessimistic» не следует из текста.
+Skill: words
+Difficulty: hard
+
+5.
+To a casual observer, the muddy tidal flats may seem ______, but they teem with worms, crabs, and microorganisms that feed vast flocks of migrating shorebirds.
+
+Which choice completes the text with the most logical and precise word or phrase?
+A) treacherous
+B) barren
+C) picturesque
+D) crowded
+Answer: B
+Explanation: Контраст «may seem X, but they teem with life» — X означает «безжизненный»: barren. «Crowded» не контрастирует, а совпадает с «teem».
+Skill: words
+Difficulty: medium
+
+6.
+The phrase "survival of the fittest," often attributed to Charles Darwin, was actually coined by the philosopher Herbert Spencer in 1864. Darwin adopted the phrase in later editions of On the Origin of Species, but by "fittest" he meant best suited to a particular environment, not strongest. Using the phrase to describe brute competition thus distorts the very idea it was meant to express.
+
+Which choice best states the main purpose of the text?
+A) To argue that Spencer understood evolution better than Darwin did
+B) To clarify the origin and intended meaning of a commonly misunderstood phrase
+C) To describe how On the Origin of Species was revised over time
+D) To explain why strong animals usually survive longer than weak ones
+Answer: B
+Explanation: Текст поправляет два заблуждения: автор фразы — Спенсер, а «fittest» значит «наиболее приспособленный». Спенсер не ставится выше Дарвина, история изданий упомянута мимоходом, D — как раз искажение, о котором предупреждает текст.
+Skill: structure
+Difficulty: hard
+
+7.
+In most bird species in which parents care for their young, either both parents share the work or the female does most of it. <u>In the greater rhea, a large flightless bird of South America, the pattern is reversed: a male builds a nest, several females lay their eggs in it, and the male alone incubates the eggs and raises the chicks.</u> Biologists study such species to understand the conditions under which care by fathers evolves.
+
+Which choice best describes the function of the underlined sentence in the text as a whole?
+A) It describes how rheas find food for their chicks.
+B) It explains why most female birds care for their young.
+C) It presents an exception to the general pattern described in the first sentence.
+D) It offers evidence that rheas are closely related to other South American birds.
+Answer: C
+Explanation: Первое предложение — общее правило, подчёркнутое — пример противоположного («reversed»). Причин, питания и родства в тексте нет.
+Skill: structure
+Difficulty: medium
+
+8.
+Text 1
+Some theorists have argued that children learn language mainly by imitating the adults around them, gradually copying the words and sentences they hear.
+
+Text 2
+Linguists point out that young children often produce forms they have almost certainly never heard, such as "goed" instead of "went" or "mouses" instead of "mice." These errors suggest that children are applying general rules—such as adding "-ed" for the past tense—rather than simply repeating what adults say.
+
+Based on the texts, how would the linguists in Text 2 most likely respond to the theorists' argument in Text 1?
+A) By suggesting that children cannot learn irregular verbs
+B) By agreeing that children learn language entirely by copying adults
+C) By claiming that adults often make the same errors that children do
+D) By arguing that children's errors show they generate language using rules, not only imitation
+Answer: D
+Explanation: Формы вроде «goed» дети не могли услышать от взрослых, значит, они применяют правила. Это возражение теории подражания. Text 2 не говорит, что взрослые так ошибаются или что дети не могут выучить неправильные глаголы.
+Skill: cross-text
+Difficulty: medium
+
+9.
+The following text is from a novel. Maren, a translator, is revising her English version of a poem written in Norwegian.
+
+Maren read the last stanza aloud for the hundredth time. In Norwegian, the final word meant both "home" and "harbor," and no English word could hold both at once. For weeks she had treated this as a failure to be fixed. Now, listening to her own voice in the empty kitchen, she heard something she had not noticed before: the line still carried the ache of a traveler looking toward land. Perhaps, she thought, a translation did not need to keep every meaning, so long as it kept the feeling.
+
+Which choice best states the main idea of the text?
+A) Maren concludes that the Norwegian poem is weaker than her translation.
+B) Maren decides to stop translating the poem because the task is impossible.
+C) Maren discovers an English word that means both "home" and "harbor."
+D) Maren comes to accept that her translation can succeed without preserving every meaning of the original.
+Answer: D
+Explanation: Сначала потеря второго значения кажется ей провалом, а в конце она понимает: важно сохранить чувство, а не все значения. Она не бросает работу, такого английского слова нет, и стихи она не сравнивает по качеству.
+Skill: central-idea
+Difficulty: hard
+
+10.
+The Little Ice Age, a period of generally cooler temperatures lasting roughly from the fourteenth to the nineteenth century, is often imagined as a single global cold spell. Studies combining tree rings, ice cores, and historical records, however, indicate that the coldest decades occurred at different times in different regions, and that some regions experienced little cooling at all.
+
+Which choice best states the main idea of the text?
+A) Evidence suggests that the Little Ice Age was less uniform across the globe than is often assumed.
+B) The Little Ice Age did not involve any cooling.
+C) Tree rings are more reliable than historical records for studying past climates.
+D) Every region of the world experienced its coldest decades at the same time.
+Answer: A
+Explanation: Главная мысль: похолодание было неравномерным по времени и месту. B слишком сильно (похолодание было), C текст не сравнивает, D — как раз то, что опровергается.
+Skill: central-idea
+Difficulty: medium
+
+11.
+Some archaeologists have proposed that a Classic Maya city in the lowlands of present-day Guatemala was abandoned in the ninth century mainly because of a prolonged drought that made farming impossible.
+
+Which finding, if true, would most directly weaken the archaeologists' proposal?
+A) The city's population had grown steadily for several centuries before it was abandoned.
+B) Records carved on the city's monuments mention conflicts with neighboring cities.
+C) Sediment cores from a nearby lake indicate that rainfall in the region was above average during the decades when the city was abandoned.
+D) Other Maya cities in the region were abandoned around the same time.
+Answer: C
+Explanation: Гипотеза — засуха. Если в годы ухода дождей было больше нормы, засухи не было, и гипотеза ослабевает. B добавляет другой возможный фактор, но засуху не опровергает, A и D к засухе не относятся.
+Skill: evidence-text
+Difficulty: hard
+
+12.
+In William Shakespeare's Hamlet, the title character suggests that whether something seems good or bad depends on how a person thinks about it.
+
+Which quotation from Hamlet most effectively illustrates the claim?
+A) "To be, or not to be, that is the question:"
+B) "for there is nothing either good or bad, but thinking makes it so."
+C) "Something is rotten in the state of Denmark."
+D) "The rest is silence."
+Answer: B
+Explanation: Строка B прямо говорит: хорошим или плохим вещи делает мышление. A — о выборе между жизнью и смертью, C произносит Марцелл, а не Гамлет, D — последние слова Гамлета.
+Skill: evidence-text
+Difficulty: medium
+
+13.
+Table: Average test scores by study method and subject
+| Subject | Practice testing | Rereading |
+| Biology | 84 | 71 |
+| History | 80 | 70 |
+| Chemistry | 78 | 69 |
+
+In an experiment, students prepared for tests in three subjects either by taking practice tests or by rereading their notes. The researchers concluded that practice testing was a more effective study method than rereading, regardless of subject. The data support this conclusion because ______
+
+Which choice most effectively uses data from the table to complete the statement?
+A) the largest advantage for practice testing occurred in biology.
+B) students who used practice testing scored highest in biology.
+C) in each of the three subjects, students who used practice testing scored at least 9 points higher on average than students who reread.
+D) students who reread scored above 65 on average in every subject.
+Answer: C
+Explanation: Вывод — «regardless of subject», значит, нужно преимущество во всех трёх предметах: 13, 10 и 9 баллов. Это C. B и A — только про биологию, D вообще не сравнивает методы.
+Skill: evidence-data
+Difficulty: hard
+
+14.
+The oceans absorb roughly a quarter of the carbon dioxide that human activities release into the atmosphere. When carbon dioxide dissolves in seawater, it forms carbonic acid, lowering the water's pH. Many marine organisms, including corals and some shellfish, build their skeletons and shells from calcium carbonate, which dissolves more readily in more acidic water. If atmospheric carbon dioxide continues to rise, it is therefore likely that ______
+
+Which choice most logically completes the text?
+A) corals and shellfish will produce more calcium carbonate than before.
+B) the oceans will stop absorbing carbon dioxide entirely.
+C) these organisms will find it increasingly difficult to build and maintain their shells and skeletons.
+D) the pH of seawater will rise.
+Answer: C
+Explanation: Больше CO₂ → кислее вода → карбонат кальция растворяется легче → строить раковины труднее. D противоречит тексту (pH падает), B и A не следуют из него.
+Skill: inference
+Difficulty: hard
+
+15.
+In a series of studies, psychologist James Pennebaker asked participants to write about a stressful experience for about 15 minutes on several consecutive days; other participants wrote about neutral topics. Those who wrote about stressful experiences later made fewer visits to health centers. When Pennebaker analyzed the writing, he found that participants who benefited most tended to use more words related to causes and understanding—such as "because" and "realize"—as the days went on. This finding suggests that the benefits of such writing may depend less on simply expressing emotions than on ______
+
+Which choice most logically completes the text?
+A) making sense of the experience over time.
+B) writing for a longer period each day.
+C) choosing a neutral topic rather than a stressful one.
+D) using as many emotional words as possible.
+Answer: A
+Explanation: Больше всего пользы получали те, кто со временем всё чаще писал о причинах и понимании, то есть осмыслял опыт. C противоречит результату, B и D текст не поддерживает.
+Skill: inference
+Difficulty: hard
+
+16.
+Marie Curie remains the only person to have won Nobel Prizes in two different ______ physics in 1903 and chemistry in 1911.
+
+Which choice completes the text so that it conforms to the conventions of Standard English?
+A) sciences;
+B) sciences:
+C) sciences, and
+D) sciences, she won
+Answer: B
+Explanation: После знака перечисляются сами две науки — это пояснение, его вводит двоеточие. После точки с запятой нужно полное предложение. «And» и «she won» ломают конструкцию: в D получается comma splice.
+Skill: boundaries
+Difficulty: medium
+
+17.
+Not only the city's residents but also its mayor ______ surprised by the size of the crowd that gathered for the festival.
+
+Which choice completes the text so that it conforms to the conventions of Standard English?
+A) have been
+B) were
+C) are
+D) was
+Answer: D
+Explanation: В конструкции «not only … but also» глагол согласуется с ближайшим подлежащим — «mayor» (единственное число). Прошедшее время — was.
+Skill: form
+Difficulty: hard
+
+18.
+Some of the most influential scientific ______ Dialogue Concerning the Two Chief World Systems and Charles Darwin's On the Origin of Species, for example—were written for general readers as well as for specialists.
+
+Which choice completes the text so that it conforms to the conventions of Standard English?
+A) books—Galileo's
+B) books, Galileo's
+C) books: Galileo's
+D) books; Galileo's
+Answer: A
+Explanation: Вставка с примерами закрывается тире перед «were», значит, открываться должна тоже тире.
+Skill: boundaries
+Difficulty: hard
+
+19.
+Composed in Old English more than a thousand years ago, ______
+
+Which choice completes the text so that it conforms to the conventions of Standard English?
+A) the epic poem Beowulf tells the story of a hero who battles the monster Grendel.
+B) scholars still debate the exact date of the epic poem Beowulf.
+C) a hero battles the monster Grendel in the epic poem Beowulf.
+D) the monster Grendel is defeated by a hero in the epic poem Beowulf.
+Answer: A
+Explanation: На древнеанглийском написана поэма, значит, сразу после запятой должно стоять «Beowulf». В остальных вариантах выходит, что на древнеанглийском «составлены» учёные, герой или монстр.
+Skill: form
+Difficulty: hard
+
+20.
+If the expedition had left base camp a week earlier, it ______ the storm that forced the climbers to turn back.
+
+Which choice completes the text so that it conforms to the conventions of Standard English?
+A) would avoid
+B) would have avoided
+C) avoided
+D) will avoid
+Answer: B
+Explanation: Условие о прошлом, которое не сбылось («had left»), требует во второй части would have + V3: would have avoided.
+Skill: form
+Difficulty: hard
+
+21.
+In 1939, the Austrian-born ______ Lise Meitner helped explain the process of nuclear fission, yet she was not included in the Nobel Prize awarded for its discovery.
+
+Which choice completes the text so that it conforms to the conventions of Standard English?
+A) physicist:
+B) physicist,
+C) physicist
+D) physicist—
+Answer: C
+Explanation: «Physicist Lise Meitner» — имя уточняет, о каком физике речь, и между ними знак не нужен. Запятая или тире оторвали бы подлежащее от его ядра.
+Skill: boundaries
+Difficulty: hard
+
+22.
+The committee's findings, together with the testimony of several engineers, ______ that the bridge had not been properly maintained for years.
+
+Which choice completes the text so that it conforms to the conventions of Standard English?
+A) indicating
+B) indicates
+C) indicate
+D) to indicate
+Answer: C
+Explanation: Подлежащее — «findings» (множественное). Оборот «together with…» на число не влияет. Нужна форма indicate.
+Skill: form
+Difficulty: hard
+
+23.
+For much of the twentieth century, scientists believed that the adult human brain did not produce new neurons. In the 1990s, however, studies found evidence of new neurons forming in the adult hippocampus. ______ the extent of this process in humans remains a subject of debate, with some recent studies finding very few new neurons in adult brains.
+
+Which choice completes the text with the most logical transition?
+A) Even so,
+B) As a result,
+C) For example,
+D) Similarly,
+Answer: A
+Explanation: Открытие 1990-х есть, но вопрос всё ещё спорный — это уступка: Even so. Спор не вытекает из открытия (As a result) и не является его примером.
+Skill: transitions
+Difficulty: hard
+
+24.
+Glass looks like a solid, and in most practical respects it behaves like one. ______ its atoms are arranged in a disordered pattern resembling that of a liquid, rather than in the orderly lattice of a crystal.
+
+Which choice completes the text with the most logical transition?
+A) Likewise,
+B) Therefore,
+C) For instance,
+D) At the atomic level, however,
+Answer: D
+Explanation: Снаружи стекло как твёрдое тело, а на уровне атомов похоже на жидкость. Нужен контраст и указание уровня рассмотрения. Следствия, примера и сходства нет.
+Skill: transitions
+Difficulty: medium
+
+25.
+While researching a topic, a student has taken the following notes:
+• Utagawa Hiroshige was a Japanese artist of the nineteenth century.
+• He worked in ukiyo-e, a style of woodblock printing.
+• His series The Fifty-three Stations of the Tōkaidō was published in 1833–1834.
+• The series depicts rest stops along the Tōkaidō road between Edo (now Tokyo) and Kyoto.
+• Vincent van Gogh made painted copies of some of Hiroshige's prints.
+
+The student wants to introduce The Fifty-three Stations of the Tōkaidō to an audience already familiar with Hiroshige. Which choice most effectively uses relevant information from the notes to accomplish this goal?
+A) Utagawa Hiroshige was a nineteenth-century Japanese artist who worked in ukiyo-e.
+B) Hiroshige's The Fifty-three Stations of the Tōkaidō (1833–1834) depicts rest stops along the road between Edo and Kyoto.
+C) Ukiyo-e is a style of Japanese woodblock printing.
+D) Vincent van Gogh made painted copies of some of Hiroshige's prints.
+Answer: B
+Explanation: Аудитория знает Хиросигэ, поэтому нужно описать саму серию. Это B. A представляет художника, D и C — о другом.
+Skill: synthesis
+Difficulty: medium
+
+26.
+While researching a topic, a student has taken the following notes:
+• Esperanto was created in 1887 by L. L. Zamenhof.
+• Zamenhof designed it to be an easy-to-learn international language with regular grammar.
+• Klingon was created in 1984 by linguist Marc Okrand.
+• It was designed for the Star Trek films to sound alien to audiences.
+• Both languages have communities of enthusiastic learners today.
+
+The student wants to contrast the purposes for which the two languages were created. Which choice most effectively uses relevant information from the notes to accomplish this goal?
+A) Both Esperanto and Klingon have communities of enthusiastic learners today.
+B) Esperanto was created to be an easy-to-learn international language, whereas Klingon was created to sound alien to audiences of the Star Trek films.
+C) Esperanto was created in 1887, nearly a century before Klingon was created in 1984.
+D) Klingon was created by linguist Marc Okrand.
+Answer: B
+Explanation: Цель — противопоставить назначение языков: международное общение против «инопланетного» звучания для кино. Это B. A — сходство, C — разница в датах, D — только о клингонском.
+Skill: synthesis
+Difficulty: hard
+
+27.
+While researching a topic, a student has taken the following notes:
+• Pluto was discovered in 1930 by astronomer Clyde Tombaugh at Lowell Observatory in Arizona.
+• Tombaugh was 24 years old at the time.
+• He compared photographs of the same region of the sky taken on different nights.
+• He looked for a faint object whose position had changed between the photographs.
+• In 2006, Pluto was reclassified as a dwarf planet.
+
+The student wants to explain how Tombaugh discovered Pluto. Which choice most effectively uses relevant information from the notes to accomplish this goal?
+A) Clyde Tombaugh discovered Pluto in 1930, when he was 24 years old.
+B) Clyde Tombaugh worked at Lowell Observatory in Arizona.
+C) Pluto, discovered in 1930, was reclassified as a dwarf planet in 2006.
+D) Clyde Tombaugh discovered Pluto by comparing photographs of the same region of the sky taken on different nights, looking for a faint object whose position had changed.
+Answer: D
+Explanation: Нужно объяснить способ открытия: сравнение снимков и поиск сместившегося объекта. Это D. A и C — даты и факты, B — место работы.
+Skill: synthesis
+Difficulty: hard
+
+# MATH
+
+=== BASELINE ===
+
+1.
+7x − 4 = 31
+
+What is the solution to the given equation?
+A) 5
+B) 7
+C) 27
+D) 35
+Answer: A
+Explanation: 7x = 35, x = 5. Ловушка: 35 — это 7x.
+Skill: linear
+Difficulty: easy
+
+2.
+What is 120% of 45?
+A) 5.4
+B) 54
+C) 57
+D) 65
+Answer: B
+Explanation: 1,2 · 45 = 54. Ловушка: 5,4 — это 12%.
+Skill: percent
+Difficulty: easy
+
+3.
+The function h is defined by h(x) = 2x<sup>2</sup> + 1. What is the value of h(3)?
+A) 7
+B) 13
+C) 19
+D) 37
+Answer: C
+Explanation: 3² = 9, 2 · 9 + 1 = 19. Ловушка: 37 — если сначала умножить 2 · 3 и возвести в квадрат.
+Skill: functions
+Difficulty: easy
+
+4.
+A phone plan costs $30 per month plus $0.10 for each text message sent. Which equation gives the total monthly cost C, in dollars, for sending t text messages?
+A) C = 30t + 0.10
+B) C = 30.10t
+C) C = 3t + 10
+D) C = 0.10t + 30
+Answer: D
+Explanation: Каждое сообщение стоит 0,10, всего 0,10t, плюс фиксированные 30: C = 0,10t + 30.
+Skill: linear
+Difficulty: easy
+
+5.
+If 3 pens cost $4.50, how many dollars do 8 of the same pens cost?
+Answer: 12
+Explanation: Одна ручка стоит 4,50 ÷ 3 = 1,50. Восемь — 8 · 1,50 = 12.
+Skill: percent
+Difficulty: easy
+
+6.
+2(x + 3) = 20
+
+What is the solution to the given equation?
+Answer: 7
+Explanation: x + 3 = 10, x = 7.
+Skill: linear
+Difficulty: easy
+
+7.
+14, 9, 22, 17, 6
+
+What is the range of the data set shown?
+A) 6
+B) 13.6
+C) 14
+D) 16
+Answer: D
+Explanation: Размах = наибольшее − наименьшее = 22 − 6 = 16. Ловушка: 13,6 — это среднее, 14 — медиана.
+Skill: statistics
+Difficulty: easy
+
+8.
+A school club needs to raise at least $500 for a trip. The club already has $120 and plans to raise the rest by selling cookies for $2.50 each. Which inequality represents the numbers of cookies, c, the club could sell to reach its goal?
+A) 2.5c + 120 ≥ 500
+B) 2.5c + 120 ≤ 500
+C) 120c + 2.5 ≥ 500
+D) 2.5c ≥ 620
+Answer: A
+Explanation: Деньги от печенья (2,5c) плюс уже имеющиеся 120 должны быть «at least» 500, то есть ≥ 500.
+Skill: inequalities
+Difficulty: medium
+
+9.
+A right triangle has a hypotenuse of length 25 and one leg of length 7. What is the length of the other leg?
+A) 12
+B) 18
+C) 20
+D) 24
+Answer: D
+Explanation: 25² − 7² = 625 − 49 = 576, √576 = 24. Ловушка: 18 — это просто 25 − 7.
+Skill: triangles
+Difficulty: medium
+
+10.
+Which expression is equivalent to (x + 6)(x − 6)?
+A) x<sup>2</sup> − 36
+B) x<sup>2</sup> + 36
+C) x<sup>2</sup> − 12x − 36
+D) x<sup>2</sup> − 12
+Answer: A
+Explanation: Разность квадратов: (a + b)(a − b) = a² − b² = x² − 36. Средние члены +6x и −6x взаимно уничтожаются.
+Skill: expressions
+Difficulty: medium
+
+11.
+V(t) = 24,000(0.88)<sup>t</sup>
+
+The function V gives the value, in dollars, of a car t years after it was purchased. Which of the following is the best interpretation of 0.88 in this context?
+A) The car's value decreases by $0.88 each year.
+B) The car's value decreases by 88% each year.
+C) The car's value decreases by 12% each year.
+D) The car's value increases by 88% each year.
+Answer: C
+Explanation: Каждый год значение умножается на 0,88, то есть остаётся 88%, а теряется 100% − 88% = 12%.
+Skill: exponential
+Difficulty: medium
+
+12.
+In the xy-plane, a line passes through the points (−1, 4) and (3, −8). What is the slope of the line?
+Answer: -3
+Explanation: (−8 − 4) / (3 − (−1)) = −12 / 4 = −3.
+Skill: linear
+Difficulty: medium
+
+13.
+x<sup>2</sup> + 5x − 14 = 0
+
+What is the positive solution to the given equation?
+Answer: 2
+Explanation: (x + 7)(x − 2) = 0, корни −7 и 2. Положительный — 2.
+Skill: quadratics
+Difficulty: medium
+
+14.
+Table: Pets owned by 50 students
+| Pet | Number of students |
+| Dog only | 18 |
+| Cat only | 12 |
+| Fish only | 8 |
+| No pet | 12 |
+
+The table shows the results of a survey of 50 students. If one of these students is selected at random, what is the probability that the student owns a cat only or a fish only?
+A) <frac>4|25</frac>
+B) <frac>6|25</frac>
+C) <frac>2|5</frac>
+D) <frac>3|5</frac>
+Answer: C
+Explanation: Кошка или рыбки: 12 + 8 = 20 учеников из 50. 20/50 = 2/5.
+Skill: probability
+Difficulty: medium
+
+15.
+x + y = 10
+3x − y = 14
+
+The solution to the given system of equations is (x, y). What is the value of x?
+A) 4
+B) 6
+C) 8
+D) 10
+Answer: B
+Explanation: Сложим уравнения: 4x = 24, x = 6. Ловушка: 4 — это y.
+Skill: systems
+Difficulty: medium
+
+16.
+A circle has an area of 64π square inches. What is the diameter, in inches, of the circle?
+A) 4
+B) 8
+C) 16
+D) 32
+Answer: C
+Explanation: πr² = 64π, r = 8, диаметр 2r = 16. Ловушка: 8 — это радиус.
+Skill: circles
+Difficulty: medium
+
+17.
+A right circular cone has a base radius of 3 centimeters and a height of 4 centimeters. What is the volume, in cubic centimeters, of the cone? (The volume of a cone is <frac>1|3</frac>πr<sup>2</sup>h.)
+A) 4π
+B) 12π
+C) 36π
+D) 48π
+Answer: B
+Explanation: V = (1/3)π · 9 · 4 = 12π. Ловушка: 36π — объём цилиндра без деления на 3.
+Skill: area-volume
+Difficulty: medium
+
+18.
+The function f is defined by f(x) = ax + 5, where a is a constant. If f(2) = 17, what is the value of a?
+Answer: 6
+Explanation: 2a + 5 = 17, 2a = 12, a = 6.
+Skill: functions
+Difficulty: hard
+
+19.
+The price of a concert ticket increased from $80 to $92. By what percent did the price increase?
+Answer: 15
+Explanation: Рост 92 − 80 = 12. 12 / 80 = 0,15 = 15%. Процент считается от исходной цены, а не от новой.
+Skill: percent
+Difficulty: hard
+
+20.
+y = (x − 2)<sup>2</sup> − 9
+
+At which points does the graph of the given equation intersect the x-axis in the xy-plane?
+A) (−1, 0) and (5, 0)
+B) (1, 0) and (−5, 0)
+C) (2, −9) only
+D) (−9, 0) and (2, 0)
+Answer: A
+Explanation: (x − 2)² = 9 → x − 2 = ±3 → x = 5 или x = −1. Ловушка: (2, −9) — вершина, а не пересечение с осью x.
+Skill: quadratics
+Difficulty: hard
+
+21.
+The functions f and g are defined by f(x) = 3x − 4 and g(x) = x<sup>2</sup> + 1. What is the value of f(g(2))?
+A) 5
+B) 11
+C) 13
+D) 26
+Answer: B
+Explanation: Сначала внутренняя функция: g(2) = 4 + 1 = 5. Затем f(5) = 15 − 4 = 11. Ловушки: 5 — это только g(2); 26 = g(5) — если применить g дважды вместо f.
+Skill: functions
+Difficulty: hard
+
+22.
+2x − 3y = 12
+kx − 6y = 24
+
+In the given system of equations, k is a constant. For what value of k does the system have infinitely many solutions?
+A) 1
+B) 2
+C) 3
+D) 4
+Answer: D
+Explanation: Бесконечно много решений, когда второе уравнение — первое, умноженное на одно число. −6y = 2 · (−3y) и 24 = 2 · 12, значит, k = 2 · 2 = 4.
+Skill: systems
+Difficulty: hard
+=== EASY ===
+
+1.
+x/3 = 7
+
+What is the solution to the given equation?
+A) 4
+B) 10
+C) 21
+D) 24
+Answer: C
+Explanation: Умножим обе части на 3: x = 21.
+Skill: linear
+Difficulty: easy
+
+2.
+What is 50% of 64?
+A) 16
+B) 32
+C) 50
+D) 128
+Answer: B
+Explanation: 50% — половина: 64 ÷ 2 = 32.
+Skill: percent
+Difficulty: easy
+
+3.
+Which expression is equivalent to 5x − 2x + 4?
+A) 3x + 4
+B) 7x + 4
+C) 3x − 4
+D) 7x
+Answer: A
+Explanation: 5x − 2x = 3x, четвёрка остаётся: 3x + 4.
+Skill: expressions
+Difficulty: easy
+
+4.
+Movie tickets cost $9 each, and a large popcorn costs $6. Which expression represents the total cost, in dollars, of t tickets and one large popcorn?
+A) 15t
+B) 6t + 9
+C) 9t − 6
+D) 9t + 6
+Answer: D
+Explanation: Билеты: 9 · t, попкорн один: + 6. Итого 9t + 6.
+Skill: linear
+Difficulty: easy
+
+5.
+A car uses 4 gallons of gas to travel 120 miles. How many miles does the car travel per gallon of gas?
+Answer: 30
+Explanation: 120 ÷ 4 = 30 миль на галлон.
+Skill: percent
+Difficulty: easy
+
+6.
+If 3x = 27, what is the value of x + 4?
+Answer: 13
+Explanation: x = 9, тогда x + 4 = 13.
+Skill: linear
+Difficulty: easy
+
+7.
+12, 3, 8, 5, 10
+
+What is the median of the data set shown?
+A) 5
+B) 7.6
+C) 8
+D) 10
+Answer: C
+Explanation: По возрастанию: 3, 5, 8, 10, 12. Середина — 8. Ловушка: 7,6 — это среднее.
+Skill: statistics
+Difficulty: easy
+
+8.
+The function f is defined by f(x) = x<sup>2</sup> − 1. What is the value of f(5)?
+A) 9
+B) 10
+C) 16
+D) 24
+Answer: D
+Explanation: f(5) = 25 − 1 = 24. Ловушка: 9 = 2 · 5 − 1 — если перепутать квадрат с умножением на 2.
+Skill: functions
+Difficulty: easy
+
+9.
+Which of the following values of x is a solution to the inequality x + 4 ≥ 10?
+A) 2
+B) 4
+C) 5
+D) 6
+Answer: D
+Explanation: x ≥ 6. Из вариантов подходит только 6 (неравенство нестрогое, 6 включено).
+Skill: inequalities
+Difficulty: easy
+
+10.
+A triangle has a base of 10 inches and a height of 6 inches. What is the area, in square inches, of the triangle?
+A) 16
+B) 30
+C) 60
+D) 120
+Answer: B
+Explanation: Площадь треугольника = (1/2) · основание · высота = (1/2) · 10 · 6 = 30. Ловушка: 60 — забыть половину.
+Skill: area-volume
+Difficulty: easy
+
+11.
+x + y = 9
+y = 2x
+
+The solution to the given system of equations is (x, y). What is the value of x?
+A) 3
+B) 4.5
+C) 6
+D) 9
+Answer: A
+Explanation: Подставим: x + 2x = 9, 3x = 9, x = 3. Ловушка: 6 — это y.
+Skill: systems
+Difficulty: easy
+
+12.
+A train travels 240 kilometers in 3 hours at a constant speed. What is the train's speed, in kilometers per hour?
+Answer: 80
+Explanation: Скорость = расстояние ÷ время = 240 ÷ 3 = 80.
+Skill: linear
+Difficulty: easy
+
+13.
+4(x + 1) = 24
+
+What is the solution to the given equation?
+Answer: 5
+Explanation: x + 1 = 6, x = 5.
+Skill: linear
+Difficulty: easy
+
+14.
+A fair six-sided die has faces numbered 1 through 6. If the die is rolled once, what is the probability of rolling an even number?
+A) <frac>1|6</frac>
+B) <frac>1|3</frac>
+C) <frac>1|2</frac>
+D) <frac>2|3</frac>
+Answer: C
+Explanation: Чётные: 2, 4, 6 — три из шести. 3/6 = 1/2.
+Skill: probability
+Difficulty: easy
+
+15.
+x<sup>2</sup> − 4x = 0
+
+What are the solutions to the given equation?
+A) 0 and 4
+B) 0 and −4
+C) 2 and −2
+D) 4 only
+Answer: A
+Explanation: Вынесем x: x(x − 4) = 0, значит x = 0 или x = 4. Ловушка D — делить на x и терять корень 0.
+Skill: quadratics
+Difficulty: easy
+
+16.
+The legs of a right triangle have lengths 6 and 8. What is the length of the hypotenuse?
+A) 7
+B) 10
+C) 14
+D) 48
+Answer: B
+Explanation: √(36 + 64) = √100 = 10. Ловушка: 14 = 6 + 8.
+Skill: triangles
+Difficulty: easy
+
+17.
+A colony of bacteria starts with 50 bacteria and doubles in size every hour. How many bacteria will there be after 3 hours?
+A) 150
+B) 300
+C) 400
+D) 800
+Answer: C
+Explanation: 50 → 100 → 200 → 400. Ловушка: 300 = 50 · 2 · 3 — удвоение не равно умножению на число часов.
+Skill: exponential
+Difficulty: medium
+
+18.
+The equation y = −2x + 9 represents a line in the xy-plane. What is the value of y when x = 3?
+Answer: 3
+Explanation: y = −6 + 9 = 3.
+Skill: linear
+Difficulty: medium
+
+19.
+A bicycle that normally costs $250 is on sale for 20% off. What is the sale price of the bicycle, in dollars?
+Answer: 200
+Explanation: 20% от 250 = 50. 250 − 50 = 200.
+Skill: percent
+Difficulty: medium
+
+20.
+A circle has a radius of 4 meters. What is the area, in square meters, of the circle?
+A) 8π
+B) 16π
+C) 32π
+D) 64π
+Answer: B
+Explanation: πr² = π · 16 = 16π. Ловушка: 8π — длина окружности (2πr).
+Skill: circles
+Difficulty: medium
+
+21.
+Which expression is equivalent to x<sup>2</sup> + 2x − 15?
+A) (x + 5)(x − 3)
+B) (x − 5)(x + 3)
+C) (x + 15)(x − 1)
+D) (x − 5)(x − 3)
+Answer: A
+Explanation: Нужны числа с произведением −15 и суммой 2: это 5 и −3. В B сумма −2, в D произведение +15.
+Skill: quadratics
+Difficulty: medium
+
+22.
+Table: Values of x and y for a linear relationship
+| x | y |
+| 2 | 5 |
+| 4 | 9 |
+| 6 | 13 |
+
+Which equation represents the relationship shown in the table?
+A) y = x + 3
+B) y = 4x − 3
+C) y = 3x − 1
+D) y = 2x + 1
+Answer: D
+Explanation: Когда x растёт на 2, y растёт на 4 — наклон 2. 5 = 2 · 2 + b, b = 1. Проверка: 2 · 6 + 1 = 13.
+Skill: linear
+Difficulty: medium
+=== HARD ===
+
+1.
+5(x − 2) − 3 = 2x + 8
+
+What is the solution to the given equation?
+A) 3
+B) 4
+C) 5
+D) 7
+Answer: D
+Explanation: 5x − 10 − 3 = 2x + 8 → 5x − 13 = 2x + 8 → 3x = 21 → x = 7.
+Skill: linear
+Difficulty: medium
+
+2.
+After an 8% raise, an employee's annual salary is $54,000. What was the employee's annual salary, in dollars, before the raise?
+A) 49,680
+B) 50,000
+C) 58,320
+D) 62,000
+Answer: B
+Explanation: 1,08s = 54 000, s = 50 000. Ловушка: 49 680 — если вычесть 8% из 54 000 (проценты считаются от старой зарплаты).
+Skill: percent
+Difficulty: medium
+
+3.
+The function f is defined by f(x) = <frac>x + 1|x − 3</frac>. What is the value of f(5)?
+A) 3
+B) 4
+C) 6
+D) 8
+Answer: A
+Explanation: f(5) = (5 + 1)/(5 − 3) = 6/2 = 3. Ловушка: 6 — только числитель.
+Skill: functions
+Difficulty: medium
+
+4.
+0.5x + 2y = 40
+
+A print shop has $40 to spend on posters. The given equation represents the numbers of small posters, x, and large posters, y, the shop can print. If the shop prints 24 small posters, how many large posters can it print?
+A) 7
+B) 10
+C) 12
+D) 14
+Answer: D
+Explanation: 0,5 · 24 = 12. 2y = 40 − 12 = 28, y = 14.
+Skill: linear
+Difficulty: medium
+
+5.
+5x + 2y = 31
+3x − 2y = 1
+
+The solution to the given system of equations is (x, y). What is the value of x?
+Answer: 4
+Explanation: Сложим: 8x = 32, x = 4.
+Skill: systems
+Difficulty: medium
+
+6.
+(2x − 3)<sup>2</sup> = 4x<sup>2</sup> + bx + 9
+
+In the given equation, b is a constant, and the equation is true for all values of x. What is the value of b?
+Answer: -12
+Explanation: (2x − 3)² = 4x² − 2 · 2x · 3 + 9 = 4x² − 12x + 9. Значит, b = −12.
+Skill: expressions
+Difficulty: medium
+
+7.
+A data set consists of 8 numbers and has a mean of 15. When the number 43 is removed from the data set, what is the mean of the remaining 7 numbers?
+A) 11
+B) 12
+C) 13
+D) 15
+Answer: A
+Explanation: Сумма 8 · 15 = 120. Без 43 остаётся 77, чисел 7. Среднее 77 ÷ 7 = 11.
+Skill: statistics
+Difficulty: hard
+
+8.
+y ≤ −2x + 4
+y > x − 5
+
+Which of the following points (x, y) is a solution to the given system of inequalities?
+A) (3, 1)
+B) (0, 6)
+C) (1, −1)
+D) (4, −8)
+Answer: C
+Explanation: (1, −1): −1 ≤ 2 и −1 > −4 — оба верны. У (3, 1) не выполняется первое (1 ≤ −2), у (0, 6) тоже первое (6 ≤ 4), у (4, −8) второе (−8 > −1).
+Skill: inequalities
+Difficulty: hard
+
+9.
+In triangle ABC, angle B is a right angle, AB = 8, and BC = 15. What is the value of sin A?
+A) <frac>8|17</frac>
+B) <frac>8|15</frac>
+C) <frac>15|17</frac>
+D) <frac>17|15</frac>
+Answer: C
+Explanation: Гипотенуза AC = √(64 + 225) = 17. Для угла A противолежащий катет — BC = 15. sin A = 15/17. Ловушка: 8/17 — это cos A.
+Skill: triangles
+Difficulty: hard
+
+10.
+A town's population of 1,200 grows by 25% every 5 years. What will the population be after 10 years?
+A) 1,500
+B) 1,800
+C) 1,875
+D) 3,000
+Answer: C
+Explanation: Два пятилетних периода: 1 200 · 1,25 · 1,25 = 1 875. Ловушка: 1 800 = 1 200 + 2 · 300 — рост во второй раз считается от 1 500.
+Skill: exponential
+Difficulty: hard
+
+11.
+f(x) = −x<sup>2</sup> + 6x − 5
+
+What is the maximum value of the given function?
+A) 3
+B) 4
+C) 5
+D) 9
+Answer: B
+Explanation: Вершина при x = −6/(2 · (−1)) = 3. f(3) = −9 + 18 − 5 = 4. Ловушка: 3 — это x вершины, а не максимум.
+Skill: quadratics
+Difficulty: hard
+
+12.
+x<sup>2</sup> − 7x + k = 0
+
+In the given equation, k is a constant. One solution to the equation is 2. What is the other solution?
+Answer: 5
+Explanation: Сумма корней по Виету 7, значит, второй корень 7 − 2 = 5. Проверка: k = 2 · 5 = 10; 4 − 14 + 10 = 0.
+Skill: quadratics
+Difficulty: hard
+
+13.
+x<sup>2</sup> + y<sup>2</sup> + 10x − 4y = −20
+
+The given equation represents a circle in the xy-plane. What is the length of the circle's radius?
+Answer: 3
+Explanation: (x + 5)² − 25 + (y − 2)² − 4 = −20 → (x + 5)² + (y − 2)² = 9. Радиус 3.
+Skill: circles
+Difficulty: hard
+
+14.
+Table: Lunch choice of 160 students, by grade
+| Grade | Hot lunch | Packed lunch |
+| Grade 11 | 45 | 35 |
+| Grade 12 | 30 | 50 |
+
+If one of the grade 12 students is selected at random, what is the probability that the student brings a packed lunch?
+A) <frac>5|16</frac>
+B) <frac>3|8</frac>
+C) <frac>10|17</frac>
+D) <frac>5|8</frac>
+Answer: D
+Explanation: Выбираем только из 12 класса: 30 + 50 = 80. С собой обед у 50: 50/80 = 5/8. Ловушки: 10/17 = 50/85 (среди всех с собой), 5/16 = 50/160 (от всех учеников).
+Skill: probability
+Difficulty: hard
+
+15.
+y = 2x<sup>2</sup> − 3
+y = 5
+
+How many solutions does the given system of equations have?
+A) Zero
+B) Exactly one
+C) Exactly two
+D) Infinitely many
+Answer: C
+Explanation: 2x² − 3 = 5 → x² = 4 → x = 2 или x = −2. Два решения: (2, 5) и (−2, 5).
+Skill: systems
+Difficulty: hard
+
+16.
+A rectangular prism has a volume of 360 cubic centimeters. Its base is a rectangle measuring 8 centimeters by 9 centimeters. What is the height, in centimeters, of the prism?
+A) 4
+B) 5
+C) 6
+D) 45
+Answer: B
+Explanation: Площадь основания 8 · 9 = 72. Высота 360 ÷ 72 = 5. Ловушка: 45 = 360 ÷ 8.
+Skill: area-volume
+Difficulty: hard
+
+17.
+The function g is defined by g(x) = x<sup>2</sup> − 4x + c, where c is a constant. In the xy-plane, the graph of y = g(x) passes through the point (5, 2). What is the value of g(1)?
+A) −6
+B) −2
+C) 2
+D) 6
+Answer: A
+Explanation: g(5) = 25 − 20 + c = 2, c = −3. g(1) = 1 − 4 − 3 = −6.
+Skill: functions
+Difficulty: hard
+
+18.
+In the xy-plane, line p is perpendicular to the line y = <frac>1|4</frac>x + 2 and passes through the point (1, 6). What is the y-coordinate of the y-intercept of line p?
+Answer: 10
+Explanation: Перпендикулярный наклон — обратный с противоположным знаком: −4. y = −4x + b, 6 = −4 + b, b = 10.
+Skill: linear
+Difficulty: hard
+
+19.
+A drink is made by mixing juice and water in a ratio of 2 to 7. How many liters of juice are in 36 liters of the drink?
+Answer: 8
+Explanation: Всего частей 2 + 7 = 9, одна часть = 36 ÷ 9 = 4 литра. Сока 2 части — 8 литров.
+Skill: percent
+Difficulty: hard
+
+20.
+In a right triangle, one angle measures 30°, and the side opposite that angle has length 5. What is the length of the hypotenuse?
+A) 5√2
+B) 7.5
+C) 5√3
+D) 10
+Answer: D
+Explanation: В треугольнике 30°–60°–90° катет против 30° равен половине гипотенузы, значит, гипотенуза 2 · 5 = 10. Ловушка: 5√3 — это другой катет.
+Skill: triangles
+Difficulty: hard
+
+21.
+A quantity has an initial value of 900 and decreases by 20% every 3 years. Which function gives the value of the quantity, f(t), t years after it is first measured?
+A) f(t) = 900(0.8)<sup>t/3</sup>
+B) f(t) = 900(0.2)<sup>3t</sup>
+C) f(t) = 900(0.8)<sup>3t</sup>
+D) f(t) = 900(1.2)<sup>t/3</sup>
+Answer: A
+Explanation: Уменьшение на 20% — множитель 0,8. Он применяется раз в 3 года, то есть t/3 раз. При t = 3 получаем 900 · 0,8 = 720 — верно.
+Skill: exponential
+Difficulty: hard
+
+22.
+If 3<sup>x</sup> = 81, what is the value of 3<sup>x − 2</sup>?
+A) 3
+B) 9
+C) 27
+D) 79
+Answer: B
+Explanation: 3^(x − 2) = 3^x ÷ 3² = 81 ÷ 9 = 9. Ловушка: 79 = 81 − 2 — вычитать нужно из показателя, а не из значения.
+Skill: expressions
+Difficulty: hard
