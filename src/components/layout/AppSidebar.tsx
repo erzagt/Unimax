@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -12,6 +12,7 @@ import {
   FileText,
   Flag,
   GraduationCap,
+  HelpCircle,
   House,
   Inbox,
   KeyRound,
@@ -32,6 +33,8 @@ import { Badge } from "@/components/ui";
 import { Logo } from "@/components/layout/Logo";
 import { SIDEBAR_KEY, ThemeToggle } from "@/components/layout/ThemeToggle";
 import { cn } from "@/lib/utils";
+import { Tour } from "./Tour";
+import { TOUR_HELP_LABEL, TOURS, tourStorageKey, type TourId } from "./tours";
 
 /** Пункт меню. Иконка — по id (компоненты иконок нельзя передать с сервера в клиент). */
 export type SidebarItem = { id: string; label: string; href: string; locked?: boolean };
@@ -65,6 +68,8 @@ type Props = {
   roleLabel?: string;
   /** Подпись меню для скринридеров. */
   label: string;
+  /** Ознакомительный тур (показывается при первом входе и по кнопке внизу меню). */
+  tour?: TourId;
 };
 
 /**
@@ -74,6 +79,53 @@ type Props = {
  */
 export function AppSidebar(props: Props) {
   const [open, setOpen] = useState(false);
+  const [touring, setTouring] = useState(false);
+  const drawerByTour = useRef(false);
+
+  const startTour = useCallback(() => {
+    // На узком экране пункты меню спрятаны в панели — открываем её на время тура
+    if (window.innerWidth < 1024) {
+      drawerByTour.current = true;
+      setOpen(true);
+    }
+    setTouring(true);
+  }, []);
+
+  const endTour = useCallback(() => {
+    setTouring(false);
+    if (props.tour) {
+      try {
+        localStorage.setItem(tourStorageKey(props.tour), "done");
+      } catch {
+        // приватный режим — тур просто покажется ещё раз
+      }
+    }
+    if (drawerByTour.current) {
+      drawerByTour.current = false;
+      setOpen(false);
+    }
+  }, [props.tour]);
+
+  // Первый вход: тур запускается сам (один раз на устройство)
+  useEffect(() => {
+    if (!props.tour || props.items.length === 0) return;
+    let seen = true;
+    try {
+      seen = localStorage.getItem(tourStorageKey(props.tour)) === "done";
+    } catch {
+      seen = true;
+    }
+    if (seen) return;
+    const t = window.setTimeout(startTour, 700);
+    return () => window.clearTimeout(t);
+  }, [props.tour, props.items.length, startTour]);
+
+  const ids = new Set(props.items.map((t) => t.id));
+  const steps = props.tour
+    ? TOURS[props.tour].filter((s) => !s.target || ids.has(s.target) || (s.target === "password" && props.email))
+    : [];
+  const onHelp = props.tour ? startTour : undefined;
+  const helpLabel = props.tour ? TOUR_HELP_LABEL[props.tour] : "";
   const pathname = usePathname();
   const panelRef = useRef<HTMLDivElement>(null);
   const openerRef = useRef<HTMLButtonElement>(null);
@@ -157,7 +209,7 @@ export function AppSidebar(props: Props) {
             <span className="sr-only">Закрыть меню</span>
           </button>
         </div>
-        <SidebarBody {...props} compact={false} />
+        <SidebarBody {...props} compact={false} onHelp={onHelp} helpLabel={helpLabel} />
       </div>
 
       {/* Широкий экран: постоянный сайдбар */}
@@ -182,13 +234,22 @@ export function AppSidebar(props: Props) {
             U<span className="sr-only">niMax — в начало</span>
           </Link>
         </div>
-        <SidebarBody {...props} compact />
+        <SidebarBody {...props} compact onHelp={onHelp} helpLabel={helpLabel} />
       </aside>
+
+      {touring && steps.length > 0 && <Tour steps={steps} onClose={endTour} />}
     </>
   );
 }
 
-function SidebarBody({ items, active, email, compact }: Props & { compact: boolean }) {
+function SidebarBody({
+  items,
+  active,
+  email,
+  compact,
+  onHelp,
+  helpLabel,
+}: Props & { compact: boolean; onHelp?: () => void; helpLabel: string }) {
   // На широком экране в свёрнутом виде подписи прячутся (остаются для скринридеров), иконки — с подсказкой title
   const label = compact ? "sidebar-collapsed:sr-only" : "";
   const row = cn(
@@ -207,6 +268,7 @@ function SidebarBody({ items, active, email, compact }: Props & { compact: boole
               <li key={t.id}>
                 <Link
                   href={t.href}
+                  data-tour={t.id}
                   aria-current={current ? "page" : undefined}
                   title={compact ? t.label : undefined}
                   className={cn(row, current ? "bg-ink text-canvas" : "text-ink hover:bg-line/50")}
@@ -228,9 +290,20 @@ function SidebarBody({ items, active, email, compact }: Props & { compact: boole
           <ThemeToggle />
           <span className={cn("text-sm text-muted", label)}>Тема</span>
         </div>
+        {onHelp && (
+          <button type="button" onClick={onHelp} title={compact ? helpLabel : undefined} className={cn(row, "w-full text-ink hover:bg-line/50")}>
+            <HelpCircle aria-hidden="true" className="size-5 shrink-0" />
+            <span className={label}>{helpLabel}</span>
+          </button>
+        )}
         {email && (
           <>
-            <Link href="/account/password" title={compact ? "Пароль для входа" : undefined} className={cn(row, "text-ink hover:bg-line/50")}>
+            <Link
+              href="/account/password"
+              data-tour="password"
+              title={compact ? "Пароль для входа" : undefined}
+              className={cn(row, "text-ink hover:bg-line/50")}
+            >
               <KeyRound aria-hidden="true" className="size-5 shrink-0" />
               <span className={label}>Пароль для входа</span>
             </Link>

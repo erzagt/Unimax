@@ -27,6 +27,7 @@ function AdminHeader({ email, active, role = "admin" }: { email?: string; active
       email={email}
       roleLabel={role === "admin" ? "Админка" : "Наставник"}
       label="Меню админки"
+      tour={email ? "admin" : undefined}
     />
   );
 }

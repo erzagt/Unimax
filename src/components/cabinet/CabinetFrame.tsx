@@ -36,7 +36,7 @@ function CabinetNav({ session, active }: { session: Session; active: CabinetTab 
       locked: false,
     });
   }
-  return <AppSidebar items={items} active={active} email={session.user.email} label="Разделы кабинета" />;
+  return <AppSidebar items={items} active={active} email={session.user.email} label="Разделы кабинета" tour="cabinet" />;
 }
 
 function Skeleton() {
