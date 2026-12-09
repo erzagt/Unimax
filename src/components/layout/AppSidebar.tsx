@@ -4,15 +4,26 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  BookOpen,
+  CalendarDays,
   ChevronsLeft,
   ChevronsRight,
+  ClipboardList,
+  FileText,
+  Flag,
   GraduationCap,
+  House,
   Inbox,
   KeyRound,
+  Layers,
   Library,
+  Lock,
   LogOut,
   Menu,
+  PenLine,
   ScrollText,
+  ShieldCheck,
+  Timer,
   Users,
   X,
   type LucideIcon,
@@ -22,24 +33,46 @@ import { Logo } from "@/components/layout/Logo";
 import { SIDEBAR_KEY, ThemeToggle } from "@/components/layout/ThemeToggle";
 import { cn } from "@/lib/utils";
 
-export type SidebarItem = { id: string; label: string; href: string };
+/** Пункт меню. Иконка — по id (компоненты иконок нельзя передать с сервера в клиент). */
+export type SidebarItem = { id: string; label: string; href: string; locked?: boolean };
 
 const ICONS: Record<string, LucideIcon> = {
+  // админка
   leads: Inbox,
   users: Users,
   school: GraduationCap,
   bank: Library,
   log: ScrollText,
+  // кабинет ученика
+  home: House,
+  course: BookOpen,
+  vocab: Layers,
+  schedule: CalendarDays,
+  homework: ClipboardList,
+  tests: Timer,
+  essays: PenLine,
+  deadlines: Flag,
+  // переходы между кабинетом и админкой
+  admin: ShieldCheck,
+  cabinet: FileText,
 };
 
-type Props = { items: SidebarItem[]; active: string; email?: string; roleLabel: string };
+type Props = {
+  items: SidebarItem[];
+  active: string;
+  email?: string;
+  /** Подпись рядом с логотипом («Админка», «Наставник»), необязательно. */
+  roleLabel?: string;
+  /** Подпись меню для скринридеров. */
+  label: string;
+};
 
 /**
- * Навигация админки. На широком экране — сайдбар слева, сворачивается до иконок
+ * Навигация админки и кабинета. На широком экране — сайдбар слева, сворачивается до иконок
  * (атрибут <html data-sidebar="collapsed"> + localStorage). На узком — кнопка «Меню»
  * и выезжающая панель. Анимации отключаются при prefers-reduced-motion.
  */
-export function AdminSidebar(props: Props) {
+export function AppSidebar(props: Props) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -74,7 +107,7 @@ export function AdminSidebar(props: Props) {
       <div className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-line bg-canvas/90 px-4 backdrop-blur lg:hidden">
         <div className="flex items-center gap-3">
           <Logo />
-          <Badge tone="outline">{props.roleLabel}</Badge>
+          {props.roleLabel && <Badge tone="outline">{props.roleLabel}</Badge>}
         </div>
         <button
           ref={openerRef}
@@ -103,7 +136,7 @@ export function AdminSidebar(props: Props) {
         ref={panelRef}
         role="dialog"
         aria-modal="true"
-        aria-label="Меню админки"
+        aria-label={props.label}
         inert={!open}
         className={cn(
           "fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-line bg-canvas shadow-soft transition-transform duration-300 ease-out motion-reduce:transition-none lg:hidden",
@@ -113,7 +146,7 @@ export function AdminSidebar(props: Props) {
         <div className="flex h-14 items-center justify-between gap-3 border-b border-line px-4">
           <div className="flex items-center gap-3">
             <Logo />
-            <Badge tone="outline">{props.roleLabel}</Badge>
+            {props.roleLabel && <Badge tone="outline">{props.roleLabel}</Badge>}
           </div>
           <button
             type="button"
@@ -129,22 +162,24 @@ export function AdminSidebar(props: Props) {
 
       {/* Широкий экран: постоянный сайдбар */}
       <aside
-        aria-label="Меню админки"
+        aria-label={props.label}
         className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-canvas transition-[width] duration-300 ease-out motion-reduce:transition-none lg:flex sidebar-collapsed:w-18"
       >
         <div className="flex h-16 items-center gap-3 overflow-hidden px-5 sidebar-collapsed:justify-center sidebar-collapsed:px-0">
           <span className="sidebar-collapsed:hidden">
             <Logo />
           </span>
-          <Badge tone="outline" className="sidebar-collapsed:hidden">
-            {props.roleLabel}
-          </Badge>
+          {props.roleLabel && (
+            <Badge tone="outline" className="sidebar-collapsed:hidden">
+              {props.roleLabel}
+            </Badge>
+          )}
           <Link
             href={props.items[0]?.href ?? "/admin"}
             className="hidden size-10 items-center justify-center rounded-full bg-ink font-serif text-lg text-canvas sidebar-collapsed:inline-flex"
             title="UniMax"
           >
-            U<span className="sr-only">niMax — на главную админки</span>
+            U<span className="sr-only">niMax — в начало</span>
           </Link>
         </div>
         <SidebarBody {...props} compact />
@@ -177,7 +212,10 @@ function SidebarBody({ items, active, email, compact }: Props & { compact: boole
                   className={cn(row, current ? "bg-ink text-canvas" : "text-ink hover:bg-line/50")}
                 >
                   <Icon aria-hidden="true" className="size-5 shrink-0" />
-                  <span className={cn("truncate", label)}>{t.label}</span>
+                  <span className={cn("min-w-0 flex-1 truncate", label)}>{t.label}</span>
+                  {t.locked && (
+                    <Lock aria-label="закрыто" className={cn("size-3.5 shrink-0 opacity-60", compact && "sidebar-collapsed:hidden")} />
+                  )}
                 </Link>
               </li>
             );

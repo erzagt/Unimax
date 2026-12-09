@@ -2,21 +2,20 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { ArrowRight, KeyRound, Lock, LogOut, ShieldAlert } from "lucide-react";
+import { ArrowRight, Lock, ShieldAlert } from "lucide-react";
 import { site } from "@content/site";
 import { Badge, Button, Card, Container, Heading, IconTile } from "@/components/ui";
 import { WhatsAppIcon } from "@/components/icons";
-import { Logo } from "@/components/layout/Logo";
+import { AppSidebar, type SidebarItem } from "@/components/layout/AppSidebar";
 import { getSession, hasCabinet, type Session } from "@/lib/auth";
 import { cn } from "@/lib/utils";
-import { ThemeToggle } from "@/components/layout/ThemeToggle";
-import { ActiveTabIntoView } from "./ActiveTabIntoView";
 
-export type CabinetTab = "home" | "course" | "schedule" | "homework" | "tests" | "essays" | "deadlines";
+export type CabinetTab = "home" | "course" | "vocab" | "schedule" | "homework" | "tests" | "essays" | "deadlines";
 
 const tabs: { id: CabinetTab; label: string; href: string; locked?: boolean }[] = [
   { id: "home", label: "Главная", href: "/dashboard" },
   { id: "course", label: "Курсы", href: "/dashboard/course", locked: true },
+  { id: "vocab", label: "SAT Vocab", href: "/dashboard/vocab" },
   { id: "schedule", label: "Расписание", href: "/dashboard/schedule", locked: true },
   { id: "homework", label: "Домашка", href: "/dashboard/homework", locked: true },
   { id: "tests", label: "Пробники", href: "/dashboard/tests" },
@@ -24,66 +23,20 @@ const tabs: { id: CabinetTab; label: string; href: string; locked?: boolean }[] 
   { id: "deadlines", label: "Поступление", href: "/dashboard/deadlines" },
 ];
 
-function CabinetHeader({ session, active }: { session: Session; active: CabinetTab }) {
+function CabinetNav({ session, active }: { session: Session; active: CabinetTab }) {
   const open = hasCabinet(session);
-  return (
-    <header className="border-b border-line">
-      <Container className="flex h-16 items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <Logo />
-          {(session.role === "admin" || session.role === "teacher") && (
-            <Link
-              href={session.role === "admin" ? "/admin" : "/admin/school"}
-              className="text-sm text-muted underline-offset-4 hover:text-ink hover:underline"
-            >
-              {session.role === "admin" ? "Админка" : "Обучение"}
-            </Link>
-          )}
-        </div>
-        <div className="flex items-center gap-2">
-          <ThemeToggle />
-          <Link
-            href="/account/password"
-            className="inline-flex size-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-line/60 hover:text-ink focus-visible:outline-2 focus-visible:outline-ink"
-            title="Пароль для входа"
-          >
-            <KeyRound aria-hidden="true" className="size-4" />
-            <span className="sr-only">Пароль для входа</span>
-          </Link>
-          <form action="/auth/signout" method="post" className="flex items-center gap-3">
-            <span className="hidden text-sm text-muted sm:inline">{session.user.email}</span>
-            <Button type="submit" variant="ghost" size="sm" iconLeft={<LogOut className="size-4" aria-hidden="true" />}>
-              Выйти
-            </Button>
-          </form>
-        </div>
-      </Container>
-      {!session.blocked && (
-        <Container className="pb-3">
-          <nav id="cabinet-nav" aria-label="Разделы кабинета" className="relative -mx-1 overflow-x-auto px-1">
-            <ul className="flex w-max gap-1 rounded-full border border-line bg-surface/70 p-1">
-              {tabs.map((t) => (
-                <li key={t.id}>
-                  <Link
-                    href={t.href}
-                    aria-current={t.id === active ? "page" : undefined}
-                    className={cn(
-                      "flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm whitespace-nowrap transition-colors",
-                      t.id === active ? "bg-ink text-canvas" : "text-ink hover:bg-canvas",
-                    )}
-                  >
-                    {t.label}
-                    {t.locked && !open && <Lock aria-label="закрыто" className="size-3.5 opacity-60" />}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <ActiveTabIntoView navId="cabinet-nav" />
-        </Container>
-      )}
-    </header>
-  );
+  const items: SidebarItem[] = session.blocked
+    ? []
+    : tabs.map(({ id, label, href, locked }) => ({ id, label, href, locked: Boolean(locked && !open) }));
+  if (session.role === "admin" || session.role === "teacher") {
+    items.push({
+      id: "admin",
+      label: session.role === "admin" ? "Админка" : "Обучение (наставник)",
+      href: session.role === "admin" ? "/admin" : "/admin/school",
+      locked: false,
+    });
+  }
+  return <AppSidebar items={items} active={active} email={session.user.email} label="Разделы кабинета" />;
 }
 
 function Skeleton() {
@@ -153,7 +106,7 @@ async function Gate({ active, next, render, needsCabinet, lockedTitle }: FramePr
   if (!session) redirect(`/login?next=${encodeURIComponent(next)}`);
   return (
     <>
-      <CabinetHeader session={session} active={active} />
+      <CabinetNav session={session} active={active} />
       <Container className="py-8 sm:py-10">
         {session.blocked ? (
           <Blocked />
@@ -177,10 +130,10 @@ type FrameProps = {
   lockedTitle?: string;
 };
 
-/** Рамка страниц кабинета: проверка входа, шапка с разделами, стриминг контента. */
+/** Рамка страниц кабинета: проверка входа, сайдбар с разделами, стриминг контента. */
 export function CabinetFrame(props: FrameProps) {
   return (
-    <main className="min-h-dvh pb-16">
+    <main className="min-h-dvh pb-16 transition-[padding] duration-300 ease-out motion-reduce:transition-none lg:pl-64 lg:sidebar-collapsed:pl-18">
       <Suspense fallback={<Skeleton />}>
         <Gate {...props} />
       </Suspense>

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Card, Container } from "@/components/ui";
-import { AdminSidebar } from "./AdminSidebar";
+import { AppSidebar } from "@/components/layout/AppSidebar";
 import { getAuth, type AuthState, type Role } from "@/lib/auth";
 
 export type AdminTab = "leads" | "users" | "school" | "bank" | "log";
@@ -18,7 +18,17 @@ const tabs: { id: AdminTab; label: string; href: string; teacher?: boolean }[] =
 
 function AdminHeader({ email, active, role = "admin" }: { email?: string; active: AdminTab; role?: Role }) {
   const visible = (role === "admin" ? tabs : tabs.filter((t) => t.teacher)).map(({ id, label, href }) => ({ id, label, href }));
-  return <AdminSidebar items={visible} active={active} email={email} roleLabel={role === "admin" ? "Админка" : "Наставник"} />;
+  // Админу и наставнику — переход в свой кабинет ученика (там курсы, словарь и т.д.)
+  const items = email ? [...visible, { id: "cabinet", label: "Кабинет ученика", href: "/dashboard" }] : visible;
+  return (
+    <AppSidebar
+      items={items}
+      active={active}
+      email={email}
+      roleLabel={role === "admin" ? "Админка" : "Наставник"}
+      label="Меню админки"
+    />
+  );
 }
 
 function AdminSkeleton() {
