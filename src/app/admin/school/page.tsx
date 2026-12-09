@@ -76,13 +76,17 @@ function LessonRow({ lesson: l, tracks }: { lesson: Lesson; tracks: readonly Tra
   return (
     <li>
       <details className="group rounded-card border border-line/70 bg-surface shadow-soft">
-        <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-4 gap-y-1 p-4 [&::-webkit-details-marker]:hidden">
-          <span className="w-40 text-sm text-muted first-letter:uppercase">
-            {formatDay(l.starts_at)}, {formatTime(l.starts_at)}
+        <summary className="flex cursor-pointer list-none items-start gap-3 p-4 sm:items-center [&::-webkit-details-marker]:hidden">
+          <span className="flex min-w-0 flex-1 flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-4">
+            <span className="flex flex-wrap items-center gap-2 sm:contents">
+              <span className="text-sm text-muted first-letter:uppercase sm:w-40 sm:shrink-0">
+                {formatDay(l.starts_at)}, {formatTime(l.starts_at)}
+              </span>
+              <Badge tone={TRACK_TONES[l.track]}>{TRACK_LABELS[l.track]}</Badge>
+            </span>
+            <span className="min-w-0 font-medium break-words text-ink sm:flex-1">{l.title}</span>
           </span>
-          <Badge tone={TRACK_TONES[l.track]}>{TRACK_LABELS[l.track]}</Badge>
-          <span className="min-w-0 flex-1 font-medium text-ink">{l.title}</span>
-          <span className="text-sm text-muted group-open:hidden">Изменить</span>
+          <span className="shrink-0 text-sm text-muted group-open:hidden">Изменить</span>
         </summary>
         <div className="space-y-5 border-t border-line p-5">
           <LessonForm lesson={l} tracks={tracks} />

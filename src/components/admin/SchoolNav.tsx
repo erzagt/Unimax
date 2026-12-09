@@ -8,6 +8,7 @@ const items = [
   { id: "homework", label: "Задания", href: "/admin/school/homework" },
   { id: "essays", label: "Эссе", href: "/admin/school/essays" },
   { id: "course", label: "Курсы", href: "/admin/school/course" },
+  { id: "tests", label: "Пробники", href: "/admin/school/tests" },
 ] as const;
 
 /** Заголовок и подразделы вкладки «Обучение». */
@@ -24,7 +25,8 @@ export function SchoolNav({
 }) {
   const own = tracks.filter((t) => t !== "other");
   const visible = items.filter(
-    (i) => (i.id !== "essays" || tracks.includes("essay")) && (i.id !== "course" || tracks.includes("sat") || tracks.includes("essay")),
+    (i) => (i.id !== "essays" || tracks.includes("essay")) && (i.id !== "course" || tracks.includes("sat") || tracks.includes("essay")) &&
+      (i.id !== "tests" || tracks.includes("sat")),
   );
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">

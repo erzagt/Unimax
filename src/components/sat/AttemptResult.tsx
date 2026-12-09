@@ -10,10 +10,14 @@ export function AttemptResult({
   sections,
   finished,
   mock,
+  staff,
 }: {
   sections: PublicSection[];
   finished: Finished;
   mock?: Pick<MockConfig, "title" | "backHref" | "backLabel" | "assignmentId">;
+  staff?: boolean;
 }) {
-  return <SatResult sections={sections} finished={finished} onUnlocked={() => {}} onRestart={() => {}} cabinet mock={mock} />;
+  return (
+    <SatResult sections={sections} finished={finished} onUnlocked={() => {}} onRestart={() => {}} cabinet mock={mock} staff={staff} />
+  );
 }

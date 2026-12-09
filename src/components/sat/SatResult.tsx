@@ -30,9 +30,11 @@ type Props = {
   cabinet?: boolean;
   /** Пробник из банка: свой заголовок, ссылка назад, без формы контакта. */
   mock?: Pick<MockConfig, "title" | "backHref" | "backLabel" | "assignmentId">;
+  /** Смотрит наставник: «Ответ ученика» вместо «Твой ответ», без кнопок ученика. */
+  staff?: boolean;
 };
 
-export function SatResult({ sections, finished, onUnlocked, onRestart, cabinet, mock }: Props) {
+export function SatResult({ sections, finished, onUnlocked, onRestart, cabinet, mock, staff }: Props) {
   const { summary, unlocked } = finished;
   const full = summary.sections.length > 1;
   const max = full ? 1600 : 800;
@@ -128,7 +130,7 @@ export function SatResult({ sections, finished, onUnlocked, onRestart, cabinet, 
           </GlassCard>
 
           {unlocked ? (
-            <Review sections={sections} finished={finished} unlocked={unlocked} />
+            <Review sections={sections} finished={finished} unlocked={unlocked} staff={staff} />
           ) : finished.lockedNote ? (
             <Card padding="lg" className="flex gap-4">
               <Lock aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-muted" />
@@ -362,7 +364,17 @@ function modulesOf(section: PublicSection, route: Route | undefined): { label: s
 }
 
 /** Слабые темы и разбор каждого вопроса. */
-function Review({ sections, finished, unlocked }: { sections: PublicSection[]; finished: Finished; unlocked: Unlocked }) {
+function Review({
+  sections,
+  finished,
+  unlocked,
+  staff,
+}: {
+  sections: PublicSection[];
+  finished: Finished;
+  unlocked: Unlocked;
+  staff?: boolean;
+}) {
   const byId = new Map(unlocked.review.map((r) => [r.id, r]));
   const skills = [...unlocked.skills].sort((a, b) => a.correct / a.total - b.correct / b.total);
   const taken = sections.filter((s) => s.questions.some((q) => byId.has(q.id)));
@@ -399,7 +411,9 @@ function Review({ sections, finished, unlocked }: { sections: PublicSection[]; f
               {m.questions.map((q, i) => {
                 const r = byId.get(q.id);
                 if (!r) return null;
-                return <ReviewCard key={q.id} q={q} number={i + 1} r={r} chosen={finished.answers[q.id] ?? r.chosen} />;
+                return (
+                  <ReviewCard key={q.id} q={q} number={i + 1} r={r} chosen={finished.answers[q.id] ?? r.chosen} staff={staff} />
+                );
               })}
             </div>
           ))}
@@ -409,8 +423,21 @@ function Review({ sections, finished, unlocked }: { sections: PublicSection[]; f
   );
 }
 
-function ReviewCard({ q, number, r, chosen }: { q: PublicQuestion; number: number; r: ReviewItem; chosen: string | null }) {
+function ReviewCard({
+  q,
+  number,
+  r,
+  chosen,
+  staff,
+}: {
+  q: PublicQuestion;
+  number: number;
+  r: ReviewItem;
+  chosen: string | null;
+  staff?: boolean;
+}) {
   const ok = r.correct;
+  const yours = staff ? "Ответ ученика" : "Твой ответ";
   return (
     <details className="group rounded-card border border-line/70 bg-surface shadow-soft">
       <summary className="flex cursor-pointer list-none items-center gap-3 p-4 sm:p-5 [&::-webkit-details-marker]:hidden">
@@ -455,7 +482,7 @@ function ReviewCard({ q, number, r, chosen }: { q: PublicQuestion; number: numbe
                     <RichText text={c} />
                     {(isAnswer || isChosen) && (
                       <span className="mt-1 block text-xs font-medium text-muted">
-                        {isAnswer && isChosen ? "Твой ответ — верный" : isAnswer ? "Правильный ответ" : "Твой ответ"}
+                        {isAnswer && isChosen ? `${yours} — верный` : isAnswer ? "Правильный ответ" : yours}
                       </span>
                     )}
                   </span>
@@ -466,7 +493,7 @@ function ReviewCard({ q, number, r, chosen }: { q: PublicQuestion; number: numbe
         ) : (
           <dl className="mt-4 grid grid-cols-2 gap-3 text-[15px]">
             <div className="rounded-2xl border border-line px-4 py-3">
-              <dt className="text-xs font-medium text-muted">Твой ответ</dt>
+              <dt className="text-xs font-medium text-muted">{yours}</dt>
               <dd className="mt-1 font-semibold text-ink tabular-nums">{chosen ?? "—"}</dd>
             </div>
             <div className="rounded-2xl border border-ink bg-canvas px-4 py-3">

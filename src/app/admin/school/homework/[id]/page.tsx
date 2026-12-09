@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
-import { Badge, Card, Container, Heading } from "@/components/ui";
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { Badge, Button, Card, Container, Heading } from "@/components/ui";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { AdminFrame, type AdminAuth } from "@/components/admin/AdminFrame";
 import { AssignmentForm, ReviewForm } from "@/components/admin/SchoolForms";
@@ -113,9 +113,20 @@ async function AssignmentView({ auth, id }: { auth: AdminAuth; id: string }) {
 
       {results.length > 0 && (
         <section aria-labelledby="results-title" className="mt-8">
-          <h2 id="results-title" className="mb-3 text-sm font-medium text-muted">
-            Результаты теста · {results.length}
-          </h2>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+            <h2 id="results-title" className="text-sm font-medium text-muted">
+              Результаты теста · {results.length}. Нажмите на имя — подробный отчёт
+            </h2>
+            {a.mock_id && (
+              <Button
+                href={`/admin/school/tests/${a.mock_id}?hw=${a.id}`}
+                size="sm"
+                icon={<ArrowRight aria-hidden="true" className="size-4" />}
+              >
+                Разбор группы
+              </Button>
+            )}
+          </div>
           <Card padding="sm" className="overflow-x-auto p-0 sm:p-0">
             <table className="w-full min-w-[520px] text-left text-sm">
               <thead className="border-b border-line text-xs text-muted">
@@ -134,7 +145,12 @@ async function AssignmentView({ auth, id }: { auth: AdminAuth; id: string }) {
                 {results.map(({ s, at }) => (
                   <tr key={s.id} className="border-b border-line last:border-0">
                     <th scope="row" className="px-4 py-3 font-medium text-ink">
-                      {names.get(s.student_id) ?? "Ученик"}
+                      <Link
+                        href={`/admin/school/tests/attempt/${at.id}?from=${encodeURIComponent(`/admin/school/homework/${a.id}`)}`}
+                        className="underline-offset-4 hover:underline"
+                      >
+                        {names.get(s.student_id) ?? "Ученик"}
+                      </Link>
                     </th>
                     {(at.details?.sections ?? []).map((sec) => (
                       <td key={sec.section} className="px-4 py-3 text-ink tabular-nums">
