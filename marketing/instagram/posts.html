@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<title>UniMax — посты Instagram</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@400;500;600&family=Montserrat:wght@600&display=swap" rel="stylesheet" />
+<!--
+  Посты UniMax для Instagram (@unimaxprep). Данные постов — posts.js, рендер в PNG — render.cjs.
+  Каждый <section class="slide"> — картинка 1080×1350 (4:5). Правила стиля — README.md.
+-->
+<style>
+  :root {
+    --canvas: #f5f4f0;
+    --surface: #ffffff;
+    --ink: #121211;
+    --muted: #5c5b57;
+    --line: #e3e1db;
+    --line-strong: #cbc8c0;
+    --brand: #486bf5;   /* деталь в логотипе */
+
+    --sat: #ece7ff;   --sat-ink: #5a46c8;
+    --essay: #e1edfa; --essay-ink: #2c66a3;
+    --ec: #ffe8d9;    --ec-ink: #9e4716;
+    --adm: #e9f5d3;   --adm-ink: #4a7413;
+    --camp: #e3e8fe;  --camp-ink: #3150d6;
+
+    --serif: "Playfair Display", "Times New Roman", serif;
+    --sans: "Inter", system-ui, sans-serif;
+    --logo: "Montserrat", var(--sans);
+
+    --m: 88px;
+    --r-card: 44px;
+    --r-tile: 28px;
+    --shadow: 0 2px 4px rgb(18 18 17 / 0.04), 0 30px 60px -28px rgb(18 18 17 / 0.22);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #d9d7d0; font-family: var(--sans); color: var(--ink); padding: 40px; display: flex; flex-wrap: wrap; gap: 40px; }
+
+  .slide {
+    position: relative; overflow: hidden; width: 1080px; height: 1350px; flex: none;
+    background: var(--canvas); padding: var(--m); display: flex; flex-direction: column;
+  }
+  .slide::after { /* зерно, как на сайте */
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .32; mix-blend-mode: multiply; z-index: 5;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .44  0 0 0 0 .4  0 0 0 .22 0'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>");
+  }
+  .sat   { --tone: var(--sat);   --tone-ink: var(--sat-ink); }
+  .essay { --tone: var(--essay); --tone-ink: var(--essay-ink); }
+  .ec    { --tone: var(--ec);    --tone-ink: var(--ec-ink); }
+  .adm   { --tone: var(--adm);   --tone-ink: var(--adm-ink); }
+  .camp  { --tone: var(--camp);  --tone-ink: var(--camp-ink); }
+
+  /* шапка и подвал */
+  .top { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; flex: none; }
+  .logo { font-family: var(--logo); font-weight: 600; font-size: 36px; letter-spacing: -0.01em; display: inline-flex; align-items: flex-start; line-height: 1; }
+  .logo svg { width: 22px; height: 22px; margin: -5px 0 0 3px; fill: var(--brand); }
+  .handle { font-size: 24px; font-weight: 500; color: var(--muted); }
+  .bottom { position: relative; z-index: 2; margin-top: auto; padding-top: 28px; display: flex; align-items: center; justify-content: space-between; font-size: 24px; color: var(--muted); font-weight: 500; flex: none; }
+  .count { display: inline-flex; align-items: center; gap: 14px; font-variant-numeric: tabular-nums; }
+  .count svg { width: 30px; height: 30px; fill: var(--brand); }
+  .swipe { color: var(--ink); }
+
+  /* типографика */
+  .eyebrow { font-size: 24px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--tone-ink); display: inline-flex; align-items: center; gap: 14px; }
+  .eyebrow::before { content: ""; width: 40px; height: 2px; background: currentColor; }
+  .h1 { font-family: var(--serif); font-weight: 400; font-size: 112px; line-height: 1; letter-spacing: -0.02em; }
+  .h2 { font-family: var(--serif); font-weight: 400; font-size: 78px; line-height: 1.04; letter-spacing: -0.015em; }
+  .h3 { font-family: var(--serif); font-weight: 400; font-size: 46px; line-height: 1.15; }
+  em { font-style: italic; }
+  .lead { font-size: 36px; line-height: 1.4; color: var(--muted); }
+  .text { font-size: 32px; line-height: 1.48; color: var(--muted); }
+  .z { position: relative; z-index: 2; }
+  .main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: center; padding-bottom: 20px; }
+  .main.t-cover, .main.t-shot { justify-content: flex-start; padding-bottom: 0; }
+  .main.t-shot { padding-top: 56px; }
+  .main > :first-child { margin-top: 0 !important; }
+  .main.t-cover > :first-child { margin-top: var(--cover-top, 150px) !important; }
+
+  /* блоки */
+  .card { background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow); padding: 48px 52px; }
+  .tag { display: inline-flex; align-items: center; height: 48px; padding: 0 22px; border-radius: 999px; background: var(--tone); color: var(--tone-ink); font-size: 22px; font-weight: 600; flex: none; }
+  .btn { display: inline-flex; align-items: center; gap: 16px; height: 100px; padding: 0 52px; border-radius: 999px; background: var(--ink); color: var(--canvas); font-size: 32px; font-weight: 600; }
+  .piece-big { position: absolute; z-index: 1; fill: var(--tone); stroke: color-mix(in srgb, var(--tone-ink) 30%, transparent); stroke-width: .7; filter: drop-shadow(0 40px 50px rgb(18 18 17 / .12)); }
+  .num { font-family: var(--serif); font-style: italic; font-size: 190px; line-height: .8; color: var(--tone-ink); }
+
+  .bul { list-style: none; display: grid; margin-top: 52px; }
+  .bul li { display: grid; grid-template-columns: 46px 1fr; gap: 24px; align-items: start; padding: 30px 0; border-top: 1.5px solid var(--line-strong); font-size: 35px; line-height: 1.4; }
+  .bul li:last-child { border-bottom: 1.5px solid var(--line-strong); }
+  .bul svg { width: 36px; height: 36px; margin-top: 7px; fill: var(--tone-ink); }
+
+  .rows { list-style: none; display: grid; margin-top: 52px; }
+  .rows li { display: grid; grid-template-columns: 230px 1fr; gap: 32px; padding: 36px 0; border-top: 1.5px solid var(--line-strong); }
+  .rows li:last-child { border-bottom: 1.5px solid var(--line-strong); }
+  .rows .k { font-family: var(--serif); font-style: italic; font-size: 46px; line-height: 1.1; color: var(--tone-ink); }
+  .rows .v { font-size: 36px; line-height: 1.35; font-weight: 500; }
+  .rows .v span { display: block; font-weight: 400; color: var(--muted); font-size: 30px; margin-top: 8px; }
+
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 52px; }
+  .tile { background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--r-tile); padding: 38px 38px; }
+  .tile .k { font-size: 24px; color: var(--muted); }
+  .tile .v { font-family: var(--serif); font-size: 60px; margin-top: 12px; line-height: 1.05; }
+  .tile .s { font-size: 27px; color: var(--muted); margin-top: 8px; }
+
+  .screen { flex: 0 1 auto; min-height: 0; margin: 44px auto 0; width: 700px; border-radius: 40px; overflow: hidden; background: var(--canvas); border: 1.5px solid var(--line-strong); box-shadow: var(--shadow); display: flex; }
+  .screen img { width: 100%; min-height: 0; display: block; object-fit: cover; object-position: top; }
+
+  .facts { display: grid; margin-top: 30px; }
+  .facts div { display: flex; justify-content: space-between; align-items: baseline; padding: 16px 0; border-top: 1.5px solid var(--line-strong); }
+  .facts div:last-child { border-bottom: 1.5px solid var(--line-strong); }
+  .facts .k { font-size: 24px; color: var(--muted); }
+  .facts .v { font-family: var(--serif); font-size: 40px; }
+
+  .names { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; margin-top: 48px; }
+  .names div { padding: 17px 0; border-top: 1.5px solid var(--line-strong); font-size: 29px; line-height: 1.25; display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+  .names div small { font-size: 21px; color: var(--tone-ink); font-weight: 600; white-space: nowrap; }
+
+  .qa { display: grid; gap: 28px; margin-top: 52px; }
+  .qa .q { font-family: var(--serif); font-size: 44px; line-height: 1.15; }
+  .qa .a { font-size: 29px; line-height: 1.48; color: var(--muted); margin-top: 18px; }
+
+  .ctarows { display: grid; margin-top: 8px; }
+  .ctarows div { display: flex; justify-content: space-between; gap: 30px; padding: 24px 0; border-top: 1.5px solid var(--line); font-size: 31px; }
+  .ctarows div:first-child { border-top: 0; }
+  .ctarows span:first-child { color: var(--muted); }
+  .ctarows span:last-child { font-weight: 500; text-align: right; }
+  .note { font-size: 27px; line-height: 1.45; color: var(--muted); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- та же форма детали, что на сайте (src/lib/puzzle.ts) и в логотипе -->
+    <path id="piece" d="M100 100 L133.1 100 C140.1 100 142.1 94 137.1 88 C131.1 80 138.1 73 148.1 73 C158.1 73 165.1 80 159.1 88 C154.1 94 156.1 100 163.1 100 L200 100 L200 131.8 C200 138.8 206 140.8 212 135.8 C220 129.8 227 136.8 227 146.8 C227 156.8 220 163.8 212 157.8 C206 152.8 200 154.8 200 161.8 L200 200 L167.9 200 C160.9 200 158.9 194 163.9 188 C169.9 180 162.9 173 152.9 173 C142.9 173 135.9 180 141.9 188 C146.9 194 144.9 200 137.9 200 L100 200 L100 165.9 C100 158.9 106 156.9 112 161.9 C120 167.9 127 160.9 127 150.9 C127 140.9 120 133.9 112 139.9 C106 144.9 100 142.9 100 135.9 L100 100 Z" />
+  </defs>
+</svg>
+<script src="posts.js"></script>
+<script>
+  const PIECE = (cls = "", style = "") => `<svg class="${cls}" viewBox="70 70 160 160" style="${style}"><use href="#piece" /></svg>`;
+  const title = (t, i, cls = "h2", style = "") => `<h2 class="${cls}" style="${style}">${t}${i ? `<br><em>${i}</em>` : ""}</h2>`;
+
+  const R = {
+    cover: (s) => `
+      <div class="z" style="--cover-top: ${s.top ?? 150}px">
+        <div class="eyebrow">${s.eyebrow}</div>
+        ${title(s.title, s.italic, "h1", "margin-top: 44px")}
+        ${s.lead ? `<p class="lead" style="margin-top: 44px; max-width: 700px">${s.lead}</p>` : ""}
+      </div>
+      ${PIECE("piece-big", `width: 700px; right: ${s.px ?? -170}px; bottom: ${s.py ?? -230}px; transform: rotate(${s.rot ?? -14}deg)`)}`,
+
+    point: (s) => `
+      <div style="margin-top: 100px">
+        <div class="num">${s.num}</div>
+        ${title(s.title, s.italic, "h2", "margin-top: 40px")}
+        <p class="text" style="margin-top: 34px; max-width: 860px">${s.text}</p>
+      </div>
+      ${s.box ? `<div class="card" style="margin-top: 52px; display: flex; gap: 30px; align-items: flex-start">
+        <span class="tag">${s.box.label}</span><p style="font-size: 30px; line-height: 1.45">${s.box.text}</p></div>` : ""}`,
+
+    bullets: (s) => `
+      <div style="margin-top: 90px">${title(s.title, s.italic)}
+        ${s.lead ? `<p class="text" style="margin-top: 28px">${s.lead}</p>` : ""}</div>
+      <ul class="bul">${s.items.map((t) => `<li>${PIECE()}<span>${t}</span></li>`).join("")}</ul>
+      ${s.note ? `<p class="note" style="margin-top: 32px">${s.note}</p>` : ""}`,
+
+    rows: (s) => `
+      <div style="margin-top: 90px">${title(s.title, s.italic)}</div>
+      <ul class="rows">${s.rows.map(([k, v, d]) => `<li><span class="k">${k}</span><span class="v">${v}${d ? `<span>${d}</span>` : ""}</span></li>`).join("")}</ul>
+      ${s.note ? `<p class="note" style="margin-top: 32px">${s.note}</p>` : ""}`,
+
+    tiles: (s) => `
+      <div style="margin-top: 90px">${title(s.title, s.italic)}</div>
+      <div class="tiles">${s.tiles.map(([k, v, d]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div>${d ? `<div class="s">${d}</div>` : ""}</div>`).join("")}</div>
+      ${s.note ? `<p class="note" style="margin-top: 36px">${s.note}</p>` : ""}`,
+
+    shot: (s) => `
+      <div style="margin-top: 64px">${title(s.title, s.italic, "h2", "font-size: 70px")}
+        <p class="text" style="margin-top: 22px; font-size: 30px">${s.text}</p></div>
+      <div class="screen"><img src="assets/${s.img}" alt="" /></div>`,
+
+    mentor: (s) => `
+      <div style="display: grid; grid-template-columns: 400px 1fr; gap: 44px; margin-top: 64px; align-items: start">
+        <img src="${s.photo}" alt="" style="width: 400px; height: 500px; object-fit: cover; object-position: center 20%; border-radius: 40px" />
+        <div>
+          ${title(s.first, s.last, "h2", "font-size: 70px")}
+          <p class="text" style="font-size: 27px; margin-top: 18px; line-height: 1.35">${s.role}</p>
+          <div class="facts">${s.facts.map(([k, v]) => `<div><span class="k">${k}</span><span class="v">${v}</span></div>`).join("")}</div>
+        </div>
+      </div>
+      <p style="font-size: 28px; line-height: 1.5; margin-top: 44px">${s.about}</p>`,
+
+    duo: (s) => `
+      <div style="margin-top: 80px">${title(s.title, s.italic)}</div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 52px">
+        ${s.people.map((p) => `<div>
+          <img src="${p.photo}" alt="" style="width: 100%; height: 470px; object-fit: cover; object-position: center 20%; border-radius: 36px" />
+          <div class="h3" style="margin-top: 26px">${p.name}</div>
+          <p class="text" style="font-size: 26px; margin-top: 8px; line-height: 1.35">${p.role}</p></div>`).join("")}
+      </div>`,
+
+    names: (s) => `
+      <div style="margin-top: 80px">${title(s.title, s.italic)}</div>
+      <div class="names">${s.items.map(([n, c]) => `<div><span>${n}</span>${c && c !== "США" ? `<small>${c}</small>` : ""}</div>`).join("")}</div>
+      ${s.note ? `<p class="note" style="margin-top: 30px">${s.note}</p>` : ""}`,
+
+    qa: (s) => `
+      <div class="qa" style="margin-top: 72px">${s.items.map(([q, a]) => `<div class="card"><div class="q">${q}</div><div class="a">${a}</div></div>`).join("")}</div>`,
+
+    statement: (s) => `
+      <div class="z">
+        ${PIECE("", "width: 104px; fill: var(--tone-ink); transform: rotate(-10deg)")}
+        <p class="h2" style="margin-top: 52px; font-size: ${s.size ?? 82}px; line-height: 1.1">${s.text}</p>
+        ${s.sub ? `<p class="text" style="margin-top: 40px">${s.sub}</p>` : ""}
+      </div>`,
+
+    cta: (s) => `
+      <div style="margin-top: 80px">${title(s.title, s.italic, "h1", "font-size: 100px")}
+        ${s.lead ? `<p class="text" style="margin-top: 28px">${s.lead}</p>` : ""}</div>
+      ${s.rows ? `<div class="card ctarows" style="margin-top: 48px; padding: 20px 52px">${s.rows.map(([k, v]) => `<div><span>${k}</span><span>${v}</span></div>`).join("")}</div>` : ""}
+      <div style="margin-top: 52px"><span class="btn">${s.button ?? "Заявка — ссылка в шапке ↑"}</span></div>
+      ${s.note ? `<p class="note" style="margin-top: 30px">${s.note}</p>` : ""}`,
+  };
+
+  for (const post of POSTS) {
+    post.slides.forEach((s, i) => {
+      const n = String(i + 1).padStart(2, "0");
+      const last = i === post.slides.length - 1;
+      const el = document.createElement("section");
+      el.className = `slide ${s.tone ?? post.tone}`;
+      el.id = `${post.id}-${n}`;
+      if (s.type === "cover") el.style.setProperty("--cover-top", (s.top ?? 150) + "px");
+      el.innerHTML = `
+        <div class="top"><span class="logo">UniMax${PIECE()}</span><span class="handle">@unimaxprep</span></div>
+        <div class="main t-${s.type}">${R[s.type](s)}</div>
+        <div class="bottom"><span class="count">${PIECE()}${n} / ${String(post.slides.length).padStart(2, "0")}</span>
+          <span class="swipe">${last ? (post.last ?? "Сохрани, чтобы не потерять") : "Листай →"}</span></div>`;
+      document.body.append(el);
+    });
+  }
+</script>
+</body>
+</html>
