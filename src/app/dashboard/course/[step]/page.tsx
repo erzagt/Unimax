@@ -6,6 +6,7 @@ import { Badge, Button, Card, IconTile } from "@/components/ui";
 import { CabinetFrame } from "@/components/cabinet/CabinetFrame";
 import { CourseBlocks } from "@/components/course/CourseBlocks";
 import { CoursePractice } from "@/components/course/CoursePractice";
+import { signFiles } from "@/lib/files-server";
 import { CourseTaskForm, type InitialWork } from "@/components/course/CourseTaskForm";
 import type { Session } from "@/lib/auth";
 import { getCourse, getStep, gradePractice, publicStep, stepStates } from "@/lib/course";
@@ -56,6 +57,7 @@ async function Step({ session, params }: { session: Session; params: PageProps<"
         feedback: work.feedback,
         submitted_at: work.submitted_at,
         reviewed_at: work.reviewed_at,
+        files: await signFiles(work.files),
       }
     : null;
 
@@ -185,7 +187,7 @@ async function Step({ session, params }: { session: Session; params: PageProps<"
             отклик останется.
           </p>
           <div className="mt-6">
-            <CourseTaskForm stepId={step.id} task={pub.task} initial={initialWork} />
+            <CourseTaskForm stepId={step.id} task={pub.task} initial={initialWork} userId={session.user.id} />
           </div>
           {nextLink && "href" in nextLink && state.kind === "done" && (
             <Button href={nextLink.href} className="mt-6" variant="secondary">

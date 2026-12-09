@@ -4,6 +4,8 @@ import { getSession, hasCabinet, type Session } from "@/lib/auth";
 import { getCourse, getStep, gradePractice, stepStates } from "@/lib/course";
 import type { CourseStep } from "@/lib/course/build";
 import { PROGRESS_COLUMNS, type PracticeResult, type StepProgress } from "@/lib/course/types";
+import type { StoredFile } from "@/lib/files";
+import { removeReplacedFiles, verifyFiles } from "@/lib/files-server";
 import { rateLimit } from "@/lib/rate-limit";
 import type { Answers } from "@/lib/sat/score";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -100,7 +102,8 @@ export async function submitCourseWork(input: unknown): Promise<WorkSubmit> {
   const parsed = courseWorkSchema.safeParse(input);
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
-    return { ok: false, error: issue?.path[0] === "body" ? issue.message : "Не удалось отправить задание. Обнови страницу." };
+    const known = issue?.path[0] === "body" || issue?.path[0] === "files";
+    return { ok: false, error: known ? issue.message : "Не удалось отправить задание. Обнови страницу." };
   }
 
   const session = await getSession();
@@ -125,6 +128,16 @@ export async function submitCourseWork(input: unknown): Promise<WorkSubmit> {
     Object.entries(parsed.data.checklist).filter(([k]) => Number(k) >= 0 && Number(k) < items),
   );
 
+  if (!(await verifyFiles(session.user.id, parsed.data.files))) {
+    return { ok: false, error: "Файлы не загрузились до конца. Прикрепи их ещё раз." };
+  }
+  const { data: before } = await access.db
+    .from("course_work")
+    .select("files")
+    .eq("user_id", session.user.id)
+    .eq("step_id", step.id)
+    .maybeSingle<{ files: StoredFile[] }>();
+
   const now = new Date().toISOString();
   const { error } = await access.db.from("course_work").upsert(
     {
@@ -133,6 +146,7 @@ export async function submitCourseWork(input: unknown): Promise<WorkSubmit> {
       track: course.track,
       body: parsed.data.body,
       checklist,
+      files: parsed.data.files,
       status: "submitted",
       submitted_at: now,
       updated_at: now,
@@ -143,5 +157,6 @@ export async function submitCourseWork(input: unknown): Promise<WorkSubmit> {
     console.error("[course] не удалось сохранить задание:", error.message);
     return { ok: false, error: "Не удалось отправить задание. Попробуй ещё раз." };
   }
+  await removeReplacedFiles(before?.files ?? [], parsed.data.files);
   return { ok: true, submittedAt: now };
 }

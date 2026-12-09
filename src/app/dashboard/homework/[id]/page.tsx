@@ -19,6 +19,7 @@ import {
   type Assignment,
   type Submission,
 } from "@/lib/cabinet/shared";
+import { signFiles } from "@/lib/files-server";
 import { MOCK_MODE_LABELS } from "@/lib/sat/bank-shared";
 
 export const metadata: Metadata = {
@@ -51,6 +52,7 @@ async function Item({ session, id }: { session: Session; id: string }) {
   ]);
   if (!a) notFound();
   const state = homeworkState(a, s);
+  const files = await signFiles(s?.files);
 
   return (
     <div className="max-w-[760px]">
@@ -101,7 +103,13 @@ async function Item({ session, id }: { session: Session; id: string }) {
           </p>
         )}
         <div className="mt-5">
-          <HomeworkForm assignmentId={a.id} answer={s?.answer ?? ""} link={s?.link ?? ""} label={!s ? "Сдать задание" : s.status === "reviewed" ? "Отправить исправление" : "Обновить ответ"}
+          <HomeworkForm
+            assignmentId={a.id}
+            answer={s?.answer ?? ""}
+            link={s?.link ?? ""}
+            userId={session.user.id}
+            files={files}
+            label={!s ? "Сдать задание" : s.status === "reviewed" ? "Отправить исправление" : "Обновить ответ"}
           />
         </div>
       </Card>

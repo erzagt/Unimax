@@ -6,6 +6,8 @@ import { ADMISSIONS_CALENDAR } from "@content/admissions";
 import { fieldErrorsOf, type ActionState } from "@/lib/action-state";
 import { getSession, hasCabinet } from "@/lib/auth";
 import { wordCount, type EssayStatus } from "@/lib/cabinet/shared";
+import { parseFilesField, type StoredFile } from "@/lib/files";
+import { removeReplacedFiles, verifyFiles } from "@/lib/files-server";
 import { rateLimit } from "@/lib/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
@@ -44,6 +46,7 @@ export async function submitHomework(_prev: ActionState, fd: FormData): Promise<
     assignmentId: fd.get("assignmentId"),
     answer: fd.get("answer") ?? "",
     link: fd.get("link") ?? "",
+    files: parseFilesField(fd.get("files")),
   });
   if (!parsed.success) return { status: "error", message: "Проверь поля", fieldErrors: fieldErrorsOf(parsed.error.issues) };
   const v = parsed.data;
@@ -57,8 +60,18 @@ export async function submitHomework(_prev: ActionState, fd: FormData): Promise<
   if (!assignment) return { status: "error", message: "Задание не найдено" };
   // Задание-тест сдаётся только прохождением теста
   if (assignment.mock_id) return { status: "error", message: "Это задание — тест: нажми «Начать тест»." };
+  if (!(await verifyFiles(s.user.id, v.files))) {
+    return { status: "error", message: "Файлы не загрузились до конца. Прикрепи их ещё раз." };
+  }
 
-  const { error } = await createAdminClient()
+  const db = createAdminClient();
+  const { data: before } = await db
+    .from("submissions")
+    .select("files")
+    .eq("assignment_id", v.assignmentId)
+    .eq("student_id", s.user.id)
+    .maybeSingle<{ files: StoredFile[] }>();
+  const { error } = await db
     .from("submissions")
     .upsert(
       {
@@ -66,6 +79,7 @@ export async function submitHomework(_prev: ActionState, fd: FormData): Promise<
         student_id: s.user.id,
         answer: v.answer,
         link: v.link,
+        files: v.files,
         status: "submitted",
         submitted_at: new Date().toISOString(),
       },
@@ -75,6 +89,7 @@ export async function submitHomework(_prev: ActionState, fd: FormData): Promise<
     console.error("[cabinet] сдача домашки:", error.message);
     return FAILED;
   }
+  await removeReplacedFiles(before?.files ?? [], v.files);
   refresh();
   return { status: "ok", message: "Отправлено. Наставник проверит и оставит отзыв." };
 }

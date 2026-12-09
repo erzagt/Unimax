@@ -3,6 +3,7 @@
  * Модуль без секретов — используется и на сервере, и в клиентских формах.
  */
 import type { Tone } from "@/components/ui";
+import type { StoredFile } from "@/lib/files";
 import { plural } from "@/lib/utils";
 
 /** Часовой пояс школы: Казахстан, UTC+5. */
@@ -109,9 +110,11 @@ export type Submission = {
   reviewed_at: string | null;
   /** Попытка теста, если задание — пробник. */
   attempt_id: string | null;
+  /** Приложенные файлы (Storage `homework-files`). */
+  files: StoredFile[];
 };
 export const SUBMISSION_COLUMNS =
-  "id, assignment_id, student_id, answer, link, status, feedback, submitted_at, reviewed_at, attempt_id";
+  "id, assignment_id, student_id, answer, link, status, feedback, submitted_at, reviewed_at, attempt_id, files";
 
 export type Essay = {
   id: string;

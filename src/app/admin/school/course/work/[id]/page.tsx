@@ -8,6 +8,8 @@ import { ReviewForm } from "@/components/admin/SchoolForms";
 import { StudentName } from "@/components/admin/SchoolNav";
 import { RichText } from "@/components/sat/RichText";
 import { profileNames } from "@/lib/cabinet/admin-queries";
+import { AttachedFiles } from "@/components/files/AttachedFiles";
+import { signFiles } from "@/lib/files-server";
 import { formatDateTime, wordCount } from "@/lib/cabinet/shared";
 import { getStep } from "@/lib/course";
 import { CHECK_LABELS, WORK_COLUMNS, type CourseWork } from "@/lib/course/types";
@@ -34,7 +36,7 @@ async function WorkReview({ auth, id }: { auth: AdminAuth; id: string }) {
   const { data: w } = await auth.supabase.from("course_work").select(WORK_COLUMNS).eq("id", id).maybeSingle<CourseWork>();
   if (!w || !auth.tracks.includes(w.track as never)) notFound();
   const step = getStep(w.step_id);
-  const names = await profileNames([w.user_id]);
+  const [names, files] = await Promise.all([profileNames([w.user_id]), signFiles(w.files)]);
   const back = step ? `/admin/school/course?course=${step.course}` : "/admin/school/course";
 
   return (
@@ -70,10 +72,19 @@ async function WorkReview({ auth, id }: { auth: AdminAuth; id: string }) {
         </Card>
       )}
 
-      <Card padding="lg" className="mt-6">
-        <p className="mb-4 text-xs text-muted">{wordCount(w.body)} слов</p>
-        <div className="font-serif text-[18px] leading-relaxed whitespace-pre-line text-ink">{w.body}</div>
-      </Card>
+      {files.length > 0 && (
+        <Card padding="md" className="mt-6">
+          <p className="mb-3 text-xs font-semibold tracking-wide text-muted uppercase">Файлы ученика</p>
+          <AttachedFiles files={files} />
+        </Card>
+      )}
+
+      {w.body && (
+        <Card padding="lg" className="mt-6">
+          <p className="mb-4 text-xs text-muted">{wordCount(w.body)} слов</p>
+          <div className="font-serif text-[18px] leading-relaxed whitespace-pre-line text-ink">{w.body}</div>
+        </Card>
+      )}
 
       {step?.task?.checklist && Object.keys(w.checklist ?? {}).length > 0 && (
         <Card padding="md" className="mt-6">

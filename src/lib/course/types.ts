@@ -2,6 +2,7 @@
  * Курс SAT в кабинете: типы без ответов — общие для сервера и браузера.
  * Ответы к практике есть только в серверных файлах шагов (src/lib/course/steps).
  */
+import type { StoredFile } from "@/lib/files";
 import type { PublicQuestion, SectionId } from "@/lib/sat/types";
 
 /** Блок теории. Текст — с разметкой RichText: <b>, <i>, <u>, <sup>, <frac>a|b</frac>. */
@@ -81,8 +82,9 @@ export type CourseWork = {
   feedback: string | null;
   submitted_at: string;
   reviewed_at: string | null;
+  files: StoredFile[];
 };
-export const WORK_COLUMNS = "id, user_id, step_id, track, body, checklist, status, feedback, submitted_at, reviewed_at";
+export const WORK_COLUMNS = "id, user_id, step_id, track, body, checklist, status, feedback, submitted_at, reviewed_at, files";
 
 /** Состояние шага для ученика. */
 export type StepState =

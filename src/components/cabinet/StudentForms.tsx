@@ -24,6 +24,8 @@ import {
 } from "@/lib/cabinet/shared";
 import { plural } from "@/lib/utils";
 import { useFormAction } from "./useFormAction";
+import { FileAttach } from "@/components/files/FileAttach";
+import type { SharedFile } from "@/lib/files";
 
 const spinner = <Loader2 className="size-4 animate-spin" aria-hidden="true" />;
 
@@ -36,16 +38,26 @@ export function HomeworkForm({
   answer,
   link,
   label,
+  userId,
+  files: initialFiles,
 }: {
   assignmentId: string;
   answer: string;
   link: string;
   label: string;
+  userId: string;
+  files: SharedFile[];
 }) {
   const { state, pending, errors, form } = useFormAction(submitHomework);
+  const [files, setFiles] = useState(initialFiles);
   return (
     <form {...form} className="grid gap-4">
       <input type="hidden" name="assignmentId" value={assignmentId} />
+      <input
+        type="hidden"
+        name="files"
+        value={JSON.stringify(files.map(({ path, name, size, type }) => ({ path, name, size, type })))}
+      />
       <Textarea
         name="answer"
         id="hw-answer"
@@ -56,17 +68,23 @@ export function HomeworkForm({
         error={errors.answer}
         hint="Можно вставить текст, решение или ответы по пунктам."
       />
+      <div className="grid gap-2">
+        <p className="text-sm font-medium text-ink">
+          Файлы <span className="font-normal text-muted">— необязательно</span>
+        </p>
+        <FileAttach userId={userId} files={files} onChange={setFiles} disabled={pending} />
+      </div>
       <Input
         name="link"
         id="hw-link"
-        label="Ссылка на файл"
+        label="Или ссылка"
         optional
         type="url"
         inputMode="url"
         placeholder="https://docs.google.com/…"
         defaultValue={link}
         error={errors.link}
-        hint="Google Docs, Drive, фото решения — открой доступ по ссылке."
+        hint="Google Docs или Drive — открой доступ по ссылке."
       />
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={pending} iconLeft={pending ? spinner : <Send className="size-4" aria-hidden="true" />}>

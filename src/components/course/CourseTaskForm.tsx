@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { Check, MessageSquareText, PenLine } from "lucide-react";
 import { Badge, Button, Card, IconTile, Textarea } from "@/components/ui";
 import { RichText } from "@/components/sat/RichText";
+import { FileAttach } from "@/components/files/FileAttach";
+import type { SharedFile } from "@/lib/files";
 import { submitCourseWork } from "@/app/dashboard/course/actions";
 import { formatDateTime, wordCount } from "@/lib/cabinet/shared";
 import { CHECK_LABELS, type CheckMark, type CourseTask } from "@/lib/course/types";
@@ -17,14 +19,28 @@ export type InitialWork = {
   feedback: string | null;
   submitted_at: string;
   reviewed_at: string | null;
+  files: SharedFile[];
 };
 
 const MARKS: CheckMark[] = ["no", "partly", "yes"];
 const draftKey = (stepId: string) => `unimax:course-draft:${stepId}`;
+const filesKey = (files: SharedFile[]) => files.map((f) => f.path).join("|");
 
 /** Письменное задание шага: текст, чеклист самопроверки, отправка наставнику и его отклик. */
-export function CourseTaskForm({ stepId, task, initial }: { stepId: string; task: CourseTask; initial: InitialWork | null }) {
+export function CourseTaskForm({
+  stepId,
+  task,
+  initial,
+  userId,
+}: {
+  stepId: string;
+  task: CourseTask;
+  initial: InitialWork | null;
+  userId: string;
+}) {
   const [body, setBody] = useState(initial?.body ?? "");
+  const [files, setFiles] = useState<SharedFile[]>(initial?.files ?? []);
+  const [savedFiles, setSavedFiles] = useState(() => filesKey(initial?.files ?? []));
   const [checks, setChecks] = useState<Record<string, CheckMark>>(initial?.checklist ?? {});
   const [sentAt, setSentAt] = useState<string | null>(initial?.submitted_at ?? null);
   const [savedBody, setSavedBody] = useState(initial?.body ?? "");
@@ -54,7 +70,10 @@ export function CourseTaskForm({ stepId, task, initial }: { stepId: string; task
   }, [body, savedBody, stepId]);
 
   const words = wordCount(body);
-  const changed = body.trim() !== savedBody.trim() || JSON.stringify(checks) !== JSON.stringify(initial?.checklist ?? {});
+  const changed =
+    body.trim() !== savedBody.trim() ||
+    filesKey(files) !== savedFiles ||
+    JSON.stringify(checks) !== JSON.stringify(initial?.checklist ?? {});
   const target =
     task.minWords && task.maxWords
       ? `ориентир ${task.minWords}–${task.maxWords}`
@@ -67,13 +86,19 @@ export function CourseTaskForm({ stepId, task, initial }: { stepId: string; task
   function submit() {
     setError(null);
     start(async () => {
-      const res = await submitCourseWork({ stepId, body, checklist: checks });
+      const res = await submitCourseWork({
+        stepId,
+        body,
+        checklist: checks,
+        files: files.map(({ path, name, size, type }) => ({ path, name, size, type })),
+      });
       if (!res.ok) {
         setError(res.error);
         return;
       }
       setSentAt(res.submittedAt);
       setSavedBody(body);
+      setSavedFiles(filesKey(files));
       // Шаг мог стать пройденным — обновим статусы и кнопку следующего шага
       router.refresh();
       try {
@@ -135,6 +160,13 @@ export function CourseTaskForm({ stepId, task, initial }: { stepId: string; task
         />
       </div>
 
+      <div className="mt-5 grid gap-2">
+        <p className="text-sm font-medium text-ink">
+          Файлы <span className="font-normal text-muted">— если писал в Word или от руки</span>
+        </p>
+        <FileAttach userId={userId} files={files} onChange={setFiles} disabled={pending} />
+      </div>
+
       {task.checklist && task.checklist.length > 0 && (
         <div className="mt-6">
           <p className="text-sm font-medium text-ink">Самопроверка перед отправкой</p>
@@ -181,7 +213,7 @@ export function CourseTaskForm({ stepId, task, initial }: { stepId: string; task
         <Button
           type="button"
           onClick={submit}
-          disabled={pending || !body.trim() || (Boolean(sentAt) && !changed)}
+          disabled={pending || (!body.trim() && files.length === 0) || (Boolean(sentAt) && !changed)}
           iconLeft={sentAt && !changed ? <Check className="size-4" aria-hidden="true" /> : undefined}
         >
           {pending ? "Отправляем…" : sentAt ? (changed ? "Отправить новую версию" : "Отправлено") : "Отправить наставнику"}

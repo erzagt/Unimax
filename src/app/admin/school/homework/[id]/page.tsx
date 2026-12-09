@@ -17,6 +17,8 @@ import {
   type Assignment,
   type Submission,
 } from "@/lib/cabinet/shared";
+import { signFiles } from "@/lib/files-server";
+import { AttachedFiles } from "@/components/files/AttachedFiles";
 import { publishedMocks } from "@/lib/sat/bank";
 import { MOCK_MODE_LABELS } from "@/lib/sat/bank-shared";
 import type { Summary } from "@/lib/sat/score";
@@ -73,6 +75,8 @@ async function AssignmentView({ auth, id }: { auth: AdminAuth; id: string }) {
     ...studentIds,
   ]);
   const done = new Set(submissions.map((s) => s.student_id));
+  // Доступ к сдачам уже проверен RLS-запросом выше
+  const signed = new Map(await Promise.all(submissions.map(async (s) => [s.id, await signFiles(s.files)] as const)));
   const [attempts, mocks, mockTitle] = await Promise.all([
     a.mock_id ? attemptsOf(submissions) : Promise.resolve(new Map<string, AttemptRow>()),
     auth.tracks.includes("sat") ? publishedMocks() : Promise.resolve([]),
@@ -172,6 +176,7 @@ async function AssignmentView({ auth, id }: { auth: AdminAuth; id: string }) {
                 {s.answer && (
                   <Linkify text={s.answer} className="mt-4 rounded-2xl bg-canvas p-4 text-[15px] leading-relaxed whitespace-pre-line text-ink" />
                 )}
+                <AttachedFiles files={signed.get(s.id) ?? []} className="mt-4" />
                 {s.link && (
                   <a
                     href={s.link}

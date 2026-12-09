@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { filesSchema } from "@/lib/files";
 import { DEADLINE_STATUSES, fromLocalInput, lessonLink, ROUNDS, TRACKS } from "@/lib/cabinet/shared";
 
 const text = (min: number, max: number, empty = "Заполните поле") =>
@@ -80,8 +81,12 @@ export const homeworkSchema = z
     assignmentId: z.uuid(),
     answer: z.string().trim().max(20000, "Не больше 20 000 символов"),
     link: optionalUrl,
+    files: filesSchema,
   })
-  .refine((v) => v.answer.length > 0 || v.link, { message: "Напиши ответ или добавь ссылку", path: ["answer"] });
+  .refine((v) => v.answer.length > 0 || v.link || v.files.length > 0, {
+    message: "Напиши ответ, прикрепи файл или добавь ссылку",
+    path: ["answer"],
+  });
 
 export const essaySchema = z.object({
   id: z.union([z.uuid(), z.literal("")]).transform((v) => v || null),
