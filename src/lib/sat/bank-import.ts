@@ -8,6 +8,8 @@ import { parseNumeric, SPR_PATTERN } from "./score";
 import { DOMAIN_LABELS, LETTERS, SKILL_LABELS, type Domain, type SectionId, type Skill } from "./types";
 
 export type ImportDraft = {
+  /** Раздел: из метки «# MATH» в тексте или тот, что выбран на странице. */
+  section: SectionId;
   /** Номер из текста («1.», «Question 1») или порядковый. */
   n: number;
   passage: string;
@@ -27,6 +29,7 @@ export type ImportDraft = {
 
 /** Что уходит на сервер: вопрос с уже выбранными темой, навыком и сложностью. */
 export type ImportItem = {
+  section: SectionId;
   passage: string;
   prompt: string;
   choices: string[] | null;
@@ -220,7 +223,7 @@ function paragraphs(lines: string[]): string[][] {
   return out;
 }
 
-const KEEP_BREAK_RE = /^(?:[•·▪◦\-–*]\s|text\s*\d\b|текст\s*\d\b)/i;
+const KEEP_BREAK_RE = /^(?:[•·▪◦\-–*]\s|\||text\s*\d\b|текст\s*\d\b|(?:table|таблица|note|примечание)\s*:)/i;
 const LABEL_LINE_RE = /^(?:text|текст)\s*\d\s*:?$/i;
 
 /** Склеивает строки, разорванные при копировании из PDF. Маркеры «• » и «Text 1» — с новой строки. */
@@ -233,7 +236,7 @@ function unwrap(lines: string[]): string {
   );
 }
 
-function parseBlock(block: Block, index: number, section: SectionId): ImportDraft {
+function parseBlock(block: Block, index: number, section: SectionId): Omit<ImportDraft, "section"> {
   const explicit: Partial<Record<"passage" | "prompt" | "explanation", string[]>> = {};
   const body: string[] = [];
   const after: string[] = [];
@@ -445,6 +448,30 @@ export function moduleMarker(line: string): ModuleId | null {
   return null;
 }
 
+/**
+ * Строка-метка раздела: «# READING AND WRITING», «### MATH», «==== MATH ====», «# Раздел: Математика».
+ * Нужен знак # или === — чтобы слово «Math» в тексте вопроса не считалось меткой.
+ */
+const SECTION_RE =
+  /^\s*(?:#{1,6}|={3,})\s*(?:section|раздел)?\s*[:\-–—]?\s*(reading\s*(?:and|&|и)\s*writing|rw|math|математика)\s*(?:#{1,6}|={3,})?\s*$/i;
+
+export function sectionMarker(line: string): SectionId | null {
+  const m = SECTION_RE.exec(line);
+  if (!m) return null;
+  return /^(?:math|математика)$/i.test(m[1]) ? "math" : "rw";
+}
+
+/** Делит текст по меткам разделов. Текст до первой метки — раздел, выбранный на странице. */
+function splitSections(lines: string[], fallback: SectionId): { section: SectionId; lines: string[] }[] {
+  const out: { section: SectionId; lines: string[] }[] = [{ section: fallback, lines: [] }];
+  for (const line of lines) {
+    const s = sectionMarker(line);
+    if (s) out.push({ section: s, lines: [] });
+    else out[out.length - 1].lines.push(line);
+  }
+  return out.filter((p, i) => i > 0 || out.length === 1 || p.lines.some((l) => CHOICE_RE.test(l) || TAGS[2][0].test(l)));
+}
+
 /** Делит текст по меткам модулей. Текст до первой метки — модуль null. */
 function splitModules(lines: string[]): { module: ModuleId | null; lines: string[] }[] {
   const out: { module: ModuleId | null; lines: string[] }[] = [{ module: null, lines: [] }];
@@ -470,7 +497,7 @@ const pick = (o: Json, ...keys: string[]) => {
   return undefined;
 };
 
-function fromJson(data: unknown, section: SectionId): ImportDraft[] | null {
+function fromJson(data: unknown, fallback: SectionId): ImportDraft[] | null {
   const list = Array.isArray(data)
     ? data
     : data && typeof data === "object" && Array.isArray((data as Json).questions)
@@ -479,6 +506,7 @@ function fromJson(data: unknown, section: SectionId): ImportDraft[] | null {
   if (!list) return null;
   return list.map((raw, i) => {
     const o = (raw && typeof raw === "object" ? raw : {}) as Json;
+    const section = sectionMarker(`# ${str(pick(o, "section", "раздел"))}`) ?? fallback;
     const rawChoices = pick(o, "choices", "options", "answers", "variants");
     let choices: string[] | null = null;
     if (Array.isArray(rawChoices)) choices = rawChoices.map(str);
@@ -497,6 +525,7 @@ function fromJson(data: unknown, section: SectionId): ImportDraft[] | null {
     if (d && !domain) errors.push(`Тема «${d}» не найдена — выберите вручную`);
     if (s && !skill) errors.push(`Навык «${s}» не найден — выберите вручную`);
     return {
+      section,
       n: Number(pick(o, "number", "n", "id")) || i + 1,
       passage: str(pick(o, "passage", "text", "stimulus")).trim(),
       prompt: str(pick(o, "prompt", "question", "stem")).trim(),
@@ -516,7 +545,8 @@ function fromJson(data: unknown, section: SectionId): ImportDraft[] | null {
 // Проверка и точка входа
 // ---------------------------------------------------------------------------
 
-function check(d: ImportDraft, section: SectionId): ImportDraft {
+function check(d: ImportDraft): ImportDraft {
+  const section = d.section;
   const errors = [...d.errors];
   if (!d.prompt) errors.push("Не найден текст вопроса");
   if (d.prompt.length > 2000) errors.push("Вопрос длиннее 2000 символов");
@@ -551,7 +581,7 @@ export function parseImport(input: string, section: SectionId): ImportResult {
   if (t.startsWith("[") || t.startsWith("{")) {
     try {
       const drafts = fromJson(JSON.parse(t), section);
-      if (drafts) return { drafts: drafts.map((d) => check(d, section)), format: "json", notes };
+      if (drafts) return { drafts: drafts.map(check), format: "json", notes };
       notes.push("JSON распознан, но в нём нет списка вопросов (нужен массив или { \"questions\": [...] }).");
       return { drafts: [], format: "json", notes };
     } catch {
@@ -560,16 +590,21 @@ export function parseImport(input: string, section: SectionId): ImportResult {
   }
 
   const drafts: ImportDraft[] = [];
-  const chunks = splitModules(text.split("\n"));
-  for (const chunk of chunks) {
-    // Нумерация и ключ ответов — свои в каждом модуле
-    const { blocks, keyLines } = splitBlocks(chunk.lines);
-    const key = parseKey(keyLines);
-    if (keyLines.length && key.size) notes.push(`Ключ ответов${chunk.module ? ` (${chunk.module})` : ""}: найдено ${key.size}.`);
-    for (const [i, b] of blocks.entries()) {
-      const d = parseBlock(b, i, section);
-      if (!d.answer && key.has(d.n)) d.answer = key.get(d.n)!;
-      drafts.push(check({ ...d, module: chunk.module }, section));
+  const parts = splitSections(text.split("\n"), section);
+  if (parts.length > 1 || parts[0]?.section !== section) {
+    notes.push(`Разделы в тексте: ${parts.map((p) => (p.section === "rw" ? "Reading and Writing" : "Math")).join(", ")}.`);
+  }
+  for (const part of parts) {
+    for (const chunk of splitModules(part.lines)) {
+      // Нумерация и ключ ответов — свои в каждом модуле
+      const { blocks, keyLines } = splitBlocks(chunk.lines);
+      const key = parseKey(keyLines);
+      if (keyLines.length && key.size) notes.push(`Ключ ответов${chunk.module ? ` (${chunk.module})` : ""}: найдено ${key.size}.`);
+      for (const [i, b] of blocks.entries()) {
+        const d = parseBlock(b, i, part.section);
+        if (!d.answer && key.has(d.n)) d.answer = key.get(d.n)!;
+        drafts.push(check({ ...d, section: part.section, module: chunk.module }));
+      }
     }
   }
   return { drafts, format: "text", notes };

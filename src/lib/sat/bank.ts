@@ -14,6 +14,7 @@ import {
   type ModuleId,
 } from "./bank-shared";
 import { isCorrect, type GradeSection } from "./grade";
+import { passageParts } from "./passage";
 import { parseNumeric, type Answers } from "./score";
 import type { Letter, Mode, PublicQuestion, PublicSection, Question, Route, SectionId } from "./types";
 import { MODE_SECTIONS, SECTION_TITLES } from "./types";
@@ -27,7 +28,7 @@ export function toQuestion(r: BankQuestion): Question {
     domain: r.domain,
     skill: r.skill,
     difficulty: r.difficulty,
-    passages: r.passage.trim() ? [{ text: r.passage }] : [],
+    ...passageParts(r.passage),
     figure:
       r.image_path && r.image_width && r.image_height
         ? {
@@ -55,6 +56,8 @@ export function toPublic(q: Question): PublicQuestion {
     skill: q.skill,
     difficulty: q.difficulty,
     passages: q.passages,
+    notes: q.notes,
+    table: q.table,
     figure: q.figure,
     prompt: q.prompt,
     choices: q.choices,

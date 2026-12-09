@@ -271,10 +271,11 @@ export async function importQuestions(_prev: ActionState, fd: FormData): Promise
   }
   const parsed = importSchema.safeParse({ mockId: fd.get("mockId"), section: fd.get("section"), items });
   if (!parsed.success) return { status: "error", message: parsed.error.issues[0]?.message ?? "Проверьте вопросы" };
-  const { mockId, section } = parsed.data;
+  const { mockId } = parsed.data;
 
   const rows = [];
   for (const [i, item] of parsed.data.items.entries()) {
+    const section = item.section ?? parsed.data.section;
     const q = questionSchema.safeParse(importItemToForm(item, mockId, section));
     if (!q.success) {
       return { status: "error", message: `Вопрос ${i + 1}: ${q.error.issues[0]?.message ?? "ошибка в полях"}` };
@@ -301,24 +302,27 @@ export async function importQuestions(_prev: ActionState, fd: FormData): Promise
   if (!mock) return { status: "error", message: "Пробник не найден" };
   if (mock.status === "published") return PUBLISHED_LOCKED;
 
-  // Места и позиции — по каждому модулю отдельно
-  const limit = SECTION_LIMITS[section];
+  // Места и позиции — по каждому модулю каждого раздела отдельно
   const perModule: Record<string, number> = {};
-  for (const m of ["m1", "easy", "hard"] as const) {
-    const list = rows.filter((r) => r.module === m);
-    if (list.length === 0) continue;
-    const taken = await positions(auth, mockId, section, m);
-    const free = limit - taken.length;
-    if (list.length > free) {
-      return {
-        status: "error",
-        message: `${where(section, m)}: ${free > 0 ? `осталось мест ${free}, а вопросов ${list.length}` : "модуль уже заполнен"}.`,
-      };
+  for (const section of ["rw", "math"] as const) {
+    const limit = SECTION_LIMITS[section];
+    for (const m of ["m1", "easy", "hard"] as const) {
+      const list = rows.filter((r) => r.section === section && r.module === m);
+      if (list.length === 0) continue;
+      const taken = await positions(auth, mockId, section, m);
+      const free = limit - taken.length;
+      if (list.length > free) {
+        return {
+          status: "error",
+          message: `${where(section, m)}: ${free > 0 ? `осталось мест ${free}, а вопросов ${list.length}` : "модуль уже заполнен"}.`,
+        };
+      }
+      const start = Math.max(0, ...taken);
+      list.forEach((r, i) => (r.position = start + i + 1));
+      perModule[`${section}:${m}`] = list.length;
     }
-    const start = Math.max(0, ...taken);
-    list.forEach((r, i) => (r.position = start + i + 1));
-    perModule[m] = list.length;
   }
+  const sections = [...new Set(rows.map((r) => r.section))];
 
   const { error } = await auth.supabase.from("mock_questions").insert(rows);
   if (error) {
@@ -329,9 +333,9 @@ export async function importQuestions(_prev: ActionState, fd: FormData): Promise
     auth.user,
     "mock_question_import",
     { type: "mock", id: mockId, label: mock.title },
-    { section, count: rows.length, modules: perModule },
+    { section: sections.join("+"), count: rows.length, modules: perModule },
   );
-  redirect(`/admin/bank/${mockId}#${section}`);
+  redirect(`/admin/bank/${mockId}#${sections.length === 1 ? sections[0] : "rw"}`);
 }
 
 export async function deleteQuestion(_prev: ActionState, fd: FormData): Promise<ActionState> {

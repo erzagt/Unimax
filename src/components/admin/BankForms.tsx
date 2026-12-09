@@ -26,6 +26,7 @@ import {
 } from "@/lib/sat/bank-shared";
 import { DOMAIN_LABELS, LETTERS, SECTION_TITLES, SKILL_LABELS, type Domain, type PublicQuestion, type SectionId, type Skill } from "@/lib/sat/types";
 import { getBrowserClient } from "@/lib/supabase/client";
+import { passageParts } from "@/lib/sat/passage";
 import { cn } from "@/lib/utils";
 
 const spinner = <Loader2 className="size-4 animate-spin" aria-hidden="true" />;
@@ -244,7 +245,7 @@ export function QuestionEditor({
     domain,
     skill,
     difficulty,
-    passages: passage.trim() ? [{ text: passage }] : [],
+    ...passageParts(passage),
     figure: img
       ? { kind: "image", src: img.local ?? imageUrl(img.path), width: img.width, height: img.height, alt: img.alt || "Рисунок к заданию" }
       : undefined,

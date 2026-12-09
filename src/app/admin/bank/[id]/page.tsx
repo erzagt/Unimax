@@ -108,6 +108,16 @@ async function MockView({ auth, id }: { auth: AdminAuth; id: string }) {
         {!published && "«Открыть как тренировку» — после публикации: пробник появится у оплативших учеников в разделе «Пробники»."}
       </p>
 
+      {!published && (
+        <Button
+          href={`/admin/bank/${mock.id}/import?section=all`}
+          className="mt-5"
+          iconLeft={<ClipboardPaste aria-hidden="true" className="size-4" />}
+        >
+          Вставить весь пробник
+        </Button>
+      )}
+
       <details className="mt-6 rounded-card border border-line/70 bg-surface shadow-soft">
         <summary className="cursor-pointer list-none p-5 font-medium text-ink [&::-webkit-details-marker]:hidden">
           Название, описание и время

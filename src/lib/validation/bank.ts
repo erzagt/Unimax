@@ -103,6 +103,7 @@ export const questionMoveSchema = z.object({
 
 /** Импорт списком: вопросы уже разобраны в браузере, сервер проверяет каждый той же схемой. */
 export const importItemSchema = z.object({
+  section: z.enum(["rw", "math"]).optional(),
   passage: z.string(),
   prompt: z.string(),
   choices: z.array(z.string()).length(4).nullable(),
@@ -117,7 +118,7 @@ export const importItemSchema = z.object({
 export const importSchema = z.object({
   mockId: z.uuid(),
   section: z.enum(["rw", "math"]),
-  items: z.array(importItemSchema).min(1, "Нет вопросов для импорта").max(81, "Слишком много вопросов"),
+  items: z.array(importItemSchema).min(1, "Нет вопросов для импорта").max(147, "Слишком много вопросов"),
 });
 
 /** Вопрос импорта → поля обычной формы вопроса (чтобы проверить его questionSchema). */

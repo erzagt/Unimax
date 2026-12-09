@@ -18,13 +18,28 @@ import {
   type ModuleId,
 } from "@/lib/sat/bank-shared";
 import { IMPORT_EXAMPLE, parseImport, type ImportDraft, type ImportItem } from "@/lib/sat/bank-import";
-import { DOMAIN_LABELS, LETTERS, SKILL_LABELS, type Domain, type PublicQuestion, type SectionId, type Skill } from "@/lib/sat/types";
+import {
+  DOMAIN_LABELS,
+  LETTERS,
+  SECTION_TITLES,
+  SKILL_LABELS,
+  type Domain,
+  type PublicQuestion,
+  type SectionId,
+  type Skill,
+} from "@/lib/sat/types";
+
+const SECTIONS: SectionId[] = ["rw", "math"];
+import { passageParts } from "@/lib/sat/passage";
 import { cn } from "@/lib/utils";
 
 type Meta = { domain: Domain; skill: Skill; difficulty: Difficulty; module: ModuleId };
 
 const FORMAT_HELP: [string, string][] = [
+  ["# READING AND WRITING   # MATH", "метки разделов: можно вставить весь пробник сразу"],
   ["=== BASELINE ===  === EASY ===  === HARD ===", "метки модулей: модуль 1 и лёгкий/сложный модуль 2; нумерация в каждом своя"],
+  ["• заметка", "заметки ученика (Rhetorical Synthesis) — каждая с новой строки"],
+  ["Table: … и строки | a | b |", "таблица: первая строка — заголовки; под ней можно «Note: …»"],
   ["1.  или  Question 1", "начало вопроса (или разделитель ---)"],
   ["текст, пустая строка, вопрос", "последний абзац перед вариантами — вопрос, всё выше — текст (passage)"],
   ["A) … B) … C) … D) …", "варианты: каждый с новой строки или все в одну; подходят A) A. (A)"],
@@ -51,12 +66,11 @@ export function QuestionImport({
 }: {
   mockId: string;
   section: SectionId;
-  /** Сколько вопросов уже в каждом модуле. */
-  taken: Record<ModuleId, number>;
+  /** Сколько вопросов уже в каждом модуле каждого раздела. */
+  taken: Record<SectionId, Record<ModuleId, number>>;
   initialModule: ModuleId;
 }) {
   const { state, pending, form } = useFormAction(importQuestions);
-  const limit = SECTION_LIMITS[section];
   const firstDomain = SECTION_DOMAINS[section][0];
 
   const [text, setText] = useState("");
@@ -73,7 +87,10 @@ export function QuestionImport({
   /** Тема/навык/сложность: ручной выбор → из текста → значения по умолчанию. */
   function metaOf(d: ImportDraft, i: number): Meta {
     const o = overrides[i] ?? {};
-    const domain = o.domain ?? d.domain ?? defaults.domain;
+    // Значения по умолчанию заданы для раздела страницы; у вопроса другого раздела — его первая тема
+    const own = SECTION_DOMAINS[d.section];
+    const baseDomain = own.includes(defaults.domain) ? defaults.domain : own[0];
+    const domain = o.domain ?? d.domain ?? baseDomain;
     const fromText = d.skill && DOMAIN_SKILLS[domain].includes(d.skill) ? d.skill : null;
     const fallback = DOMAIN_SKILLS[domain].includes(defaults.skill) ? defaults.skill : DOMAIN_SKILLS[domain][0];
     return {
@@ -91,6 +108,7 @@ export function QuestionImport({
   }));
   const bad = drafts.filter((d) => d.errors.length > 0).length;
   const items: ImportItem[] = drafts.map((d, i) => ({
+    section: d.section,
     passage: d.passage,
     prompt: d.prompt,
     choices: d.choices,
@@ -98,12 +116,17 @@ export function QuestionImport({
     explanation: d.explanation,
     ...metaOf(d, i),
   }));
-  // Группы по модулям: сколько вопросов идёт в каждый и хватает ли мест
-  const groups = MODULES.map((m) => ({
-    module: m,
-    rows: drafts.map((d, i) => ({ d, i })).filter(({ i }) => items[i].module === m),
-    free: limit - taken[m],
-  })).filter((g) => g.rows.length > 0);
+  // Группы по разделам и модулям: сколько вопросов идёт в каждый и хватает ли мест
+  const groups = SECTIONS.flatMap((sec) =>
+    MODULES.map((m) => ({
+      section: sec,
+      module: m,
+      label: `${SECTION_TITLES[sec]} · ${MODULE_LABELS[m]}`,
+      rows: drafts.map((d, i) => ({ d, i })).filter(({ i }) => items[i].section === sec && items[i].module === m),
+      free: SECTION_LIMITS[sec] - taken[sec][m],
+      taken: taken[sec][m],
+    })),
+  ).filter((g) => g.rows.length > 0);
   const overflow = groups.filter((g) => g.rows.length > g.free);
   const tooMany = overflow.length > 0;
   const canSubmit = drafts.length > 0 && bad === 0 && !tooMany && !pending;
@@ -183,7 +206,10 @@ export function QuestionImport({
               label="Модуль"
               value={defaults.module}
               onChange={(e) => setDefaults({ ...defaults, module: e.target.value as ModuleId })}
-              options={MODULES.map((m) => ({ value: m, label: `${MODULE_LABELS[m]} · занято ${taken[m]}/${limit}` }))}
+              options={MODULES.map((m) => ({
+                value: m,
+                label: `${MODULE_LABELS[m]} · занято ${taken[section][m]}/${SECTION_LIMITS[section]}`,
+              }))}
             />
             <Select
               name="defaultDomain"
@@ -238,9 +264,9 @@ export function QuestionImport({
             </Card>
           )}
           {groups.map((g) => (
-            <div key={g.module} className="grid gap-3">
+            <div key={`${g.section}-${g.module}`} className="grid gap-3">
               <h3 className="mt-2 flex flex-wrap items-baseline gap-x-3 text-lg font-semibold text-ink">
-                {MODULE_LABELS[g.module]}
+                {g.label}
                 <span className={cn("text-sm font-normal", g.rows.length > g.free ? "font-medium text-danger" : "text-muted")}>
                   {g.rows.length} {g.rows.length > g.free ? `— а свободно только ${g.free}` : `из ${g.free} свободных`}
                 </span>
@@ -251,8 +277,8 @@ export function QuestionImport({
                     key={i}
                     d={d}
                     index={i}
-                    position={taken[g.module] + k + 1}
-                    section={section}
+                    position={g.taken + k + 1}
+                    section={d.section}
                     meta={metaOf(d, i)}
                     onMeta={setMeta}
                   />
@@ -269,7 +295,7 @@ export function QuestionImport({
         </Button>
         <p className="text-sm text-muted">
           {tooMany
-            ? `Не хватает мест: ${overflow.map((g) => `${MODULE_LABELS[g.module]} — лишних ${g.rows.length - g.free}`).join(", ")}.`
+            ? `Не хватает мест: ${overflow.map((g) => `${g.label} — лишних ${g.rows.length - g.free}`).join(", ")}.`
             : bad > 0
               ? "Исправьте вопросы с ошибками в тексте выше."
               : drafts.length > 0
@@ -304,7 +330,7 @@ function DraftCard({
     domain: meta.domain,
     skill: meta.skill,
     difficulty: meta.difficulty,
-    passages: d.passage ? [{ text: d.passage }] : [],
+    ...passageParts(d.passage),
     prompt: d.prompt || "—",
     choices: d.choices?.length === 4 ? (d.choices as [string, string, string, string]) : undefined,
   };
