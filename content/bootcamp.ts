@@ -132,7 +132,6 @@ export const bootcamp = {
         facts: [
           { value: "1590", label: "SAT" },
           { value: "7.0", label: "IELTS" },
-          { value: "12 кл.", label: "НИШ ФМН" },
           { value: "Топ-2", label: "курс эссе uaqiqaqi" },
         ],
         about:
@@ -145,7 +144,7 @@ export const bootcamp = {
         photoAlt: "Алия Толымханова, наставник UniMax по SAT",
         facts: [
           { value: "1540", label: "SAT" },
-          { value: "7.5", label: "IELTS" },
+          { value: "8.0", label: "IELTS" },
           { value: "5.0", label: "GPA" },
         ],
         about:
