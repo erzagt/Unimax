@@ -24,6 +24,11 @@
   --color-danger: #a8321f; /* ошибки форм — контраст 6.4:1 */
   --color-brand: #3d6bff; /* деталь пазла в логотипе */
   --color-logo-piece: var(--color-brand); /* в тёмной теме — цвет текста, как в тёмной версии логотипа */
+  /* маркер в текстах SAT Reading and Writing (Highlighter.tsx) */
+  --color-hl-yellow: #ffe27a;
+  --color-hl-green: #c6efa3;
+  --color-hl-blue: #b9d8ff;
+  --color-hl-pink: #ffc4dc;
 
   /* Пастельные акценты направлений — только в маленьких иконках */
   --color-sat: #ece7ff;
@@ -85,6 +90,10 @@
 
 [data-theme="dark"] {
   --color-logo-piece: currentColor;
+  --color-hl-yellow: rgb(250 204 21 / 0.38);
+  --color-hl-green: rgb(132 204 22 / 0.34);
+  --color-hl-blue: rgb(96 165 250 / 0.38);
+  --color-hl-pink: rgb(244 114 182 / 0.36);
   color-scheme: dark;
   --color-canvas: #141413;
   --color-surface: #1d1c1a;
@@ -180,3 +189,13 @@
     }
   }
 }
+
+/* Маркер: выделения рисует CSS Custom Highlight API, разметку не меняем */
+::highlight(hl-yellow) { background-color: var(--color-hl-yellow); color: var(--color-ink); }
+::highlight(hl-green) { background-color: var(--color-hl-green); color: var(--color-ink); }
+::highlight(hl-blue) { background-color: var(--color-hl-blue); color: var(--color-ink); }
+::highlight(hl-pink) { background-color: var(--color-hl-pink); color: var(--color-ink); }
+.hl-swatch-yellow { background-color: var(--color-hl-yellow); }
+.hl-swatch-green { background-color: var(--color-hl-green); }
+.hl-swatch-blue { background-color: var(--color-hl-blue); }
+.hl-swatch-pink { background-color: var(--color-hl-pink); }

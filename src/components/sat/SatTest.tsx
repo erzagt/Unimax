@@ -23,6 +23,7 @@ import type { Mode, PublicQuestion, PublicSection, SectionId } from "@/lib/sat/t
 import { MODE_SECTIONS } from "@/lib/sat/types";
 import { Button, Container } from "@/components/ui";
 import { cn, plural } from "@/lib/utils";
+import { Highlightable } from "./Highlighter";
 import { QuestionPanel, Stimulus, hasStimulus } from "./QuestionView";
 import { MockIntro, type MockConfig } from "./MockIntro";
 import { SatIntro } from "./SatIntro";
@@ -417,7 +418,13 @@ export function SatTest({ sections, mock }: { sections: PublicSection[]; mock?: 
           hasStimulus(q) ? (
             <Container className="grid gap-6 py-6 lg:grid-cols-2 lg:gap-0 lg:py-10">
               <section aria-label="Условие" className="lg:border-r lg:border-line-strong lg:pr-10">
-                <Stimulus q={q} />
+                {q.section === "rw" ? (
+                  <Highlightable key={q.id} storageKey={`${storageKey}:${progress.startedAt}:${q.id}`}>
+                    <Stimulus q={q} />
+                  </Highlightable>
+                ) : (
+                  <Stimulus q={q} />
+                )}
               </section>
               <section aria-label={`Вопрос ${progress.index + 1}`} className="lg:pl-10">
                 <QuestionPanel

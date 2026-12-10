@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { ArrowRight, Check, RotateCcw, X } from "lucide-react";
 import { Badge, Button, Card, IconTile } from "@/components/ui";
 import { RichText } from "@/components/sat/RichText";
+import { Highlightable } from "@/components/sat/Highlighter";
 import { hasStimulus, Stimulus } from "@/components/sat/QuestionView";
 import { submitCoursePractice } from "@/app/dashboard/course/actions";
 import type { PracticeResult } from "@/lib/course/types";
@@ -161,11 +162,16 @@ function QuestionCard({ q, n, value, review, onChange }: CardProps) {
           ))}
       </div>
 
-      {hasStimulus(q) && (
-        <div className="mt-5">
-          <Stimulus q={q} />
-        </div>
-      )}
+      {hasStimulus(q) &&
+        (q.section === "rw" ? (
+          <Highlightable storageKey={`course:${q.id}`} className="mt-5">
+            <Stimulus q={q} />
+          </Highlightable>
+        ) : (
+          <div className="mt-5">
+            <Stimulus q={q} />
+          </div>
+        ))}
 
       {q.choices ? (
         <fieldset className="mt-5" disabled={locked}>
