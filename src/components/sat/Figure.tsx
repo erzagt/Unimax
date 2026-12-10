@@ -99,13 +99,31 @@ function Shape({ f }: { f: ShapeFigure }) {
   return (
     <figure className="mx-auto w-full max-w-[340px]">
       <svg viewBox={`0 0 ${f.width} ${f.height}`} role="img" aria-label={f.alt} className="w-full text-ink">
-        <polygon
-          points={f.points.map(([x, y]) => `${x},${y}`).join(" ")}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={2}
-          strokeLinejoin="round"
-        />
+        {f.points.length > 0 && (
+          <polygon
+            points={f.points.map(([x, y]) => `${x},${y}`).join(" ")}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2}
+            strokeLinejoin="round"
+          />
+        )}
+        {f.circles?.map((c, i) => (
+          <circle key={`c${i}`} cx={c.c[0]} cy={c.c[1]} r={c.r} fill="none" stroke="currentColor" strokeWidth={2} />
+        ))}
+        {f.segments?.map((pts, i) => (
+          <polyline
+            key={`s${i}`}
+            points={pts.map(([x, y]) => `${x},${y}`).join(" ")}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.75}
+            strokeLinejoin="round"
+          />
+        ))}
+        {f.dots?.map(([x, y]) => (
+          <circle key={`d${x},${y}`} cx={x} cy={y} r={3.5} fill="currentColor" />
+        ))}
         {mark && <polyline points={mark} fill="none" stroke="currentColor" strokeWidth={1.5} />}
         {f.labels.map((l) => (
           <text

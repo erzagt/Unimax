@@ -82,6 +82,12 @@ export type ShapeFigure = {
   labels: { text: string; at: [number, number] }[];
   /** Вершина с отметкой прямого угла (индекс в points). */
   rightAngle?: number;
+  /** Окружности: центр и радиус в координатах рисунка. */
+  circles?: { c: [number, number]; r: number }[];
+  /** Дополнительные отрезки и ломаные (радиусы, хорды, параллельные прямые). */
+  segments?: [number, number][][];
+  /** Отмеченные точки. */
+  dots?: [number, number][];
   note?: string;
   alt: string;
 };
