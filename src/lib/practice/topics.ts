@@ -61,3 +61,12 @@ export const TOPICS: Topic[] = [
 ];
 
 export const TOPIC_BY_ID = new Map<string, Topic>(TOPICS.map((t) => [t.id, t]));
+
+/**
+ * Навыки, у которых нет своей темы, но задачи по ним живут в другой (экспонента — в нелинейных функциях,
+ * квадратные уравнения — и в уравнениях, и в функциях). Нужно для «Над чем поработать» → тренировка.
+ */
+export const EXTRA_SKILL_TOPICS: Partial<Record<Skill, TopicId[]>> = {
+  exponential: ["nonlinear-func"],
+  quadratics: ["nonlinear-func"],
+};

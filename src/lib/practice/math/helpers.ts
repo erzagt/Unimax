@@ -51,6 +51,23 @@ export function lin(a: number, b: number, v = "x") {
   return b === 0 ? head : `${head} ${signed(b)}`;
 }
 
+/**
+ * Многочлен по коэффициентам от старшей степени: poly([3, −5, 2]) → «3x² − 5x + 2».
+ * Нулевые члены пропускаются, коэффициенты ±1 не пишутся.
+ */
+export function poly(cs: number[], v = "x"): string {
+  const deg = cs.length - 1;
+  const parts: string[] = [];
+  cs.forEach((c, i) => {
+    if (c === 0) return;
+    const d = deg - i;
+    const mag = Math.abs(c);
+    const body = d === 0 ? num(mag) : `${mag === 1 ? "" : num(mag)}${v}${d > 1 ? `<sup>${d}</sup>` : ""}`;
+    parts.push(parts.length === 0 ? `${c < 0 ? "−" : ""}${body}` : ` ${c < 0 ? "−" : "+"} ${body}`);
+  });
+  return parts.join("") || "0";
+}
+
 /** Коэффициент перед переменной: 1 → «», −1 → «−». */
 export const coef = (k: number) => (k === 1 ? "" : k === -1 ? "−" : num(k));
 /** Отрицательное число в скобках — для подстановок «5 − (−3)». */

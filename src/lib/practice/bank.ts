@@ -4,7 +4,7 @@ import { MATH_GENERATORS, MATH_WRITTEN, type Generator } from "./math";
 import type { Rand } from "./rand";
 import { rng } from "./rand";
 import { RW_ITEMS } from "./rw";
-import { TOPIC_BY_ID, TOPICS, type Topic, type TopicId } from "./topics";
+import { EXTRA_SKILL_TOPICS, TOPIC_BY_ID, TOPICS, type Topic, type TopicId } from "./topics";
 
 /**
  * Банк задач тренировки дня по темам (официальные подтипы College Board):
@@ -56,9 +56,11 @@ export function practiceTopics(): Topic[] {
 
 /** Темы с задачами внутри крупного навыка (для «Над чем поработать» и слабых навыков в миксе). */
 export function topicsForSkill(skill: Skill): TopicId[] {
-  return practiceTopics()
+  const own = practiceTopics()
     .filter((t) => t.skill === skill)
     .map((t) => t.id);
+  const extra = (EXTRA_SKILL_TOPICS[skill] ?? []).filter((t) => hasItems(t) && !own.includes(t));
+  return [...own, ...extra];
 }
 
 export function hasPracticeSkill(skill: Skill) {
