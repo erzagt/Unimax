@@ -1,18 +1,23 @@
 import type { Metadata } from "next";
-import { Plus } from "lucide-react";
+import { CalendarPlus, Plus } from "lucide-react";
 import { Badge, Card, Container } from "@/components/ui";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { AdminFrame, type AdminAuth } from "@/components/admin/AdminFrame";
-import { LessonForm } from "@/components/admin/SchoolForms";
+import { LessonForm, ScheduleTemplateForm, TrackLinkForm, type TemplateMonth } from "@/components/admin/SchoolForms";
 import { SchoolNav } from "@/components/admin/SchoolNav";
 import { pendingCounts } from "@/lib/cabinet/admin-queries";
-import { formatDay, formatTime, LESSON_COLUMNS, nowMs, TRACK_LABELS, TRACK_TONES, type Lesson, type Track } from "@/lib/cabinet/shared";
+import { BOOTCAMP_HOURS, isTemplateTrack, templateSummary } from "@/lib/cabinet/bootcamp-schedule";
+import { formatDay, formatTime, LESSON_COLUMNS, nowMs, TIME_ZONE, TRACK_LABELS, TRACK_TONES, type Lesson, type Track } from "@/lib/cabinet/shared";
 import { deleteLesson } from "./actions";
 
 export const metadata: Metadata = {
   title: "Расписание — админка UniMax",
   robots: { index: false, follow: false },
 };
+
+/** «2027-01-04» → «4 января». */
+const dayMonth = (date: string) =>
+  new Intl.DateTimeFormat("ru-RU", { timeZone: TIME_ZONE, day: "numeric", month: "long" }).format(new Date(`${date}T12:00:00+05:00`));
 
 export default function SchoolPage() {
   return <AdminFrame allowTeacher active="school" next="/admin/school" render={(auth) => <Schedule auth={auth} />} />;
@@ -27,6 +32,9 @@ async function Schedule({ auth }: { auth: AdminAuth }) {
   const now = nowMs();
   const upcoming = lessons.filter((l) => Date.parse(l.starts_at) + l.duration_min * 60_000 > now);
   const past = lessons.filter((l) => !upcoming.includes(l)).reverse();
+  const months: TemplateMonth[] = templateSummary()
+    .filter((m) => isTemplateTrack(m.track) && auth.tracks.includes(m.track))
+    .map((m) => ({ track: m.track, month: m.month, count: m.count, range: `${dayMonth(m.first)} — ${dayMonth(m.last)}` }));
 
   return (
     <Container className="py-8 sm:py-10">
@@ -36,7 +44,24 @@ async function Schedule({ auth }: { auth: AdminAuth }) {
         {auth.role !== "admin" && " Здесь — занятия ваших направлений и «Общие»."}
       </p>
 
-      <details className="group mt-8 rounded-card border border-line/70 bg-surface shadow-soft" open={lessons.length === 0}>
+      {months.length > 0 && (
+        <details className="group mt-8 rounded-card border border-line/70 bg-surface shadow-soft" open={lessons.length === 0}>
+          <summary className="flex cursor-pointer list-none items-center gap-2 p-5 font-medium text-ink [&::-webkit-details-marker]:hidden">
+            <CalendarPlus aria-hidden="true" className="size-4" /> Расписание буткэмпа одной кнопкой
+          </summary>
+          <div className="grid gap-8 border-t border-line p-5">
+            <ScheduleTemplateForm months={months} hours={BOOTCAMP_HOURS} />
+            {upcoming.length > 0 && (
+              <div className="grid gap-3 border-t border-line pt-6">
+                <h3 className="font-medium text-ink">Сменить ссылку у будущих занятий</h3>
+                <TrackLinkForm tracks={auth.tracks} />
+              </div>
+            )}
+          </div>
+        </details>
+      )}
+
+      <details className="group mt-4 rounded-card border border-line/70 bg-surface shadow-soft" open={lessons.length === 0 && months.length === 0}>
         <summary className="flex cursor-pointer list-none items-center gap-2 p-5 font-medium text-ink [&::-webkit-details-marker]:hidden">
           <Plus aria-hidden="true" className="size-4" /> Добавить занятие
         </summary>

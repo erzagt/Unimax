@@ -54,6 +54,36 @@ export const lessonSchema = z.object({
   materials: optionalText(3000),
 });
 
+// Ссылка на урок: «meet.google.com/abc» без https:// тоже подойдёт.
+const meetLink = (required: boolean) =>
+  z
+    .string()
+    .trim()
+    .max(500, "Слишком длинная ссылка")
+    .transform((v, ctx) => {
+      if (!v) {
+        if (required) ctx.addIssue({ code: "custom", message: "Вставьте ссылку на урок" });
+        return null;
+      }
+      const url = lessonLink(v);
+      if (!url) ctx.addIssue({ code: "custom", message: "Нужна ссылка, например meet.google.com/abc-defg-hij" });
+      return url;
+    });
+
+/** Готовое расписание буткэмпа: какие месяцы создать и ссылка Meet для каждого. */
+export const scheduleTemplateSchema = z.object({
+  tracks: z.array(z.enum(["sat", "essay", "ec"])).min(1, "Отметьте хотя бы один месяц"),
+  linkSat: meetLink(false),
+  linkEssay: meetLink(false),
+  linkEc: meetLink(false),
+});
+
+/** Новая ссылка для всех будущих занятий направления. */
+export const trackLinkSchema = z.object({
+  track: trackSchema,
+  link: meetLink(true),
+});
+
 export const assignmentSchema = z.object({
   id: z.union([z.uuid(), z.literal("")]).transform((v) => v || null),
   title: text(1, 200, "Укажите название задания"),

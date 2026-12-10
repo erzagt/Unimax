@@ -2,10 +2,18 @@
 
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
-import { Button, Input, Select, Textarea } from "@/components/ui";
+import { Button, Checkbox, Input, Select, Textarea } from "@/components/ui";
 import { ActionStatus } from "@/components/admin/ActionForm";
 import { useFormAction } from "@/components/cabinet/useFormAction";
-import { reviewCourseWork, reviewEssay, reviewSubmission, saveAssignment, saveLesson } from "@/app/admin/school/actions";
+import {
+  createScheduleFromTemplate,
+  reviewCourseWork,
+  reviewEssay,
+  reviewSubmission,
+  saveAssignment,
+  saveLesson,
+  setTrackLink,
+} from "@/app/admin/school/actions";
 import { toLocalInput, TRACK_LABELS, TRACKS, type Assignment, type Lesson, type Track } from "@/lib/cabinet/shared";
 import { MOCK_MODE_LABELS, type MockOption } from "@/lib/sat/bank-shared";
 
@@ -81,6 +89,89 @@ export function LessonForm({ lesson, tracks }: { lesson?: Lesson; tracks: readon
       />
       <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
         <Submit pending={pending} label={lesson ? "Сохранить" : "Добавить занятие"} />
+        <ActionStatus state={state} pending={pending} />
+      </div>
+    </form>
+  );
+}
+
+/** Месяц шаблона буткэмпа — считает сервер (src/lib/cabinet/bootcamp-schedule.ts). */
+export type TemplateMonth = { track: "sat" | "essay" | "ec"; month: string; count: number; range: string };
+
+const LINK_FIELDS = { sat: "linkSat", essay: "linkEssay", ec: "linkEc" } as const;
+
+export function ScheduleTemplateForm({ months, hours }: { months: TemplateMonth[]; hours: string }) {
+  const { state, pending, errors, form } = useFormAction(createScheduleFromTemplate);
+  return (
+    <form {...form} className="grid gap-5">
+      <p className="text-sm text-muted">
+        Все уроки буткэмпа — {hours}. Темы SAT и эссе совпадают с шагами курсов в кабинете. Дни, где у направления
+        уже есть занятие, пропускаются, поэтому повторное нажатие не создаёт дублей. Потом любое занятие можно
+        поправить или удалить.
+      </p>
+      <ul className="grid gap-3">
+        {months.map((m) => (
+          <li key={m.track} className="grid gap-3 rounded-tile border border-line p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] sm:items-start">
+            <Checkbox
+              name="tracks"
+              value={m.track}
+              id={`tpl-${m.track}`}
+              defaultChecked
+              label={
+                <>
+                  <span className="font-medium text-ink">
+                    {m.month} — {TRACK_LABELS[m.track]}
+                  </span>
+                  <br />
+                  {m.count} занятий · {m.range}
+                </>
+              }
+            />
+            <Input
+              name={LINK_FIELDS[m.track]}
+              id={`tpl-link-${m.track}`}
+              label="Ссылка Google Meet"
+              optional
+              placeholder="meet.google.com/abc-defg-hij"
+              maxLength={500}
+              error={errors[LINK_FIELDS[m.track]]}
+            />
+          </li>
+        ))}
+      </ul>
+      {errors.tracks && (
+        <p role="alert" className="text-xs font-medium text-danger">
+          {errors.tracks}
+        </p>
+      )}
+      <p className="text-xs leading-relaxed text-muted">
+        Как получить одну ссылку на весь месяц: в Google Calendar создайте встречу на первый урок, в «Повторять» выберите
+        «Пн, ср, пт» до конца месяца и добавьте Google Meet — у всей серии будет одна и та же ссылка.
+      </p>
+      <div className="flex flex-wrap items-center gap-3">
+        <Submit pending={pending} label="Создать расписание" />
+        <ActionStatus state={state} pending={pending} />
+      </div>
+    </form>
+  );
+}
+
+export function TrackLinkForm({ tracks }: { tracks: readonly Track[] }) {
+  const { state, pending, errors, form } = useFormAction(setTrackLink, { resetOnOk: true });
+  return (
+    <form {...form} className="grid gap-4 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.4fr)] sm:items-start">
+      <Select name="track" id="link-track" label="Направление" options={trackOptions(tracks)} defaultValue={tracks[0]} error={errors.track} />
+      <Input
+        name="link"
+        id="link-url"
+        label="Новая ссылка"
+        placeholder="meet.google.com/abc-defg-hij"
+        maxLength={500}
+        error={errors.link}
+        hint="Заменит ссылку во всех занятиях направления, которые ещё не начались"
+      />
+      <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
+        <Submit pending={pending} label="Обновить ссылку" />
         <ActionStatus state={state} pending={pending} />
       </div>
     </form>

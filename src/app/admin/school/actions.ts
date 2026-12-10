@@ -7,7 +7,17 @@ import { audit } from "@/lib/admin/audit";
 import { getAuth } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { publishedMocks } from "@/lib/sat/bank";
-import { assignmentSchema, idSchema, lessonSchema, reviewSchema } from "@/lib/validation/cabinet";
+import { bootcampTemplate, BOOTCAMP_DURATION, lessonStart, type TemplateTrack } from "@/lib/cabinet/bootcamp-schedule";
+import { dayKey, TRACK_LABELS } from "@/lib/cabinet/shared";
+import { plural } from "@/lib/utils";
+import {
+  assignmentSchema,
+  idSchema,
+  lessonSchema,
+  reviewSchema,
+  scheduleTemplateSchema,
+  trackLinkSchema,
+} from "@/lib/validation/cabinet";
 
 const NO_ACCESS: ActionState = { status: "error", message: "Нет доступа" };
 const FAILED: ActionState = { status: "error", message: "Не удалось сохранить" };
@@ -75,6 +85,91 @@ export async function deleteLesson(_prev: ActionState, fd: FormData): Promise<Ac
   if (error) return FAILED;
   await audit(auth.user, "lesson_delete", { type: "lesson", id: parsed.data.id, label: data?.title });
   redirect("/admin/school");
+}
+
+/**
+ * Готовое расписание буткэмпа (src/lib/cabinet/bootcamp-schedule.ts): выбранные месяцы со ссылкой Meet.
+ * Дни, где у направления уже есть занятие, пропускаем — повторное нажатие не создаёт дублей.
+ */
+export async function createScheduleFromTemplate(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const auth = await requireAdmin();
+  if (!auth) return NO_ACCESS;
+  const parsed = scheduleTemplateSchema.safeParse({
+    tracks: fd.getAll("tracks"),
+    linkSat: fd.get("linkSat") ?? "",
+    linkEssay: fd.get("linkEssay") ?? "",
+    linkEc: fd.get("linkEc") ?? "",
+  });
+  if (!parsed.success) return { status: "error", message: "Проверьте поля", fieldErrors: fieldErrorsOf(parsed.error.issues) };
+  const v = parsed.data;
+  if (v.tracks.some((t) => !auth.tracks.includes(t))) return NO_TRACK;
+  const links: Record<TemplateTrack, string | null> = { sat: v.linkSat, essay: v.linkEssay, ec: v.linkEc };
+
+  const plan = bootcampTemplate().filter((l) => v.tracks.includes(l.track));
+  if (plan.length === 0) return { status: "error", message: "В шаблоне нет занятий" };
+  const { data: existing, error: readError } = await auth.supabase
+    .from("lessons")
+    .select("starts_at, track")
+    .in("track", v.tracks)
+    .gte("starts_at", `${plan[0].date}T00:00:00+05:00`)
+    .lte("starts_at", `${plan.at(-1)!.date}T23:59:59+05:00`);
+  if (readError) {
+    console.error("[school] шаблон, чтение:", readError.message);
+    return FAILED;
+  }
+  const busy = new Set((existing ?? []).map((l) => `${l.track}:${dayKey(l.starts_at)}`));
+  const rows = plan
+    .filter((l) => !busy.has(`${l.track}:${l.date}`))
+    .map((l) => ({
+      title: l.title,
+      track: l.track,
+      starts_at: lessonStart(l.date),
+      duration_min: BOOTCAMP_DURATION,
+      location: links[l.track],
+      materials: null,
+    }));
+  const skipped = plan.length - rows.length;
+  if (rows.length === 0) return { status: "ok", message: "Все занятия шаблона уже есть в расписании" };
+
+  const { error } = await auth.supabase.from("lessons").insert(rows);
+  if (error) {
+    console.error("[school] шаблон:", error.message);
+    return FAILED;
+  }
+  await audit(
+    auth.user,
+    "lesson_template",
+    { type: "lesson", id: "template", label: v.tracks.map((t) => TRACK_LABELS[t]).join(", ") },
+    { created: rows.length, skipped },
+  );
+  refresh();
+  const made = `Добавлено ${rows.length} ${plural(rows.length, ["занятие", "занятия", "занятий"])}`;
+  return { status: "ok", message: skipped ? `${made}, ${skipped} пропущено — в эти дни уже были занятия` : made };
+}
+
+/** Одна ссылка на все будущие занятия направления — например, когда создали новую встречу в Google Calendar. */
+export async function setTrackLink(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const auth = await requireAdmin();
+  if (!auth) return NO_ACCESS;
+  const parsed = trackLinkSchema.safeParse({ track: fd.get("track"), link: fd.get("link") ?? "" });
+  if (!parsed.success) return { status: "error", message: "Проверьте поля", fieldErrors: fieldErrorsOf(parsed.error.issues) };
+  const v = parsed.data;
+  if (!auth.tracks.includes(v.track)) return NO_TRACK;
+  const { data, error } = await auth.supabase
+    .from("lessons")
+    .update({ location: v.link })
+    .eq("track", v.track)
+    .gt("starts_at", new Date().toISOString())
+    .select("id");
+  if (error) {
+    console.error("[school] ссылка:", error.message);
+    return FAILED;
+  }
+  const n = data?.length ?? 0;
+  if (n === 0) return { status: "error", message: "Впереди нет занятий этого направления" };
+  await audit(auth.user, "lesson_links", { type: "lesson", id: v.track, label: TRACK_LABELS[v.track] }, { updated: n, link: v.link });
+  refresh();
+  return { status: "ok", message: `Ссылка обновлена в ${n} ${plural(n, ["занятии", "занятиях", "занятиях"])}` };
 }
 
 // ---------------------------------------------------------------------------

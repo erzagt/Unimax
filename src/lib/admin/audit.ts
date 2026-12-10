@@ -17,6 +17,8 @@ export const AUDIT_LABELS: Record<string, string> = {
   lead_convert: "Создал аккаунт из заявки",
   lesson_save: "Сохранил занятие",
   lesson_delete: "Удалил занятие",
+  lesson_template: "Создал расписание из шаблона",
+  lesson_links: "Сменил ссылку будущих занятий",
   assignment_save: "Сохранил задание",
   assignment_delete: "Удалил задание",
   submission_review: "Проверил домашку",
