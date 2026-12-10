@@ -3,8 +3,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { dayKey } from "@/lib/cabinet/shared";
 import { weakSkills } from "@/lib/cabinet/home";
 import { toPublic } from "@/lib/course/build";
-import type { Skill } from "@/lib/sat/types";
-import { getItem, hasPracticeSkill, isTopic, pickItem, practiceTopics, topicOf, topicsForSkill } from "./bank";
+import type { Difficulty, Skill } from "@/lib/sat/types";
+import { getItem, hasPracticeSkill, isTopic, pickItem, practiceTopics, topicHasLevel, topicOf, topicsForSkill } from "./bank";
 import { hash, rng } from "./rand";
 import {
   PRACTICE_DAILY,
@@ -50,17 +50,22 @@ async function buildSet(userId: string, day: string, mode: PracticeMode, answers
   const r = rng(hash(`${userId}|${day}|${mode}`));
   const taken = new Set(answers.map((a) => a.item_id));
   const items: string[] = [];
+  // Сложность по кругу: лёгкая → средняя → сложная, чтобы в наборе было поровну всех трёх
+  const LEVELS: Difficulty[] = r.shuffle(["easy", "medium", "hard"]);
+  let slot = 0;
+  const want = () => LEVELS[slot % 3];
   const add = (id: string | null) => {
     if (!id || items.includes(id)) return false;
     items.push(id);
     taken.add(id);
+    slot++;
     return true;
   };
 
   if (mode !== "mix") {
     const topics = r.shuffle(modeTopics(mode));
     for (let i = 0, misses = 0; items.length < PRACTICE_DAILY && misses < topics.length * 2; i++) {
-      if (add(pickItem(topics[i % topics.length], r, taken))) misses = 0;
+      if (add(pickItem(topics[i % topics.length], r, taken, want()))) misses = 0;
       else misses++;
     }
     return items;
@@ -84,14 +89,17 @@ async function buildSet(userId: string, day: string, mode: PracticeMode, answers
   for (let round = 0, got = 0; weak.length && got < weakTarget && round < weakTarget; round++) {
     for (const s of weak) {
       if (got >= weakTarget) break;
-      if (add(pickItem(r.pick(topicsForSkill(s)), r, taken))) got++;
+      if (add(pickItem(r.pick(topicsForSkill(s)), r, taken, want()))) got++;
     }
   }
 
   // 3. Остальное — вперемешку по всем темам, сначала те, что не относятся к слабым навыкам
   const rest = [...r.shuffle(available.filter((t) => !weakTopics.has(t))), ...r.shuffle([...weakTopics])];
   for (let i = 0, misses = 0; items.length < PRACTICE_DAILY && rest.length && misses < rest.length * 2; i++) {
-    if (add(pickItem(rest[i % rest.length], r, taken))) misses = 0;
+    // Если в очередной теме нет задач нужной сложности — берём ближайшую тему, где они есть
+    let topic = rest[i % rest.length];
+    if (!topicHasLevel(topic, want())) topic = rest.find((t, k) => k >= i % rest.length && topicHasLevel(t, want())) ?? topic;
+    if (add(pickItem(topic, r, taken, want()))) misses = 0;
     else misses++;
   }
   return r.shuffle(items.slice(0, PRACTICE_DAILY));

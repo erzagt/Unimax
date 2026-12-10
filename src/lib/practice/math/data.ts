@@ -563,7 +563,7 @@ const tvScatter: Generator = {
 const tvResidual: Generator = {
   id: "tv-residual",
   topic: "two-var",
-  difficulty: "medium",
+  difficulty: "hard",
   make(r, id) {
     const m = r.int(2, 6);
     const b = r.int(5, 20);
@@ -574,7 +574,7 @@ const tvResidual: Generator = {
     return spr({
       id,
       skill: "statistics",
-      difficulty: "medium",
+      difficulty: "hard",
       passage: `A line of best fit for a data set is <i>y</i> = ${m}<i>x</i> + ${b}. One data point in the set is (${x}, ${actual}).`,
       prompt: "What is the actual <i>y</i>-value of this data point minus the <i>y</i>-value predicted by the line of best fit?",
       answer: String(diff),
@@ -756,7 +756,7 @@ const siMoe: Generator = {
 const siEstimate: Generator = {
   id: "si-estimate",
   topic: "sample-inference",
-  difficulty: "medium",
+  difficulty: "easy",
   make(r, id) {
     const n = r.pick([40, 50, 60, 80, 100, 120]);
     const N = n * r.pick([10, 15, 20, 25, 30]);
@@ -772,7 +772,7 @@ const siEstimate: Generator = {
     return mcq({
       id,
       skill: "statistics",
-      difficulty: "medium",
+      difficulty: "easy",
       passage: `There are ${N.toLocaleString("en-US")} ${ctx.pop}. In a random sample of ${n} of them, ${k} ${ctx.trait}.`,
       prompt: `Based on the sample, which of the following is the best estimate of the number of ${ctx.all} that ${ctx.trait}?`,
       choices,
@@ -810,7 +810,75 @@ const siSampleSize: Generator = {
   },
 };
 
+
+const raDensity: Generator = {
+  id: "ra-density",
+  topic: "ratios",
+  difficulty: "hard",
+  make(r, id) {
+    if (r.chance(0.5)) {
+      const side = r.int(2, 6);
+      const d = r.pick([2.5, 3, 4, 7.5, 8, 11]);
+      const m = d * side ** 3;
+      const mat = r.pick(["metal", "stone", "plastic"]);
+      const { choices, answer } = numberChoices(r, m, [d * side * side, d * side * 3, d * side]);
+      return mcq({
+        id,
+        skill: "percent",
+        difficulty: "hard",
+        passage: `A solid cube made of a certain ${mat} has edges that are ${side} centimeters long. The density of the ${mat} is ${num(d)} grams per cubic centimeter.`,
+        prompt: "What is the mass, in grams, of the cube?",
+        choices,
+        answer,
+        explanation: `Масса = плотность × объём. Объём куба ${side}<sup>3</sup> = ${side ** 3} см<sup>3</sup>, масса ${num(d)}·${side ** 3} = ${num(m)} г. Ловушка — взять площадь грани ${side}<sup>2</sup> вместо объёма.`,
+      });
+    }
+    const perHour = r.pick([30, 36, 40, 45, 48, 60, 72, 90]);
+    const parts = perHour * r.pick([2, 3, 4, 5]) / r.pick([1, 2, 3, 4]);
+    const minutes = (parts / perHour) * 60;
+    if (!Number.isInteger(parts) || !Number.isInteger(minutes)) return raRate.make(r, id);
+    return spr({
+      id,
+      skill: "percent",
+      difficulty: "hard",
+      passage: `A machine produces ${perHour} parts per hour at a constant rate.`,
+      prompt: `How many minutes will it take the machine to produce ${num(parts)} parts?`,
+      answer: String(minutes),
+      value: minutes,
+      explanation: `${num(parts)} деталей — это ${num(parts)}/${perHour} = ${num(parts / perHour)} часа. В минутах: ${num(parts / perHour)}·60 = ${num(minutes)}. Ловушка — ответить в часах.`,
+    });
+  },
+};
+
+const prNoReplace: Generator = {
+  id: "pr-noreplace",
+  topic: "probability",
+  difficulty: "hard",
+  make(r, id) {
+    const a = r.int(3, 8);
+    const b = r.int(3, 8);
+    const n = a + b;
+    const both = r.chance(0.5);
+    const correct = frac(a * (a - 1), n * (n - 1));
+    const { choices, answer } = textChoices(r, correct, [frac(a * a, n * n), frac(a, n), frac(a - 1, n - 1), frac(a * (a - 1), n * n), frac(2 * a, n)]);
+    const color = r.pick(["red", "green", "yellow"]);
+    const other = color === "red" ? "blue" : "white";
+    return mcq({
+      id,
+      skill: "probability",
+      difficulty: "hard",
+      passage: `A box contains ${a} ${color} pens and ${b} ${other} pens. Two pens will be selected at random${both ? ", one after the other," : ""} without replacement.`,
+      prompt: `What is the probability that both selected pens will be ${color}?`,
+      choices,
+      answer,
+      explanation: `Первая ${color}: ${frac(a, n)}. После этого осталось ${n - 1} ручек, из них ${a - 1} ${color}: ${frac(a - 1, n - 1)}. Перемножаем: ${frac(a, n)}·${frac(a - 1, n - 1)} = ${correct}. Ловушка — считать как с возвращением (${frac(a * a, n * n)}).`,
+    });
+  },
+};
+
 export const DATA: Generator[] = [
+  raDensity,
+  prNoReplace,
   raRate,
   raConvert,
   raParts,

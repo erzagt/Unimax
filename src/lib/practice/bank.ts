@@ -1,5 +1,5 @@
 import "server-only";
-import type { Question, Skill } from "@/lib/sat/types";
+import type { Difficulty, Question, Skill } from "@/lib/sat/types";
 import { MATH_GENERATORS, MATH_WRITTEN, type Generator } from "./math";
 import type { Rand } from "./rand";
 import { rng } from "./rand";
@@ -49,6 +49,11 @@ export function topicOf(id: string): TopicId | null {
 
 const hasItems = (t: TopicId) => STATIC_BY_TOPIC.has(t) || GENS_BY_TOPIC.has(t);
 
+/** Есть ли в теме задачи этой сложности (готовые или шаблоны). */
+export function topicHasLevel(t: TopicId, level: Difficulty): boolean {
+  return (STATIC_BY_TOPIC.get(t) ?? []).some((q) => q.difficulty === level) || (GENS_BY_TOPIC.get(t) ?? []).some((g) => g.difficulty === level);
+}
+
 /** Темы, по которым в тренировке есть задачи (в порядке TOPICS). */
 export function practiceTopics(): Topic[] {
   return TOPICS.filter((t) => hasItems(t.id));
@@ -74,10 +79,15 @@ export function isTopic(v: string): v is TopicId {
 /**
  * Новая задача по теме: сначала ещё не решённые готовые (вперемешку с генераторами, если есть оба вида),
  * затем — генератор. `taken` — уже решённые и уже взятые в набор; null — задач по теме больше нет.
+ * `want` — желаемая сложность: берём её, если в теме есть такие задачи, иначе любую.
  */
-export function pickItem(topic: TopicId, r: Rand, taken: Set<string>): string | null {
-  const fresh = (STATIC_BY_TOPIC.get(topic) ?? []).filter((q) => !taken.has(q.id));
-  const gens = GENS_BY_TOPIC.get(topic) ?? [];
+export function pickItem(topic: TopicId, r: Rand, taken: Set<string>, want?: Difficulty): string | null {
+  const allFresh = (STATIC_BY_TOPIC.get(topic) ?? []).filter((q) => !taken.has(q.id));
+  const byWant = want ? allFresh.filter((q) => q.difficulty === want) : [];
+  const fresh = byWant.length ? byWant : allFresh;
+  const allGens = GENS_BY_TOPIC.get(topic) ?? [];
+  const gensWant = want ? allGens.filter((g) => g.difficulty === want) : [];
+  const gens = gensWant.length ? gensWant : allGens;
   if (fresh.length && (!gens.length || r.chance(0.5))) return r.pick(fresh).id;
   if (!gens.length) return null;
   for (let i = 0; i < 8; i++) {

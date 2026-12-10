@@ -809,7 +809,43 @@ const ciInscribed: Generator = {
   },
 };
 
+
+const laPolygon: Generator = {
+  id: "la-polygon",
+  topic: "lines-angles",
+  difficulty: "hard",
+  make(r, id) {
+    const n = r.pick([5, 6, 8, 9, 10, 12, 15, 18, 20]);
+    const interior = ((n - 2) * 180) / n;
+    const askN = r.chance(0.4);
+    if (askN) {
+      return spr({
+        id,
+        skill: "triangles",
+        difficulty: "hard",
+        passage: `Each interior angle of a regular polygon measures ${num(interior)}°.`,
+        prompt: "How many sides does the polygon have?",
+        answer: String(n),
+        value: n,
+        explanation: `Внешний угол правильного многоугольника 180 − ${num(interior)} = ${num(180 - interior)}°, а сумма внешних углов всегда 360°. Сторон: 360/${num(180 - interior)} = ${n}.`,
+      });
+    }
+    const { choices, answer } = numberChoices(r, interior, [(n - 2) * 180, 360 / n, (180 * (n - 1)) / n]);
+    return mcq({
+      id,
+      skill: "triangles",
+      difficulty: "hard",
+      passage: `A regular polygon has ${n} sides.`,
+      prompt: "What is the measure, in degrees, of each interior angle of the polygon?",
+      choices,
+      answer,
+      explanation: `Сумма внутренних углов (n − 2)·180 = ${n - 2}·180 = ${(n - 2) * 180}°. У правильного многоугольника углы равны: ${(n - 2) * 180}/${n} = ${num(interior)}°. Ловушка — дать сумму или внешний угол (${num(360 / n)}°).`,
+    });
+  },
+};
+
 export const GEOMETRY: Generator[] = [
+  laPolygon,
   avRectangle,
   avTriangle,
   avCylinder,

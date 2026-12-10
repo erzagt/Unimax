@@ -780,7 +780,68 @@ const sysNoSolution: Generator = {
   },
 };
 
+
+const linParam: Generator = {
+  id: "lin-param",
+  topic: "linear-one",
+  difficulty: "hard",
+  make(r, id) {
+    const a = r.int(2, 9);
+    const b = nz(r, -12, 12);
+    const m = r.int(2, 4);
+    const none = r.chance(0.5);
+    // m(ax + b) = (m·a)x + c: при k = m·a и c ≠ m·b решений нет; при c = m·b — бесконечно много
+    const c = none ? m * b + r.pick([-5, -3, 2, 4, 7]) : m * b;
+    if (none) {
+      return spr({
+        id,
+        skill: "linear",
+        difficulty: "hard",
+        passage: `${m}(${lin(a, b)}) = <i>k</i>x ${signed(c)}`,
+        prompt: "In the given equation, <i>k</i> is a constant. If the equation has no solution, what is the value of <i>k</i>?",
+        answer: String(m * a),
+        value: m * a,
+        explanation: `Слева ${lin(m * a, m * b)}. Решений нет, когда коэффициенты при x равны, а числа — нет: k = ${m * a}, и тогда ${num(m * b)} ≠ ${num(c)}. При другом k было бы ровно одно решение.`,
+      });
+    }
+    return spr({
+      id,
+      skill: "linear",
+      difficulty: "hard",
+      passage: `${m}(${lin(a, b)}) = ${m * a}x + <i>c</i>`,
+      prompt: "In the given equation, <i>c</i> is a constant. If the equation has infinitely many solutions, what is the value of <i>c</i>?",
+      answer: String(c),
+      value: c,
+      explanation: `Раскроем скобки: ${lin(m * a, m * b)}. Бесконечно много решений — когда обе части совпадают полностью: c = ${num(m * b)}.`,
+    });
+  },
+};
+
+const l2Param: Generator = {
+  id: "l2-param",
+  topic: "linear-two",
+  difficulty: "hard",
+  make(r, id) {
+    const b = r.pick([2, 3, 4, 5, 6]);
+    const slope = nz(r, -4, 4);
+    const k = -slope * b;
+    const c = nz(r, -20, 24);
+    return spr({
+      id,
+      skill: "linear",
+      difficulty: "hard",
+      passage: `<i>k</i>x + ${b}y = ${num(c)}`,
+      prompt: `In the given equation, <i>k</i> is a constant. The graph of the equation in the <i>xy</i>-plane is a line with slope ${num(slope)}. What is the value of <i>k</i>?`,
+      answer: String(k),
+      value: k,
+      explanation: `Выразим y: y = −(k/${b})x${fracTerm(c, b)}. Наклон −k/${b} = ${num(slope)}, значит k = ${num(-slope)}·${b} = ${num(k)}. Ловушка — забыть минус.`,
+    });
+  },
+};
+
 export const ALGEBRA: Generator[] = [
+  linParam,
+  l2Param,
   linBoth,
   linDistrib,
   linFraction,

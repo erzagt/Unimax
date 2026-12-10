@@ -610,7 +610,30 @@ const nfParabolaGraph: Generator = {
   },
 };
 
+
+const neSquare: Generator = {
+  id: "ne-square",
+  topic: "nonlinear-eq",
+  difficulty: "easy",
+  make(r, id) {
+    const x = r.int(2, 15);
+    const k = r.pick([1, 1, 2, 3, 4]);
+    const m = r.int(0, 20);
+    return spr({
+      id,
+      skill: "quadratics",
+      difficulty: "easy",
+      passage: `${coef(k)}x<sup>2</sup>${m ? ` − ${m}` : ""} = ${k * x * x - m}`,
+      prompt: "What is the positive solution to the given equation?",
+      answer: String(x),
+      value: x,
+      explanation: `${m ? `Прибавим ${m}: ${coef(k)}x<sup>2</sup> = ${k * x * x}. ` : ""}${k > 1 ? `Разделим на ${k}: x<sup>2</sup> = ${x * x}. ` : ""}x = ±${x}, положительное решение — ${x}.`,
+    });
+  },
+};
+
 export const ADVANCED: Generator[] = [
+  neSquare,
   eqExpand,
   eqFactor,
   eqDiffSquares,
