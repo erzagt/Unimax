@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import {
   BookOpen,
   CalendarDays,
+  Dumbbell,
   ChevronsLeft,
   ChevronsRight,
   ClipboardList,
@@ -49,6 +50,7 @@ const ICONS: Record<string, LucideIcon> = {
   // кабинет ученика
   home: House,
   course: BookOpen,
+  practice: Dumbbell,
   vocab: Layers,
   schedule: CalendarDays,
   homework: ClipboardList,

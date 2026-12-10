@@ -120,7 +120,7 @@ export function WeakSkills({ skills }: { skills: WeakSkill[] }) {
 
 const WEEK = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
 const MONTHS = ["январь", "февраль", "март", "апрель", "май", "июнь", "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"];
-const KIND_LABELS: Record<string, string> = { course: "курс", vocab: "слова", test: "пробник", homework: "домашка", essay: "эссе" };
+const KIND_LABELS: Record<string, string> = { course: "курс", vocab: "слова", test: "пробник", homework: "домашка", essay: "эссе", practice: "тренировка" };
 
 function level(count: number) {
   if (count <= 0) return 0;

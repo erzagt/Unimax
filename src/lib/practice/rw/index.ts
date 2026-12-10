@@ -1,0 +1,10 @@
+import "server-only";
+import type { Question } from "@/lib/sat/types";
+import { RW_SET_1 } from "./set-01";
+
+/**
+ * Задачи Reading and Writing для тренировки дня — написаны вручную, оригинальные, в стиле SAT.
+ * Не пересекаются с пробниками (supabase/mocks) и практикой курса. Новая партия — новый файл set-NN.ts.
+ * id — `rw-<навык>-NNN`, не меняются после публикации (по ним хранятся ответы учеников).
+ */
+export const RW_ITEMS: Question[] = [...RW_SET_1];

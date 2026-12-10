@@ -1,7 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-export type ActivityKind = "course" | "vocab" | "test" | "homework" | "essay";
+export type ActivityKind = "course" | "vocab" | "test" | "homework" | "essay" | "practice";
 
 /**
  * Отметить, что ученик сегодня занимался. Ошибки не мешают основному действию

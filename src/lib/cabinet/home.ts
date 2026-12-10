@@ -10,6 +10,8 @@ import type { Answers, SkillStat } from "@/lib/sat/score";
 import { modeOfTestId, sectionsFor } from "@/lib/sat/tests";
 import type { Skill } from "@/lib/sat/types";
 import { loadDeck } from "@/lib/vocab/daily";
+import { hasPracticeSkill, practiceSkills } from "@/lib/practice/bank";
+import { PRACTICE_DAILY } from "@/lib/practice/types";
 import { dayKey, formatDateTime, formatTime } from "./shared";
 
 // ---------------------------------------------------------------------------
@@ -76,7 +78,7 @@ function stepForSkill(skill: Skill) {
 
 export async function weakSkills(userId: string, limit = 3): Promise<WeakSkill[]> {
   const db = createAdminClient();
-  const [attempts, course] = await Promise.all([
+  const [attempts, course, practice] = await Promise.all([
     db
       .from("sat_attempts")
       .select("id, user_id, created_at, test_id, answers, mock_id, assignment_id, duration_sec, details")
@@ -84,6 +86,13 @@ export async function weakSkills(userId: string, limit = 3): Promise<WeakSkill[]
       .order("created_at", { ascending: false })
       .limit(6),
     db.from("course_progress").select("step_id, last_answers").eq("user_id", userId),
+    // Тренировка дня за последние 30 дней (таблицы может не быть, если миграция не применена)
+    db
+      .from("practice_answers")
+      .select("skill, correct")
+      .eq("user_id", userId)
+      .gte("day", new Date(Date.now() - 30 * DAY).toISOString().slice(0, 10))
+      .limit(2000),
   ]);
   const tally = new Map<Skill, SkillStat>();
   const add = (stats: SkillStat[]) => {
@@ -123,11 +132,19 @@ export async function weakSkills(userId: string, limit = 3): Promise<WeakSkill[]
     );
   }
 
+  add(
+    ((practice.data ?? []) as { skill: Skill; correct: boolean }[]).map((p) => ({
+      skill: p.skill,
+      correct: p.correct ? 1 : 0,
+      total: 1,
+    })),
+  );
+
   return [...tally.values()]
     .filter((s) => s.total >= 3 && s.correct / s.total < 0.8)
     .sort((a, b) => a.correct / a.total - b.correct / b.total || b.total - a.total)
     .slice(0, limit)
-    .map((s) => ({ ...s, href: stepForSkill(s.skill) }));
+    .map((s) => ({ ...s, href: hasPracticeSkill(s.skill) ? `/dashboard/practice?skill=${s.skill}` : stepForSkill(s.skill) }));
 }
 
 // ---------------------------------------------------------------------------
@@ -142,7 +159,7 @@ export async function todayPlan(session: Session, now = new Date()): Promise<Pla
   const items: PlanItem[] = [];
   const db = session.supabase;
 
-  const [lessons, progress, works, assignments, subs, deck] = await Promise.all([
+  const [lessons, progress, works, assignments, subs, deck, practice] = await Promise.all([
     db
       .from("lessons")
       .select("starts_at, duration_min, title")
@@ -154,6 +171,7 @@ export async function todayPlan(session: Session, now = new Date()): Promise<Pla
     db.from("assignments").select("id, title, due_at, mock_id").not("due_at", "is", null).order("due_at"),
     db.from("submissions").select("assignment_id").eq("student_id", session.user.id),
     loadDeck(session.user.id, now).catch(() => null),
+    practiceProgress(session.user.id, today).catch(() => null),
   ]);
 
   // 1. Урок сегодня
@@ -191,7 +209,18 @@ export async function todayPlan(session: Session, now = new Date()): Promise<Pla
     });
   }
 
-  // 4. Ближайшая домашка (срок в ближайшие 3 дня или уже прошёл, но не сдана)
+  // 4. Тренировка дня
+  if (practice) {
+    items.push({
+      id: "practice",
+      title: "Тренировка дня",
+      hint: practice.done >= practice.total ? `Все ${practice.total} задач решены` : `${practice.done} из ${practice.total} задач`,
+      href: "/dashboard/practice",
+      done: practice.done >= practice.total,
+    });
+  }
+
+  // 5. Ближайшая домашка (срок в ближайшие 3 дня или уже прошёл, но не сдана)
   const handed = new Set(((subs.data ?? []) as { assignment_id: string }[]).map((s) => s.assignment_id));
   const hw = ((assignments.data ?? []) as { id: string; title: string; due_at: string }[]).find(
     (a) => !handed.has(a.id) && Date.parse(a.due_at) < nowMs + 3 * DAY,
@@ -209,4 +238,21 @@ export async function todayPlan(session: Session, now = new Date()): Promise<Pla
   }
 
   return items;
+}
+
+/** Прогресс «Микса дня» для плана (набор не создаём — только читаем). Нет задач в банке — null. */
+async function practiceProgress(userId: string, day: string): Promise<{ done: number; total: number } | null> {
+  if (!practiceSkills().length) return null;
+  const db = createAdminClient();
+  const { data, error } = await db
+    .from("practice_sets")
+    .select("items")
+    .eq("user_id", userId)
+    .eq("day", day)
+    .eq("mode", "mix")
+    .maybeSingle<{ items: string[] }>();
+  if (error) return null;
+  if (!data?.items.length) return { done: 0, total: PRACTICE_DAILY };
+  const { data: rows } = await db.from("practice_answers").select("item_id").eq("user_id", userId).eq("day", day).in("item_id", data.items);
+  return { done: (rows ?? []).length, total: data.items.length };
 }

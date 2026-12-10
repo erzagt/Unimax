@@ -10,11 +10,12 @@ import { AppSidebar, type SidebarItem } from "@/components/layout/AppSidebar";
 import { getSession, hasCabinet, type Session } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
-export type CabinetTab = "home" | "course" | "vocab" | "schedule" | "homework" | "tests" | "essays" | "deadlines";
+export type CabinetTab = "home" | "course" | "practice" | "vocab" | "schedule" | "homework" | "tests" | "essays" | "deadlines";
 
 const tabs: { id: CabinetTab; label: string; href: string; locked?: boolean }[] = [
   { id: "home", label: "Главная", href: "/dashboard" },
   { id: "course", label: "Курсы", href: "/dashboard/course", locked: true },
+  { id: "practice", label: "Тренировка", href: "/dashboard/practice", locked: true },
   { id: "vocab", label: "SAT Vocab", href: "/dashboard/vocab", locked: true },
   { id: "schedule", label: "Расписание", href: "/dashboard/schedule", locked: true },
   { id: "homework", label: "Домашка", href: "/dashboard/homework", locked: true },
