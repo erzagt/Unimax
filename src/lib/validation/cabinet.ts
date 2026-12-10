@@ -92,6 +92,18 @@ export const attendanceSchema = z.object({
     .max(200),
 });
 
+/** Отчёт для родителей: этап курса и комментарий наставника. */
+export const reportCreateSchema = z.object({
+  studentId: z.uuid(),
+  stage: z.enum(["start", "middle", "end", "other"], { error: "Выберите этап" }),
+  comment: optionalText(4000),
+});
+
+export const reportCommentSchema = z.object({
+  id: z.uuid(),
+  comment: optionalText(4000),
+});
+
 export const assignmentSchema = z.object({
   id: z.union([z.uuid(), z.literal("")]).transform((v) => v || null),
   title: text(1, 200, "Укажите название задания"),

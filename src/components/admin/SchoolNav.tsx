@@ -10,6 +10,7 @@ const items = [
   { id: "essays", label: "Эссе", href: "/admin/school/essays" },
   { id: "course", label: "Курсы", href: "/admin/school/course" },
   { id: "tests", label: "Пробники", href: "/admin/school/tests" },
+  { id: "reports", label: "Отчёты родителям", href: "/admin/school/reports" },
 ] as const;
 
 /** Заголовок и подразделы вкладки «Обучение». */
