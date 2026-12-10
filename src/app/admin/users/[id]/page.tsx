@@ -7,6 +7,7 @@ import { WhatsAppIcon } from "@/components/icons";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { AdminFrame, type AdminAuth } from "@/components/admin/AdminFrame";
 import { accessTone, roleTone } from "@/components/admin/tones";
+import { PaymentSection } from "@/components/admin/PaymentSection";
 import { ACCESS_LABELS, ROLE_LABELS } from "@/lib/auth";
 import { PROFILE_COLUMNS, type ProfileRow } from "@/lib/admin/user-query";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -108,6 +109,12 @@ async function UserCard({ auth, id }: { auth: AdminAuth; id: string }) {
         <Section title="Роль и доступ">
           <RoleAccessForm id={u.id} role={u.role} access={u.access} isSelf={isSelf} />
         </Section>
+
+        {u.role === "student" && (
+          <Section title="Оплата">
+            <PaymentSection studentId={u.id} />
+          </Section>
+        )}
 
         {u.role === "teacher" && (
           <Section title="Направления наставника">

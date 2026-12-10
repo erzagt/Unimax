@@ -5,12 +5,13 @@ import { Card, Container } from "@/components/ui";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { getAuth, type AuthState, type Role } from "@/lib/auth";
 
-export type AdminTab = "leads" | "users" | "school" | "bank" | "log";
+export type AdminTab = "leads" | "users" | "payments" | "school" | "bank" | "log";
 export type AdminAuth = Extract<AuthState, { status: "ok" }>;
 
 const tabs: { id: AdminTab; label: string; href: string; teacher?: boolean }[] = [
   { id: "leads", label: "Заявки", href: "/admin" },
   { id: "users", label: "Пользователи", href: "/admin/users" },
+  { id: "payments", label: "Оплаты", href: "/admin/payments" },
   { id: "school", label: "Обучение", href: "/admin/school", teacher: true },
   { id: "bank", label: "Банк вопросов", href: "/admin/bank" },
   { id: "log", label: "Журнал", href: "/admin/log" },

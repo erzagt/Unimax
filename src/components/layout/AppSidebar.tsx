@@ -27,6 +27,7 @@ import {
   ShieldCheck,
   Timer,
   Users,
+  Wallet,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -44,6 +45,7 @@ const ICONS: Record<string, LucideIcon> = {
   // админка
   leads: Inbox,
   users: Users,
+  payments: Wallet,
   school: GraduationCap,
   bank: Library,
   log: ScrollText,
