@@ -129,4 +129,84 @@ export const MATH_WRITTEN: { topic: TopicId; q: Question }[] = [
         "Точнее оценку делает бóльшая случайная выборка: погрешность уменьшается (B). Выбор только из одной части озера или только больных рыб (A, C) делает выборку неслучайной — оценка станет смещённой. Форма записи ответа на точность не влияет (D).",
     }),
   },
+  {
+    topic: "stat-claims",
+    q: mcq({
+      id: "m-stat-claims-005",
+      skill: "statistics",
+      difficulty: "easy",
+      passage:
+        "A gym wanted to know how satisfied its members were with its new class schedule. It mailed a survey to all 1,200 members, and 90 members returned it. Of those, 72 said they were unhappy with the schedule.",
+      prompt: "Which of the following is the most important reason the results may not represent all members of the gym?",
+      choices: [
+        "The survey was sent by mail instead of by email.",
+        "The gym has more than 1,000 members.",
+        "Only a small share of members chose to respond, and those who respond are often the ones with strong opinions.",
+        "72 is more than half of 90.",
+      ],
+      answer: "C",
+      explanation:
+        "Ответили только 90 из 1 200, и отвечали по своему желанию. Так чаще откликаются недовольные — выборка смещённая (C). Способ рассылки сам по себе не главное (A), размер клуба не мешает выборке (B), D — просто арифметика, а не причина.",
+    }),
+  },
+  {
+    topic: "stat-claims",
+    q: mcq({
+      id: "m-stat-claims-006",
+      skill: "statistics",
+      difficulty: "easy",
+      passage:
+        "A teacher randomly assigned 40 students in her class to two groups. One group reviewed vocabulary with flashcards, and the other group reviewed by rereading their notes. On the next quiz, the flashcard group had a higher average score.",
+      prompt: "Which statement about the study is true?",
+      choices: [
+        "Because the groups were assigned at random, the study can suggest that flashcards caused the higher scores for students like those in the class.",
+        "The study shows that flashcards improve quiz scores for every student in the country.",
+        "The study cannot suggest anything, because only 40 students took part.",
+        "The study shows only that students who like flashcards get higher scores.",
+      ],
+      answer: "A",
+      explanation:
+        "Учитель случайно распределил учеников по группам — это эксперимент, значит, можно говорить о причине, но только для учеников, похожих на этот класс (A). B переносит вывод на всю страну, C неверно: и небольшой эксперимент что-то показывает. D — ученики не выбирали метод сами, поэтому дело не в том, кому что нравится.",
+    }),
+  },
+  {
+    topic: "stat-claims",
+    q: mcq({
+      id: "m-stat-claims-007",
+      skill: "statistics",
+      difficulty: "easy",
+      passage:
+        "A town council wants to estimate the share of town residents who support building a new swimming pool. Which method of choosing people to survey would give the most reliable estimate?",
+      prompt: "Which method is most appropriate?",
+      choices: [
+        "Surveying people who are swimming at the town's current pool",
+        "Surveying the first 50 people who walk past the town hall on one morning",
+        "Surveying members of the town's swimming club",
+        "Surveying 400 residents selected at random from a list of all town residents",
+      ],
+      answer: "D",
+      explanation:
+        "Надёжная оценка — случайная выборка из всех жителей (D). Посетители бассейна и члены клуба (A, C) скорее поддержат новый бассейн — выборка смещена. Первые прохожие у ратуши (B) — не случайная выборка: утром там бывают не все группы жителей.",
+    }),
+  },
+  {
+    topic: "stat-claims",
+    q: mcq({
+      id: "m-stat-claims-008",
+      skill: "statistics",
+      difficulty: "medium",
+      passage:
+        "A researcher surveyed 500 randomly selected high school students in a state and found that students who ate breakfast every day had higher average test scores than students who did not.",
+      prompt: "Which conclusion is best supported by the survey?",
+      choices: [
+        "Eating breakfast every day causes higher test scores.",
+        "Among high school students in the state, eating breakfast every day is associated with higher test scores.",
+        "Students in every state who eat breakfast have higher test scores.",
+        "Students with higher test scores should eat less breakfast.",
+      ],
+      answer: "B",
+      explanation:
+        "Выборка случайная из школьников штата — вывод можно перенести на школьников этого штата. Но это опрос, а не эксперимент: завтракать никого не назначали, поэтому речь только о связи (B). A говорит о причине, C — о всех штатах, D ничем не обоснован.",
+    }),
+  },
 ];
