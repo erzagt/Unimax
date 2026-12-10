@@ -12,10 +12,11 @@ import { RW_SET_9 } from "./set-09";
 import { RW_SET_10 } from "./set-10";
 import { RW_SET_11 } from "./set-11";
 import { RW_SET_12 } from "./set-12";
+import { RW_SET_13 } from "./set-13";
 
 /**
  * Задачи Reading and Writing для тренировки дня — написаны вручную, оригинальные, в стиле SAT.
  * Не пересекаются с пробниками (supabase/mocks) и практикой курса. Новая партия — новый файл set-NN.ts.
  * id — `rw-<навык>-NNN`, не меняются после публикации (по ним хранятся ответы учеников).
  */
-export const RW_ITEMS: Question[] = [...RW_SET_1, ...RW_SET_2, ...RW_SET_3, ...RW_SET_4, ...RW_SET_5, ...RW_SET_6, ...RW_SET_7, ...RW_SET_8, ...RW_SET_9, ...RW_SET_10, ...RW_SET_11, ...RW_SET_12];
+export const RW_ITEMS: Question[] = [...RW_SET_1, ...RW_SET_2, ...RW_SET_3, ...RW_SET_4, ...RW_SET_5, ...RW_SET_6, ...RW_SET_7, ...RW_SET_8, ...RW_SET_9, ...RW_SET_10, ...RW_SET_11, ...RW_SET_12, ...RW_SET_13];
