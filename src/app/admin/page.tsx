@@ -87,6 +87,12 @@ async function LeadsView({
               </li>
             ))}
           </ul>
+          {total > 0 && (
+            <p className="mt-3 text-sm text-muted">
+              Дошли до оплаты: {counts.paid} из {total} ({Math.round((counts.paid / total) * 100)}%)
+              {counts.new > 0 && ` · ждут первого звонка: ${counts.new}`}
+            </p>
+          )}
         </div>
         <Button
           href={exportHref(filters)}

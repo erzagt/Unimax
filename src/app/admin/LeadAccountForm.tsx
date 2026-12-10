@@ -36,6 +36,7 @@ export function LeadAccountForm({ leadId }: { leadId: string }) {
         Создать аккаунт
       </Button>
       <div className="sm:col-span-3">
+        <p className="mb-1 text-xs text-muted">«Ученик (оплачен)» откроет кабинет и поставит заявке статус «Оплатил». Потом назначьте тариф в карточке.</p>
         <ActionStatus state={state} pending={pending} />
       </div>
     </form>

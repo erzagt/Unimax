@@ -131,6 +131,10 @@ export async function updateRoleAccess(_prev: ActionState, fd: FormData): Promis
   const label = await profileLabel(id);
   if (before.role !== role) await audit(auth.user, "role_change", { type: "user", id, label }, { from: before.role, to: role });
   if (before.access !== access) await audit(auth.user, "access_change", { type: "user", id, label }, { from: before.access, to: access });
+  // Выдали оплаченный доступ — связанные заявки ученика переходят в «Оплатил»
+  if (access === "active" && before.access !== "active") {
+    await createAdminClient().from("leads").update({ status: "paid" }).eq("profile_id", id).neq("status", "paid");
+  }
   refresh();
   return { status: "ok", message: "Сохранено" };
 }
@@ -283,7 +287,11 @@ export async function convertLead(_prev: ActionState, fd: FormData): Promise<Act
   const profileId = res.ok ? res.id : res.existingId;
   if (!profileId) return { status: "error", message: res.ok ? "Ошибка" : res.error };
 
-  await admin.from("leads").update({ profile_id: profileId }).eq("id", leadId);
+  // Оплаченный доступ — значит, заявка дошла до оплаты
+  await admin
+    .from("leads")
+    .update(access === "active" ? { profile_id: profileId, status: "paid" } : { profile_id: profileId })
+    .eq("id", leadId);
   await audit(auth.user, "lead_convert", { type: "lead", id: leadId, label: `${lead.name} → ${email}` }, { access });
   refresh();
 
