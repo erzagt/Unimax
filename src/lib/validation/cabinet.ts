@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { filesSchema } from "@/lib/files";
-import { DEADLINE_STATUSES, fromLocalInput, lessonLink, ROUNDS, TRACKS } from "@/lib/cabinet/shared";
+import { ATTENDANCE_STATUSES, DEADLINE_STATUSES, fromLocalInput, lessonLink, ROUNDS, TRACKS } from "@/lib/cabinet/shared";
 
 const text = (min: number, max: number, empty = "Заполните поле") =>
   z
@@ -82,6 +82,14 @@ export const scheduleTemplateSchema = z.object({
 export const trackLinkSchema = z.object({
   track: trackSchema,
   link: meetLink(true),
+});
+
+/** Отметки урока: id ученика → статус; пустой статус — снять отметку. */
+export const attendanceSchema = z.object({
+  lessonId: z.uuid(),
+  marks: z
+    .array(z.object({ studentId: z.uuid(), status: z.union([z.enum(ATTENDANCE_STATUSES), z.literal("")]) }))
+    .max(200),
 });
 
 export const assignmentSchema = z.object({

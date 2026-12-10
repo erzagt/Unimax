@@ -5,6 +5,10 @@ import { CabinetFrame, Empty, PageTitle } from "@/components/cabinet/CabinetFram
 import { Linkify } from "@/components/cabinet/Linkify";
 import type { Session } from "@/lib/auth";
 import {
+  ABSENCE_LIMIT,
+  ATTENDANCE_LABELS,
+  ATTENDANCE_TONES,
+  type AttendanceStatus,
   dayKey,
   formatDay,
   formatDuration,
@@ -56,6 +60,9 @@ async function Schedule({ session }: { session: Session }) {
     .order("starts_at", { ascending: true })
     .limit(300);
   const lessons = (data ?? []) as Lesson[];
+  const { data: markRows } = await session.supabase.from("attendance").select("lesson_id, status").eq("student_id", session.user.id);
+  const marks = new Map(((markRows ?? []) as { lesson_id: string; status: AttendanceStatus }[]).map((m) => [m.lesson_id, m.status]));
+  const absences = [...marks.values()].filter((st) => st === "absent").length;
   const now = nowMs();
   const upcoming = lessons.filter((l) => Date.parse(l.starts_at) + l.duration_min * 60_000 > now);
   const past = lessons.filter((l) => Date.parse(l.starts_at) + l.duration_min * 60_000 <= now).reverse();
@@ -68,6 +75,7 @@ async function Schedule({ session }: { session: Session }) {
         text="Время указано по Казахстану. Ссылки на звонок и материалы появляются в карточке занятия."
       />
       <div className="mt-8 space-y-8">
+        {marks.size > 0 && <AttendanceNote absences={absences} marked={marks.size} />}
         {upcoming.length === 0 ? (
           <Empty>Ближайших занятий пока нет — расписание появится здесь, как только наставник его добавит.</Empty>
         ) : (
@@ -96,7 +104,7 @@ async function Schedule({ session }: { session: Session }) {
             <ul className="mt-4 grid gap-3">
               {past.map((l) => (
                 <li key={l.id}>
-                  <LessonCard lesson={l} now={now} past />
+                  <LessonCard lesson={l} now={now} past mark={marks.get(l.id)} />
                 </li>
               ))}
             </ul>
@@ -119,7 +127,23 @@ function WhenBadge({ when }: { when: ReturnType<typeof lessonWhen> }) {
   return <Badge tone={when.kind === "today" ? "outline" : "neutral"}>{when.label}</Badge>;
 }
 
-function LessonCard({ lesson: l, now, past }: { lesson: Lesson; now: number; past?: boolean }) {
+function AttendanceNote({ absences, marked }: { absences: number; marked: number }) {
+  const over = absences >= ABSENCE_LIMIT;
+  return (
+    <Card padding="sm" className={cn("text-sm", over && "border-danger/40")}>
+      <p className="font-medium text-ink">
+        Пропусков без уважительной причины: {absences} из {ABSENCE_LIMIT} допустимых
+      </p>
+      <p className={cn("mt-1", over ? "text-danger" : "text-muted")}>
+        {over
+          ? "Лимит пропусков исчерпан — по правилу буткэмпа это исключение. Напиши наставнику."
+          : `Отмечено уроков: ${marked}. Если не можешь прийти — предупреди наставника заранее, тогда пропуск будет уважительным.`}
+      </p>
+    </Card>
+  );
+}
+
+function LessonCard({ lesson: l, now, past, mark }: { lesson: Lesson; now: number; past?: boolean; mark?: AttendanceStatus }) {
   const end = new Date(Date.parse(l.starts_at) + l.duration_min * 60_000).toISOString();
   const link = lessonLink(l.location);
   const when = lessonWhen(l.starts_at, l.duration_min, now);
@@ -149,7 +173,10 @@ function LessonCard({ lesson: l, now, past }: { lesson: Lesson; now: number; pas
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone={TRACK_TONES[l.track]}>{TRACK_LABELS[l.track]}</Badge>
           {past ? (
-            <span className="text-xs text-muted first-letter:uppercase">{formatDay(l.starts_at)}</span>
+            <>
+              <span className="text-xs text-muted first-letter:uppercase">{formatDay(l.starts_at)}</span>
+              {mark && <Badge tone={ATTENDANCE_TONES[mark]}>{ATTENDANCE_LABELS[mark]}</Badge>}
+            </>
           ) : (
             <WhenBadge when={when} />
           )}

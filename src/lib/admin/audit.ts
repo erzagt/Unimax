@@ -19,6 +19,7 @@ export const AUDIT_LABELS: Record<string, string> = {
   lesson_delete: "Удалил занятие",
   lesson_template: "Создал расписание из шаблона",
   lesson_links: "Сменил ссылку будущих занятий",
+  attendance_save: "Отметил посещаемость",
   assignment_save: "Сохранил задание",
   assignment_delete: "Удалил задание",
   submission_review: "Проверил домашку",

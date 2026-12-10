@@ -28,6 +28,24 @@ export const TRACK_TONES: Record<Track, Exclude<Tone, "outline">> = {
   other: "neutral",
 };
 
+/** Посещаемость урока. Пропуском для правила буткэмпа считается только «absent». */
+export const ATTENDANCE_STATUSES = ["present", "late", "absent", "excused"] as const;
+export type AttendanceStatus = (typeof ATTENDANCE_STATUSES)[number];
+export const ATTENDANCE_LABELS: Record<AttendanceStatus, string> = {
+  present: "Был",
+  late: "Опоздал",
+  absent: "Пропуск",
+  excused: "Уважительная",
+};
+export const ATTENDANCE_TONES: Record<AttendanceStatus, Tone> = {
+  present: "neutral",
+  late: "outline",
+  absent: "dark",
+  excused: "outline",
+};
+/** Правило буткэмпа: столько пропусков без уважительной причины — исключение. */
+export const ABSENCE_LIMIT = 2;
+
 export const ROUNDS = ["ED", "ED2", "EA", "REA", "RD", "rolling", "scholarship", "other"] as const;
 export type Round = (typeof ROUNDS)[number];
 export const ROUND_LABELS: Record<Round, string> = {

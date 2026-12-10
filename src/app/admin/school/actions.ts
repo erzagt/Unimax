@@ -9,8 +9,10 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { publishedMocks } from "@/lib/sat/bank";
 import { bootcampTemplate, BOOTCAMP_DURATION, lessonStart, type TemplateTrack } from "@/lib/cabinet/bootcamp-schedule";
 import { dayKey, TRACK_LABELS } from "@/lib/cabinet/shared";
+import { activeStudentIds } from "@/lib/cabinet/admin-queries";
 import { plural } from "@/lib/utils";
 import {
+  attendanceSchema,
   assignmentSchema,
   idSchema,
   lessonSchema,
@@ -170,6 +172,58 @@ export async function setTrackLink(_prev: ActionState, fd: FormData): Promise<Ac
   await audit(auth.user, "lesson_links", { type: "lesson", id: v.track, label: TRACK_LABELS[v.track] }, { updated: n, link: v.link });
   refresh();
   return { status: "ok", message: `Ссылка обновлена в ${n} ${plural(n, ["занятии", "занятиях", "занятиях"])}` };
+}
+
+// ---------------------------------------------------------------------------
+// Посещаемость
+// ---------------------------------------------------------------------------
+
+/** Отметки урока целиком: по полю «s:<id ученика>» на каждого ученика с доступом. */
+export async function saveAttendance(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const auth = await requireAdmin();
+  if (!auth) return NO_ACCESS;
+  const marks = [...fd.entries()]
+    .filter(([k]) => k.startsWith("s:"))
+    .map(([k, v]) => ({ studentId: k.slice(2), status: String(v) }));
+  const parsed = attendanceSchema.safeParse({ lessonId: fd.get("lessonId"), marks });
+  if (!parsed.success) return FAILED;
+  const v = parsed.data;
+
+  const { data: lesson } = await auth.supabase.from("lessons").select("id, title, track, starts_at").eq("id", v.lessonId).maybeSingle();
+  if (!lesson) return { status: "error", message: "Занятие не найдено" };
+  if (!auth.tracks.includes(lesson.track)) return NO_TRACK;
+  if (Date.parse(lesson.starts_at) > Date.now() + 60 * 60_000) {
+    return { status: "error", message: "Отмечать можно с начала урока" };
+  }
+
+  const allowed = new Set(await activeStudentIds());
+  const rows = v.marks.filter((m) => allowed.has(m.studentId));
+  const set = rows.filter((m) => m.status !== "");
+  const cleared = rows.filter((m) => m.status === "").map((m) => m.studentId);
+  const db = createAdminClient();
+  if (set.length) {
+    const { error } = await db.from("attendance").upsert(
+      set.map((m) => ({
+        lesson_id: v.lessonId,
+        student_id: m.studentId,
+        status: m.status,
+        marked_by: auth.user.id,
+        updated_at: new Date().toISOString(),
+      })),
+      { onConflict: "lesson_id,student_id" },
+    );
+    if (error) {
+      console.error("[school] посещаемость:", error.message);
+      return FAILED;
+    }
+  }
+  if (cleared.length) {
+    await db.from("attendance").delete().eq("lesson_id", v.lessonId).in("student_id", cleared);
+  }
+  const absent = set.filter((m) => m.status === "absent").length;
+  await audit(auth.user, "attendance_save", { type: "lesson", id: v.lessonId, label: lesson.title }, { marked: set.length, absent });
+  refresh();
+  return { status: "ok", message: `Сохранено: ${set.length} ${plural(set.length, ["отметка", "отметки", "отметок"])}` };
 }
 
 // ---------------------------------------------------------------------------

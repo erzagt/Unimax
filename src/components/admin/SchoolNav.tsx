@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 
 const items = [
   { id: "schedule", label: "Расписание", href: "/admin/school" },
+  { id: "attendance", label: "Посещаемость", href: "/admin/school/attendance" },
   { id: "homework", label: "Задания", href: "/admin/school/homework" },
   { id: "essays", label: "Эссе", href: "/admin/school/essays" },
   { id: "course", label: "Курсы", href: "/admin/school/course" },
