@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<title>UniMax — сторис: консультация для родителей</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<!--
+  Сторис 1080×1920. Стиль — как у постов (../README.md): бежевый фон, serif с курсивом, деталь пазла.
+  Верх ~250 px и низ ~280 px в Instagram закрыты интерфейсом — важное держим между ними.
+  Рендер: NODE_PATH=$(npm root -g) node marketing/instagram/stories/render.cjs
+-->
+<style>
+  :root {
+    --canvas: #f5f4f0; --surface: #ffffff; --ink: #121211; --muted: #5c5b57;
+    --line: #e3e1db; --line-strong: #cbc8c0; --brand: #3d6bff;
+    --tone: #e3e8fe; --tone-ink: #3150d6;
+    --serif: "Playfair Display", "Times New Roman", serif;
+    --sans: "Inter", system-ui, sans-serif;
+    --shadow: 0 2px 4px rgb(18 18 17 / 0.04), 0 30px 60px -28px rgb(18 18 17 / 0.22);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #d9d7d0; font-family: var(--sans); color: var(--ink); }
+  .story {
+    position: relative; overflow: hidden; width: 1080px; height: 1920px;
+    background: var(--canvas); padding: 230px 88px 300px; display: flex; flex-direction: column;
+  }
+  .story::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .32; mix-blend-mode: multiply; z-index: 5;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .44  0 0 0 0 .4  0 0 0 .22 0'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>");
+  }
+  .z { position: relative; z-index: 2; }
+  .top { display: flex; align-items: center; justify-content: space-between; }
+  .logo { height: 44px; width: auto; display: block; }
+  .handle { font-size: 26px; font-weight: 500; color: var(--muted); }
+
+  .piece-big { position: absolute; z-index: 1; fill: var(--tone); stroke: color-mix(in srgb, var(--tone-ink) 30%, transparent); stroke-width: .7; filter: drop-shadow(0 40px 50px rgb(18 18 17 / .12)); }
+
+  .eyebrow { margin-top: 90px; font-size: 26px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--tone-ink); display: inline-flex; align-items: center; gap: 14px; }
+  .eyebrow::before { content: ""; width: 40px; height: 2px; background: currentColor; }
+  h1 { margin-top: 34px; font-family: var(--serif); font-weight: 400; font-size: 104px; line-height: 1.02; letter-spacing: -0.02em; }
+  em { font-style: italic; }
+  .lead { margin-top: 36px; font-size: 36px; line-height: 1.42; color: var(--muted); max-width: 860px; }
+
+  .card { margin-top: 56px; background: var(--surface); border: 1.5px solid var(--line); border-radius: 44px; box-shadow: var(--shadow); padding: 44px 48px 20px; }
+  .card h2 { font-family: var(--serif); font-weight: 400; font-size: 46px; line-height: 1.1; }
+  .card ul { list-style: none; margin-top: 18px; }
+  .card li { display: grid; grid-template-columns: 40px 1fr; gap: 20px; padding: 22px 0; border-top: 1.5px solid var(--line); font-size: 32px; line-height: 1.38; }
+  .card li:first-child { border-top: 0; }
+  .card li svg { width: 32px; height: 32px; margin-top: 6px; fill: var(--tone-ink); }
+  .card li b { font-weight: 600; }
+
+  .cta { margin-top: 56px; display: flex; flex-direction: column; align-items: center; gap: 22px; }
+  .btn { display: inline-flex; align-items: center; gap: 16px; height: 108px; padding: 0 60px; border-radius: 999px; background: var(--ink); color: var(--canvas); font-size: 34px; font-weight: 600; }
+  .note { font-size: 27px; color: var(--muted); text-align: center; line-height: 1.4; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <path id="piece" d="M5 17H25V11A11 11 0 0 1 47 11V17H67A5 5 0 0 1 72 22V42H77A11 11 0 0 1 77 64H72V84A5 5 0 0 1 67 89H47V83A11 11 0 0 0 25 83V89H5A5 5 0 0 1 0 84V64H6A11 11 0 0 0 6 42H0V22A5 5 0 0 1 5 17Z" />
+  </defs>
+</svg>
+
+<section class="story" id="consult">
+  <svg class="piece-big" viewBox="-4 -4 96 97" style="width:360px; right:-120px; top:300px; transform: rotate(24deg);"><use href="#piece" /></svg>
+
+  <div class="top z">
+    <img class="logo" src="../assets/logo.svg" alt="UniMax" />
+    <span class="handle">@unimaxprep</span>
+  </div>
+
+  <div class="z">
+    <div class="eyebrow">Для родителей</div>
+    <h1>Проведём<br><em>консультацию</em></h1>
+    <p class="lead">Онлайн расскажем, как устроена подготовка<br>к поступлению за рубеж, и ответим<br>на ваши вопросы.</p>
+  </div>
+
+  <div class="card z">
+    <h2>О чём <em>поговорим</em></h2>
+    <ul>
+      <li><svg viewBox="-4 -4 96 97"><use href="#piece" /></svg><span>С чего начать и что успеть <b>к 11 классу</b></span></li>
+      <li><svg viewBox="-4 -4 96 97"><use href="#piece" /></svg><span>Как устроен буткэмп: <b>SAT, эссе, активности</b> — по месяцу на каждое</span></li>
+      <li><svg viewBox="-4 -4 96 97"><use href="#piece" /></svg><span>Как вы видите прогресс: <b>отчёт родителям</b> трижды за курс</span></li>
+      <li><svg viewBox="-4 -4 96 97"><use href="#piece" /></svg><span>Стоимость: <b>120 000 ₸</b> или <span style="white-space:nowrap">3 × 40 000 ₸</span></span></li>
+    </ul>
+  </div>
+
+  <div class="cta z">
+    <span class="btn">Напишите «Консультация» в директ</span>
+    <p class="note">Старт буткэмпа — 1 января, набор до 29 декабря</p>
+  </div>
+</section>
+</body>
+</html>
