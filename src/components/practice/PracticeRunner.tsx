@@ -5,17 +5,17 @@ import { ArrowRight, Check, RotateCcw } from "lucide-react";
 import { Button, Card } from "@/components/ui";
 import { PracticeQuestionCard } from "@/components/sat/PracticeQuestionCard";
 import { answerPractice } from "@/app/dashboard/practice/actions";
-import type { PracticeCard, PracticeMode, PracticeSkillOption } from "@/lib/practice/types";
+import type { PracticeCard, PracticeMode, PracticeTopicOption } from "@/lib/practice/types";
 import { cn, plural } from "@/lib/utils";
 
 type Props = {
   mode: PracticeMode;
   initial: PracticeCard[];
-  skills: PracticeSkillOption[];
+  topics: PracticeTopicOption[];
 };
 
 /** Тренировка: задачи по одной, проверка сразу после ответа, итог в конце. */
-export function PracticeRunner({ mode, initial, skills }: Props) {
+export function PracticeRunner({ mode, initial, topics }: Props) {
   const [cards, setCards] = useState(initial);
   const [values, setValues] = useState<Record<string, string>>(() =>
     Object.fromEntries(initial.filter((c) => c.review).map((c) => [c.q.id, c.review?.chosen ?? ""])),
@@ -59,10 +59,10 @@ export function PracticeRunner({ mode, initial, skills }: Props) {
     return -1;
   };
 
-  // Навыки, где сегодня были ошибки, — предложим потренировать отдельно
-  const missed = [...new Set(cards.filter((c) => c.review && !c.review.correct).map((c) => c.q.skill))]
-    .map((s) => skills.find((o) => o.skill === s))
-    .filter((o): o is PracticeSkillOption => Boolean(o))
+  // Темы, где сегодня были ошибки, — предложим потренировать отдельно
+  const missed = [...new Set(cards.filter((c) => c.review && !c.review.correct && c.topic).map((c) => c.topic))]
+    .map((t) => topics.find((o) => o.id === t))
+    .filter((o): o is PracticeTopicOption => Boolean(o) && o?.id !== mode)
     .slice(0, 3);
 
   return (
@@ -115,7 +115,7 @@ export function PracticeRunner({ mode, initial, skills }: Props) {
           {missed.length > 0 && (
             <div className="mt-5 flex flex-wrap gap-2">
               {missed.map((o) => (
-                <Button key={o.skill} href={`/dashboard/practice?skill=${o.skill}`} variant="secondary" size="sm" iconLeft={<RotateCcw aria-hidden="true" className="size-4" />}>
+                <Button key={o.id} href={`/dashboard/practice?topic=${o.id}`} variant="secondary" size="sm" iconLeft={<RotateCcw aria-hidden="true" className="size-4" />}>
                   {o.label}
                 </Button>
               ))}

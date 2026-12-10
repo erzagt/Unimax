@@ -4,7 +4,7 @@ import { dayKey } from "@/lib/cabinet/shared";
 import { weakSkills } from "@/lib/cabinet/home";
 import { toPublic } from "@/lib/course/build";
 import type { Skill } from "@/lib/sat/types";
-import { getItem, pickItem, practiceSkills } from "./bank";
+import { getItem, hasPracticeSkill, isTopic, pickItem, practiceTopics, topicOf, topicsForSkill } from "./bank";
 import { hash, rng } from "./rand";
 import {
   PRACTICE_DAILY,
@@ -21,7 +21,12 @@ const DAY = 86_400_000;
 const shiftDay = (day: string, n: number) => new Date(Date.parse(`${day}T12:00:00Z`) + n * DAY).toISOString().slice(0, 10);
 
 export function isPracticeMode(v: string): v is PracticeMode {
-  return v === "mix" || practiceSkills().includes(v as Skill);
+  return v === "mix" || isTopic(v) || (v.startsWith("s:") && hasPracticeSkill(v.slice(2) as Skill));
+}
+
+/** Темы режима: одна тема или все темы крупного навыка. */
+function modeTopics(mode: Exclude<PracticeMode, "mix">) {
+  return mode.startsWith("s:") ? topicsForSkill(mode.slice(2) as Skill) : [mode as Exclude<PracticeMode, "mix" | `s:${string}`>];
 }
 
 /** Ответы ученика за всё время (свежие первыми). */
@@ -53,7 +58,11 @@ async function buildSet(userId: string, day: string, mode: PracticeMode, answers
   };
 
   if (mode !== "mix") {
-    for (let i = 0; i < PRACTICE_DAILY; i++) if (!add(pickItem(mode, r, taken))) break;
+    const topics = r.shuffle(modeTopics(mode));
+    for (let i = 0, misses = 0; items.length < PRACTICE_DAILY && misses < topics.length * 2; i++) {
+      if (add(pickItem(topics[i % topics.length], r, taken))) misses = 0;
+      else misses++;
+    }
     return items;
   }
 
@@ -67,21 +76,23 @@ async function buildSet(userId: string, day: string, mode: PracticeMode, answers
     .slice(0, PRACTICE_REVIEW);
   for (const a of repeats) items.push(a.item_id);
 
-  // 2. Слабые навыки — по очереди, пока не наберём 10
-  const available = practiceSkills();
-  const weak = (await weakSkills(userId, 24).catch(() => [])).map((w) => w.skill).filter((s) => available.includes(s));
+  // 2. Слабые навыки — по очереди, пока не наберём 10 (внутри навыка — случайная тема с задачами)
+  const available = practiceTopics().map((t) => t.id);
+  const weak = (await weakSkills(userId, 24).catch(() => [])).map((w) => w.skill).filter((s) => hasPracticeSkill(s));
+  const weakTopics = new Set(weak.flatMap((s) => topicsForSkill(s)));
   const weakTarget = Math.min(PRACTICE_WEAK, PRACTICE_DAILY - items.length);
   for (let round = 0, got = 0; weak.length && got < weakTarget && round < weakTarget; round++) {
     for (const s of weak) {
       if (got >= weakTarget) break;
-      if (add(pickItem(s, r, taken))) got++;
+      if (add(pickItem(r.pick(topicsForSkill(s)), r, taken))) got++;
     }
   }
 
-  // 3. Остальное — вперемешку по всем навыкам, сначала те, что не слабые
-  const rest = [...r.shuffle(available.filter((s) => !weak.includes(s))), ...r.shuffle(weak)];
-  for (let guard = 0; items.length < PRACTICE_DAILY && rest.length && guard < 200; guard++) {
-    if (!add(pickItem(rest[guard % rest.length], r, taken)) && guard > rest.length * 3) break;
+  // 3. Остальное — вперемешку по всем темам, сначала те, что не относятся к слабым навыкам
+  const rest = [...r.shuffle(available.filter((t) => !weakTopics.has(t))), ...r.shuffle([...weakTopics])];
+  for (let i = 0, misses = 0; items.length < PRACTICE_DAILY && rest.length && misses < rest.length * 2; i++) {
+    if (add(pickItem(rest[i % rest.length], r, taken))) misses = 0;
+    else misses++;
   }
   return r.shuffle(items.slice(0, PRACTICE_DAILY));
 }
@@ -136,6 +147,7 @@ export async function loadPractice(userId: string, mode: PracticeMode, now = new
       q: toPublic(q),
       review: a ? { id, chosen: a.answer, correct: a.correct, answer: q.answer, explanation: q.explanation } : null,
       repeat: earlier.has(id),
+      topic: topicOf(id),
     });
   }
   const done = cards.filter((c) => c.review).length;

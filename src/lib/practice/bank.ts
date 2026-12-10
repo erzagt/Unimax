@@ -1,23 +1,27 @@
 import "server-only";
-import { SKILL_LABELS, type Question, type Skill } from "@/lib/sat/types";
-import { MATH_GENERATORS, type Generator } from "./math";
+import type { Question, Skill } from "@/lib/sat/types";
+import { MATH_GENERATORS, MATH_WRITTEN, type Generator } from "./math";
 import type { Rand } from "./rand";
 import { rng } from "./rand";
 import { RW_ITEMS } from "./rw";
-import type { PracticeSkillOption } from "./types";
+import { TOPIC_BY_ID, TOPICS, type Topic, type TopicId } from "./topics";
 
 /**
- * Банк задач тренировки дня: RW — готовые задачи, Math — генераторы.
+ * Банк задач тренировки дня по темам (официальные подтипы College Board):
+ * RW и часть статистики — готовые задачи, остальной Math — генераторы.
  * Отдельно от пробников и практики курса: их вопросы сюда не попадают.
  */
 
-const STATIC_BY_ID = new Map(RW_ITEMS.map((q) => [q.id, q]));
+type StaticItem = { topic: TopicId; q: Question };
+const STATIC: StaticItem[] = [...RW_ITEMS.map((q) => ({ topic: q.skill as TopicId, q })), ...MATH_WRITTEN];
+
+const STATIC_BY_ID = new Map(STATIC.map((s) => [s.q.id, s]));
 const GEN_BY_ID = new Map(MATH_GENERATORS.map((g) => [g.id, g]));
 
-const STATIC_BY_SKILL = new Map<Skill, Question[]>();
-for (const q of RW_ITEMS) STATIC_BY_SKILL.set(q.skill, [...(STATIC_BY_SKILL.get(q.skill) ?? []), q]);
-const GENS_BY_SKILL = new Map<Skill, Generator[]>();
-for (const g of MATH_GENERATORS) GENS_BY_SKILL.set(g.skill, [...(GENS_BY_SKILL.get(g.skill) ?? []), g]);
+const STATIC_BY_TOPIC = new Map<TopicId, Question[]>();
+for (const s of STATIC) STATIC_BY_TOPIC.set(s.topic, [...(STATIC_BY_TOPIC.get(s.topic) ?? []), s.q]);
+const GENS_BY_TOPIC = new Map<TopicId, Generator[]>();
+for (const g of MATH_GENERATORS) GENS_BY_TOPIC.set(g.topic, [...(GENS_BY_TOPIC.get(g.topic) ?? []), g]);
 
 /** Задача по id: готовая или собранная генератором по зерну. */
 export function getItem(id: string): Question | null {
@@ -26,40 +30,57 @@ export function getItem(id: string): Question | null {
     const gen = GEN_BY_ID.get(gid ?? "");
     const seed = Number(seedStr);
     if (!gen || !Number.isSafeInteger(seed) || seed <= 0) return null;
-    return gen.make(rng(seed), id);
+    try {
+      return gen.make(rng(seed), id);
+    } catch (e) {
+      // Редкое зерно, на котором шаблон не собрался, — задачу просто пропускаем
+      console.error("[practice] генератор", gid, seed, e instanceof Error ? e.message : e);
+      return null;
+    }
   }
-  return STATIC_BY_ID.get(id) ?? null;
+  return STATIC_BY_ID.get(id)?.q ?? null;
 }
 
-/** Навыки, по которым в тренировке есть задачи (в порядке SKILL_LABELS: сначала RW, потом Math). */
-export function practiceSkills(): Skill[] {
-  return (Object.keys(SKILL_LABELS) as Skill[]).filter((s) => STATIC_BY_SKILL.has(s) || GENS_BY_SKILL.has(s));
+/** Тема задачи по id. */
+export function topicOf(id: string): TopicId | null {
+  if (id.startsWith("g:")) return GEN_BY_ID.get(id.split(":")[1] ?? "")?.topic ?? null;
+  return STATIC_BY_ID.get(id)?.topic ?? null;
+}
+
+const hasItems = (t: TopicId) => STATIC_BY_TOPIC.has(t) || GENS_BY_TOPIC.has(t);
+
+/** Темы, по которым в тренировке есть задачи (в порядке TOPICS). */
+export function practiceTopics(): Topic[] {
+  return TOPICS.filter((t) => hasItems(t.id));
+}
+
+/** Темы с задачами внутри крупного навыка (для «Над чем поработать» и слабых навыков в миксе). */
+export function topicsForSkill(skill: Skill): TopicId[] {
+  return practiceTopics()
+    .filter((t) => t.skill === skill)
+    .map((t) => t.id);
 }
 
 export function hasPracticeSkill(skill: Skill) {
-  return STATIC_BY_SKILL.has(skill) || GENS_BY_SKILL.has(skill);
+  return topicsForSkill(skill).length > 0;
 }
 
-export function skillOptions(): PracticeSkillOption[] {
-  return practiceSkills().map((skill) => {
-    const q = STATIC_BY_SKILL.get(skill)?.[0];
-    const section = q ? q.section : "math";
-    return { skill, label: SKILL_LABELS[skill], section };
-  });
+export function isTopic(v: string): v is TopicId {
+  return TOPIC_BY_ID.has(v) && hasItems(v as TopicId);
 }
 
 /**
- * Новая задача по навыку: сначала ещё не решённые готовые, затем — генератор.
- * `taken` — уже решённые и уже взятые в набор; null — задач по навыку больше нет.
+ * Новая задача по теме: сначала ещё не решённые готовые (вперемешку с генераторами, если есть оба вида),
+ * затем — генератор. `taken` — уже решённые и уже взятые в набор; null — задач по теме больше нет.
  */
-export function pickItem(skill: Skill, r: Rand, taken: Set<string>): string | null {
-  const fresh = (STATIC_BY_SKILL.get(skill) ?? []).filter((q) => !taken.has(q.id));
-  if (fresh.length) return r.pick(fresh).id;
-  const gens = GENS_BY_SKILL.get(skill);
-  if (!gens?.length) return null;
-  for (let i = 0; i < 5; i++) {
+export function pickItem(topic: TopicId, r: Rand, taken: Set<string>): string | null {
+  const fresh = (STATIC_BY_TOPIC.get(topic) ?? []).filter((q) => !taken.has(q.id));
+  const gens = GENS_BY_TOPIC.get(topic) ?? [];
+  if (fresh.length && (!gens.length || r.chance(0.5))) return r.pick(fresh).id;
+  if (!gens.length) return null;
+  for (let i = 0; i < 8; i++) {
     const id = `g:${r.pick(gens).id}:${r.int(1, 2_000_000_000)}`;
-    if (!taken.has(id)) return id;
+    if (!taken.has(id) && getItem(id)) return id;
   }
   return null;
 }

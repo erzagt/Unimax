@@ -1,5 +1,6 @@
 import type { PracticeReview } from "@/lib/course/types";
-import type { PublicQuestion, SectionId, Skill } from "@/lib/sat/types";
+import type { PublicQuestion, Skill } from "@/lib/sat/types";
+import type { TopicGroup, TopicId } from "./topics";
 
 /** Задач в наборе дня. */
 export const PRACTICE_DAILY = 15;
@@ -10,8 +11,8 @@ export const PRACTICE_REVIEW = 3;
 /** Через сколько дней ошибка возвращается. */
 export const PRACTICE_REVIEW_AFTER = 3;
 
-/** Режим тренировки: «Микс дня» или один навык. */
-export type PracticeMode = "mix" | Skill;
+/** Режим тренировки: «Микс дня», одна тема (подтип College Board) или все темы крупного навыка (`s:<навык>`). */
+export type PracticeMode = "mix" | TopicId | `s:${Skill}`;
 
 export type PracticeCard = {
   q: PublicQuestion;
@@ -19,8 +20,9 @@ export type PracticeCard = {
   review: PracticeReview | null;
   /** Задача вернулась на повтор после ошибки. */
   repeat: boolean;
+  topic: TopicId | null;
 };
 
-export type PracticeSkillOption = { skill: Skill; label: string; section: SectionId };
+export type PracticeTopicOption = { id: TopicId; label: string; group: TopicGroup };
 
 export type PracticeAnswerResult = ({ ok: true } & PracticeReview) | { ok: false; error: string };

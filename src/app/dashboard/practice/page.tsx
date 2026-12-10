@@ -5,10 +5,11 @@ import { Card } from "@/components/ui";
 import { CabinetFrame, PageTitle } from "@/components/cabinet/CabinetFrame";
 import { PracticeRunner } from "@/components/practice/PracticeRunner";
 import type { Session } from "@/lib/auth";
-import { skillOptions } from "@/lib/practice/bank";
+import { practiceTopics, topicsForSkill } from "@/lib/practice/bank";
 import { isPracticeMode, loadPractice } from "@/lib/practice/daily";
-import { PRACTICE_DAILY, type PracticeMode } from "@/lib/practice/types";
-import { SECTION_TITLES, SKILL_LABELS, type Skill } from "@/lib/sat/types";
+import { TOPIC_BY_ID, TOPIC_GROUPS } from "@/lib/practice/topics";
+import { PRACTICE_DAILY, type PracticeMode, type PracticeTopicOption } from "@/lib/practice/types";
+import { SKILL_LABELS, type Skill } from "@/lib/sat/types";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -23,14 +24,30 @@ export default function PracticePage({ searchParams }: PageProps<"/dashboard/pra
       next="/dashboard/practice"
       needsCabinet
       lockedTitle="Тренировка SAT"
-      render={async (s) => <Practice session={s} skill={(await searchParams).skill} />}
+      render={async (s) => {
+        const sp = await searchParams;
+        return <Practice session={s} topic={sp.topic} skill={sp.skill} />;
+      }}
     />
   );
 }
 
-async function Practice({ session, skill }: { session: Session; skill: string | string[] | undefined }) {
-  const mode: PracticeMode = typeof skill === "string" && isPracticeMode(skill) ? skill : "mix";
-  const skills = skillOptions();
+type Param = string | string[] | undefined;
+
+/** ?topic= — одна тема; ?skill= — крупный навык (из «Над чем поработать»): одна тема или все его темы. */
+function resolveMode(topic: Param, skill: Param): PracticeMode {
+  if (typeof topic === "string" && isPracticeMode(topic) && !topic.startsWith("s:")) return topic;
+  if (typeof skill === "string") {
+    const topics = topicsForSkill(skill as Skill);
+    if (topics.length === 1) return topics[0];
+    if (topics.length > 1 && isPracticeMode(`s:${skill}`)) return `s:${skill}` as PracticeMode;
+  }
+  return "mix";
+}
+
+async function Practice({ session, topic, skill }: { session: Session; topic: Param; skill: Param }) {
+  const mode = resolveMode(topic, skill);
+  const topics: PracticeTopicOption[] = practiceTopics().map((t) => ({ id: t.id, label: t.label, group: t.group }));
 
   let set;
   try {
@@ -44,7 +61,12 @@ async function Practice({ session, skill }: { session: Session; skill: string | 
     );
   }
 
-  const title = mode === "mix" ? "Микс дня" : SKILL_LABELS[mode as Skill];
+  const title =
+    mode === "mix"
+      ? "Микс дня"
+      : mode.startsWith("s:")
+        ? SKILL_LABELS[mode.slice(2) as Skill]
+        : (TOPIC_BY_ID.get(mode)?.label ?? "Тренировка");
   const chip = (href: string, label: string, active: boolean) => (
     <Link
       key={href}
@@ -64,25 +86,25 @@ async function Practice({ session, skill }: { session: Session; skill: string | 
       <PageTitle
         title="Тренировка"
         italic="дня"
-        text={`Каждый день — ${PRACTICE_DAILY} новых задач: больше всего по навыкам, где ты ошибаешься, и немного вперемешку. Разбор — сразу после ответа, ошибки вернутся на повтор через несколько дней. Можно выбрать один навык.`}
+        text={`Каждый день — ${PRACTICE_DAILY} новых задач: больше всего по навыкам, где ты ошибаешься, и немного вперемешку. Разбор — сразу после ответа, ошибки вернутся на повтор через несколько дней. Можно выбрать одну тему.`}
       />
 
       <nav aria-label="Что тренировать" className="flex flex-wrap items-start gap-2">
         {chip("/dashboard/practice", "Микс дня", mode === "mix")}
         <details className="group w-full rounded-3xl border border-line-strong bg-surface open:p-4 sm:w-auto sm:min-w-0 sm:flex-1">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-full px-3.5 py-1.5 text-sm text-ink group-open:px-0 group-open:pt-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink [&::-webkit-details-marker]:hidden">
-            <span>{mode === "mix" ? "Выбрать навык" : `Навык: ${SKILL_LABELS[mode as Skill]}`}</span>
+            <span>{mode === "mix" ? "Выбрать тему" : `Тема: ${title}`}</span>
             <ChevronDown aria-hidden="true" className="size-4 text-muted transition-transform group-open:rotate-180" />
           </summary>
           <div className="mt-3 grid gap-4">
-            {(["rw", "math"] as const).map((section) => {
-              const list = skills.filter((o) => o.section === section);
+            {TOPIC_GROUPS.map((g) => {
+              const list = topics.filter((t) => t.group === g.id);
               if (!list.length) return null;
               return (
-                <div key={section}>
-                  <p className="mb-2 text-xs font-medium tracking-wide text-muted uppercase">{SECTION_TITLES[section]}</p>
+                <div key={g.id}>
+                  <p className="mb-2 text-xs font-medium tracking-wide text-muted uppercase">{g.label}</p>
                   <div className="flex flex-wrap gap-2">
-                    {list.map((o) => chip(`/dashboard/practice?skill=${o.skill}`, o.label, mode === o.skill))}
+                    {list.map((t) => chip(`/dashboard/practice?topic=${t.id}`, t.label, mode === t.id))}
                   </div>
                 </div>
               );
@@ -96,10 +118,10 @@ async function Practice({ session, skill }: { session: Session; skill: string | 
           {title}
         </h2>
         {set.cards.length ? (
-          <PracticeRunner key={`${set.day}:${mode}`} mode={mode} initial={set.cards} skills={skills} />
+          <PracticeRunner key={`${set.day}:${mode}`} mode={mode} initial={set.cards} topics={topics} />
         ) : (
           <Card padding="md" className="max-w-xl text-[15px] leading-relaxed text-muted">
-            По этому навыку ты решил все задачи, что у нас есть. Выбери другой навык или «Микс дня».
+            По этой теме ты решил все задачи, что у нас есть. Выбери другую тему или «Микс дня».
           </Card>
         )}
       </section>

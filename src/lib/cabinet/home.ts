@@ -10,7 +10,7 @@ import type { Answers, SkillStat } from "@/lib/sat/score";
 import { modeOfTestId, sectionsFor } from "@/lib/sat/tests";
 import type { Skill } from "@/lib/sat/types";
 import { loadDeck } from "@/lib/vocab/daily";
-import { hasPracticeSkill, practiceSkills } from "@/lib/practice/bank";
+import { hasPracticeSkill, practiceTopics } from "@/lib/practice/bank";
 import { PRACTICE_DAILY } from "@/lib/practice/types";
 import { dayKey, formatDateTime, formatTime } from "./shared";
 
@@ -242,7 +242,7 @@ export async function todayPlan(session: Session, now = new Date()): Promise<Pla
 
 /** Прогресс «Микса дня» для плана (набор не создаём — только читаем). Нет задач в банке — null. */
 async function practiceProgress(userId: string, day: string): Promise<{ done: number; total: number } | null> {
-  if (!practiceSkills().length) return null;
+  if (!practiceTopics().length) return null;
   const db = createAdminClient();
   const { data, error } = await db
     .from("practice_sets")
