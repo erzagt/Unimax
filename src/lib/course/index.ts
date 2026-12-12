@@ -3,6 +3,7 @@ import { isCorrect } from "@/lib/sat/grade";
 import type { Answers } from "@/lib/sat/score";
 import type { Track } from "@/lib/cabinet/shared";
 import { toPublic, type CourseStep } from "./build";
+import { EC_STEPS } from "./ec";
 import { ESSAY_STEPS } from "./essay";
 import { step01 } from "./steps/s01";
 import { step02 } from "./steps/s02";
@@ -42,6 +43,7 @@ export type Course = {
 export const COURSES: Course[] = [
   { id: "sat", title: "Курс SAT", short: "SAT", track: "sat", month: "январь", steps: COURSE_STEPS },
   { id: "essay", title: "Курс эссе", short: "Эссе", track: "essay", month: "февраль", steps: ESSAY_STEPS },
+  { id: "ec", title: "Курс активностей", short: "Активности", track: "ec", month: "март", steps: EC_STEPS },
 ];
 
 export const ALL_STEPS = COURSES.flatMap((c) => c.steps);

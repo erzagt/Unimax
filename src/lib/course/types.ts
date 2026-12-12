@@ -21,7 +21,7 @@ export type CourseBlock =
   /** Разобранный пример: вопрос, ответ и решение по шагам (открывается по кнопке). */
   | { kind: "example"; title?: string; question: PublicQuestion; answer: string; solution: string[] };
 
-export type CourseId = "sat" | "essay";
+export type CourseId = "sat" | "essay" | "ec";
 
 /** Письменное задание шага: ученик пишет текст прямо в шаге, наставник даёт отклик. */
 export type CourseTask = {

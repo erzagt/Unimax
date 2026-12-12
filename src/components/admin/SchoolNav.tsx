@@ -27,7 +27,7 @@ export function SchoolNav({
 }) {
   const own = tracks.filter((t) => t !== "other");
   const visible = items.filter(
-    (i) => (i.id !== "essays" || tracks.includes("essay")) && (i.id !== "course" || tracks.includes("sat") || tracks.includes("essay")) &&
+    (i) => (i.id !== "essays" || tracks.includes("essay")) && (i.id !== "course" || tracks.includes("sat") || tracks.includes("essay") || tracks.includes("ec")) &&
       (i.id !== "tests" || tracks.includes("sat")),
   );
   return (

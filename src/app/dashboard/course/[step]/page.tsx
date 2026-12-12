@@ -119,8 +119,8 @@ async function Step({ session, params }: { session: Session; params: PageProps<"
       <header className="mt-6">
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone="dark">Шаг {step.n}</Badge>
-          <Badge tone={step.course === "essay" ? "ec" : step.section === "rw" ? "essay" : "sat"}>
-            {step.course === "essay" ? "Эссе" : SECTION_TITLES[step.section]}
+          <Badge tone={step.course === "essay" ? "essay" : step.course === "ec" ? "ec" : step.section === "rw" ? "essay" : "sat"}>
+            {step.course === "essay" ? "Эссе" : step.course === "ec" ? "Активности" : SECTION_TITLES[step.section]}
           </Badge>
           <span className="inline-flex items-center gap-1 text-sm text-muted">
             <Clock className="size-3.5" aria-hidden="true" /> ≈ {step.minutes} мин
@@ -163,10 +163,10 @@ async function Step({ session, params }: { session: Session; params: PageProps<"
       {pub.practice.length > 0 && (
         <section id="practice" aria-labelledby="practice-title" className="mt-12 scroll-mt-24">
           <h2 id="practice-title" className="font-serif text-3xl text-ink sm:text-4xl">
-            {step.course === "essay" ? "Тест на понимание" : "Практика"} · {pub.practice.length} вопросов
+            {step.course !== "sat" ? "Тест на понимание" : "Практика"} · {pub.practice.length} вопросов
           </h2>
           <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-muted">
-            {step.course === "essay"
+            {step.course !== "sat"
               ? "Проверь, что приёмы урока понятны. После проверки у каждого вопроса появится разбор."
               : "Решай по алгоритму, без спешки. После проверки у каждого вопроса появится разбор — ошибки запиши в журнал."}{" "}
             Наставник видит результат первой попытки.

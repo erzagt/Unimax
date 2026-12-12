@@ -37,7 +37,7 @@ async function Progress({ auth, courseId }: { auth: AdminAuth; courseId: string 
       <Container className="py-8 sm:py-10">
         <SchoolNav active="course" tracks={auth.tracks} teacher={!admin} />
         <Card padding="md" className="mt-8 text-sm text-muted">
-          Курсы видят наставники направлений SAT и эссе.
+          Курсы видят наставники направлений SAT, эссе и активностей.
         </Card>
       </Container>
     );

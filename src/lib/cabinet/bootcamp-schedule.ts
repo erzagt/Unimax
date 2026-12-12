@@ -1,13 +1,13 @@
 import "server-only";
 import { COURSE_STEPS } from "@/lib/course";
+import { EC_STEPS } from "@/lib/course/ec";
 import { ESSAY_STEPS } from "@/lib/course/essay";
 import { bootcamp } from "@content/bootcamp";
 import type { Track } from "./shared";
 
 /**
  * Готовое расписание буткэмпа: пн/ср/пт 19:00–20:30 по Казахстану, январь — SAT, февраль — эссе,
- * март — активности. Даты и темы SAT и эссе берём из шагов курсов (шаг открывается в день урока),
- * темы марта — список ниже. Наставник создаёт всё одной кнопкой в «Обучении» и потом правит что нужно.
+ * март — активности. Даты и темы берём из шагов курсов (шаг открывается в день урока). Наставник создаёт всё одной кнопкой в «Обучении» и потом правит что нужно.
  */
 export const BOOTCAMP_TIME = "19:00";
 export const BOOTCAMP_DURATION = 90;
@@ -15,23 +15,6 @@ export const BOOTCAMP_DURATION = 90;
 export const TEMPLATE_TRACKS = ["sat", "essay", "ec"] as const;
 export type TemplateTrack = (typeof TEMPLATE_TRACKS)[number];
 
-/** Темы уроков месяца активностей (курса в кабинете пока нет). Последний урок — Demo Day. */
-const EC_TOPICS = [
-  "Что такое активности и как их читают приёмные комиссии",
-  "Разбор своих активностей: ищем spike",
-  "Идея своего проекта",
-  "План проекта: цель, шаги, результат",
-  "Запуск проекта: первые шаги",
-  "Олимпиады и конкурсы: как выбрать",
-  "Летние программы: как найти и подать заявку",
-  "Проект: промежуточные итоги",
-  "Activities list: как писать",
-  "Activities list: разбор черновиков",
-  "Honors: что засчитывать и как описывать",
-  "Проект: подготовка к Demo Day",
-  "Финальные правки Activities list и Honors",
-  "Demo Day",
-] as const;
 
 export type TemplateLesson = { date: string; track: TemplateTrack; title: string };
 
@@ -48,28 +31,12 @@ const MONTHS: Record<TemplateTrack, string> = { sat: "Январь", essay: "Ф�
 /** «2027-01-01T20:30:00+05:00» → «2027-01-01». */
 const dateOf = (opensAt: string) => opensAt.slice(0, 10);
 
-/** Следующие n дат пн/ср/пт после указанного дня. */
-function nextLessonDays(after: string, n: number) {
-  const out: string[] = [];
-  const d = new Date(`${after}T12:00:00Z`);
-  while (out.length < n) {
-    d.setUTCDate(d.getUTCDate() + 1);
-    if ([1, 3, 5].includes(d.getUTCDay())) out.push(d.toISOString().slice(0, 10));
-  }
-  return out;
-}
-
 export function bootcampTemplate(): TemplateLesson[] {
   let n = 0;
   const label = (title: string) => `Урок ${++n} · ${title}`;
   const sat = COURSE_STEPS.map((s) => ({ date: dateOf(s.opensAt), track: "sat" as const, title: label(s.title) }));
   const essay = ESSAY_STEPS.map((s) => ({ date: dateOf(s.opensAt), track: "essay" as const, title: label(s.title) }));
-  const lastEssay = essay.at(-1)?.date ?? sat.at(-1)?.date ?? "2027-02-28";
-  const ec = nextLessonDays(lastEssay, EC_TOPICS.length).map((date, i) => ({
-    date,
-    track: "ec" as const,
-    title: label(EC_TOPICS[i]),
-  }));
+  const ec = EC_STEPS.map((s) => ({ date: dateOf(s.opensAt), track: "ec" as const, title: label(s.title) }));
   return [...sat, ...essay, ...ec];
 }
 

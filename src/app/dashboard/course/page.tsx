@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { CourseId } from "@/lib/course/types";
 import Link from "next/link";
 import { Check, ChevronRight, Lock } from "lucide-react";
 import { Badge, Card } from "@/components/ui";
@@ -28,10 +29,11 @@ export default function CoursePage({ searchParams }: PageProps<"/dashboard/cours
   );
 }
 
-const DESCRIPTIONS: Record<string, string> = {
+const DESCRIPTIONS: Record<CourseId, string> = {
   sat: "После каждого урока — свой шаг: конспект, алгоритм, ловушки, разобранные примеры и практика с разбором.",
   essay:
     "После каждого урока — свой шаг: конспект, приёмы, примеры, тест на понимание и письменное задание. Задание сдаёшь прямо в шаге, наставник отвечает там же.",
+  ec: "После каждого урока — свой шаг: конспект, примеры, тест на понимание и задание по твоему проекту и списку активностей. Наставник отвечает прямо в шаге.",
 };
 
 async function Course({ session, courseId }: { session: Session; courseId: string | string[] | undefined }) {
@@ -89,9 +91,9 @@ async function Course({ session, courseId }: { session: Session; courseId: strin
           const p = progress.get(s.id);
           const w = works.get(s.id);
           const reachable = state.kind === "open" || state.kind === "done";
-          const tag = s.course === "essay" ? "Эссе" : SECTION_TITLES[s.section];
+          const tag = s.course === "essay" ? "Эссе" : s.course === "ec" ? "Активности" : SECTION_TITLES[s.section];
           const score =
-            s.course === "essay"
+            s.course !== "sat"
               ? w?.status === "reviewed"
                 ? "есть отклик наставника"
                 : w
