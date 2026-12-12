@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8" /><title>UniMax × LaunchZone — тизер</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<!-- Рекламный тизер с LaunchZone: минимум текста, детали — в директе. Рендер: node marketing/instagram/collab/render.cjs -->
+<style>
+  :root {
+    --canvas: #f5f4f0;
+    --surface: #ffffff;
+    --ink: #121211;
+    --muted: #5c5b57;
+    --line: #e3e1db;
+    --line-strong: #cbc8c0;
+    --brand: #3d6bff;   /* деталь в логотипе */
+
+    --sat: #ece7ff;   --sat-ink: #5a46c8;
+    --essay: #e1edfa; --essay-ink: #2c66a3;
+    --ec: #ffe8d9;    --ec-ink: #9e4716;
+    --adm: #e9f5d3;   --adm-ink: #4a7413;
+    --camp: #e3e8fe;  --camp-ink: #3150d6;
+
+    --serif: "Playfair Display", "Times New Roman", serif;
+    --sans: "Inter", system-ui, sans-serif;
+
+    --m: 88px;
+    --r-card: 44px;
+    --r-tile: 28px;
+    --shadow: 0 2px 4px rgb(18 18 17 / 0.04), 0 30px 60px -28px rgb(18 18 17 / 0.22);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #d9d7d0; font-family: var(--sans); color: var(--ink); padding: 40px; display: flex; flex-wrap: wrap; gap: 40px; }
+
+  .slide {
+    position: relative; overflow: hidden; width: 1080px; height: 1350px; flex: none;
+    background: var(--canvas); padding: var(--m); display: flex; flex-direction: column;
+  }
+  .slide::after { /* зерно, как на сайте */
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .32; mix-blend-mode: multiply; z-index: 5;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .44  0 0 0 0 .4  0 0 0 .22 0'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>");
+  }
+  .sat   { --tone: var(--sat);   --tone-ink: var(--sat-ink); }
+  .essay { --tone: var(--essay); --tone-ink: var(--essay-ink); }
+  .ec    { --tone: var(--ec);    --tone-ink: var(--ec-ink); }
+  .adm   { --tone: var(--adm);   --tone-ink: var(--adm-ink); }
+  .camp  { --tone: var(--camp);  --tone-ink: var(--camp-ink); }
+
+  /* шапка и подвал */
+  .top { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; flex: none; }
+  .logo { height: 40px; width: auto; display: block; }
+  .handle { font-size: 24px; font-weight: 500; color: var(--muted); }
+  .bottom { position: relative; z-index: 2; margin-top: auto; padding-top: 28px; display: flex; align-items: center; justify-content: space-between; font-size: 24px; color: var(--muted); font-weight: 500; flex: none; }
+  .count { display: inline-flex; align-items: center; gap: 14px; font-variant-numeric: tabular-nums; }
+  .count svg { width: 30px; height: 30px; fill: var(--brand); }
+  .swipe { color: var(--ink); }
+
+  /* типографика */
+  .eyebrow { font-size: 24px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--tone-ink); display: inline-flex; align-items: center; gap: 14px; }
+  .eyebrow::before { content: ""; width: 40px; height: 2px; background: currentColor; }
+  .h1 { font-family: var(--serif); font-weight: 400; font-size: 112px; line-height: 1; letter-spacing: -0.02em; }
+  .h2 { font-family: var(--serif); font-weight: 400; font-size: 78px; line-height: 1.04; letter-spacing: -0.015em; }
+  .h3 { font-family: var(--serif); font-weight: 400; font-size: 46px; line-height: 1.15; }
+  em { font-style: italic; }
+  .lead { font-size: 36px; line-height: 1.4; color: var(--muted); }
+  .text { font-size: 32px; line-height: 1.48; color: var(--muted); }
+  .z { position: relative; z-index: 2; }
+  .main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: center; padding-bottom: 20px; }
+  .main.t-cover, .main.t-shot { justify-content: flex-start; padding-bottom: 0; }
+  .main.t-shot { padding-top: 56px; }
+  .main > :first-child { margin-top: 0 !important; }
+  .main.t-cover > :first-child { margin-top: var(--cover-top, 150px) !important; }
+
+  /* блоки */
+  .card { background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow); padding: 48px 52px; }
+  .tag { display: inline-flex; align-items: center; height: 48px; padding: 0 22px; border-radius: 999px; background: var(--tone); color: var(--tone-ink); font-size: 22px; font-weight: 600; flex: none; }
+  .btn { display: inline-flex; align-items: center; gap: 16px; height: 100px; padding: 0 52px; border-radius: 999px; background: var(--ink); color: var(--canvas); font-size: 32px; font-weight: 600; }
+  .piece-big { position: absolute; z-index: 1; fill: var(--tone); stroke: color-mix(in srgb, var(--tone-ink) 30%, transparent); stroke-width: .7; filter: drop-shadow(0 40px 50px rgb(18 18 17 / .12)); }
+  .num { font-family: var(--serif); font-style: italic; font-size: 190px; line-height: .8; color: var(--tone-ink); }
+
+  .bul { list-style: none; display: grid; margin-top: 52px; }
+  .bul li { display: grid; grid-template-columns: 46px 1fr; gap: 24px; align-items: start; padding: 30px 0; border-top: 1.5px solid var(--line-strong); font-size: 35px; line-height: 1.4; }
+  .bul li:last-child { border-bottom: 1.5px solid var(--line-strong); }
+  .bul svg { width: 36px; height: 36px; margin-top: 7px; fill: var(--tone-ink); }
+
+  .rows { list-style: none; display: grid; margin-top: 52px; }
+  .rows li { display: grid; grid-template-columns: 230px 1fr; gap: 32px; padding: 36px 0; border-top: 1.5px solid var(--line-strong); }
+  .rows li:last-child { border-bottom: 1.5px solid var(--line-strong); }
+  .rows .k { font-family: var(--serif); font-style: italic; font-size: 46px; line-height: 1.1; color: var(--tone-ink); }
+  .rows .v { font-size: 36px; line-height: 1.35; font-weight: 500; }
+  .rows .v span { display: block; font-weight: 400; color: var(--muted); font-size: 30px; margin-top: 8px; }
+
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 52px; }
+  .tile { background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--r-tile); padding: 38px 38px; }
+  .tile .k { font-size: 24px; color: var(--muted); }
+  .tile .v { font-family: var(--serif); font-size: 60px; margin-top: 12px; line-height: 1.05; }
+  .tile .s { font-size: 27px; color: var(--muted); margin-top: 8px; }
+
+  .screen { flex: 0 1 auto; min-height: 0; margin: 44px auto 0; width: 700px; border-radius: 40px; overflow: hidden; background: var(--canvas); border: 1.5px solid var(--line-strong); box-shadow: var(--shadow); display: flex; }
+  .screen img { width: 100%; min-height: 0; display: block; object-fit: cover; object-position: top; }
+
+  .facts { display: grid; margin-top: 30px; }
+  .facts div { display: flex; justify-content: space-between; align-items: baseline; padding: 16px 0; border-top: 1.5px solid var(--line-strong); }
+  .facts div:last-child { border-bottom: 1.5px solid var(--line-strong); }
+  .facts .k { font-size: 24px; color: var(--muted); }
+  .facts .v { font-family: var(--serif); font-size: 40px; }
+
+  .names { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; margin-top: 48px; }
+  .names div { padding: 17px 0; border-top: 1.5px solid var(--line-strong); font-size: 29px; line-height: 1.25; display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+  .names div small { font-size: 21px; color: var(--tone-ink); font-weight: 600; white-space: nowrap; }
+
+  .qa { display: grid; gap: 28px; margin-top: 52px; }
+  .qa .q { font-family: var(--serif); font-size: 44px; line-height: 1.15; }
+  .qa .a { font-size: 29px; line-height: 1.48; color: var(--muted); margin-top: 18px; }
+
+  .ctarows { display: grid; margin-top: 8px; }
+  .ctarows div { display: flex; justify-content: space-between; gap: 30px; padding: 24px 0; border-top: 1.5px solid var(--line); font-size: 31px; }
+  .ctarows div:first-child { border-top: 0; }
+  .ctarows span:first-child { color: var(--muted); }
+  .ctarows span:last-child { font-weight: 500; text-align: right; }
+  .note { font-size: 27px; line-height: 1.45; color: var(--muted); }
+</style>
+<style>
+  .collab { display: inline-flex; align-items: center; gap: 18px; }
+  .collab .x { font-size: 34px; color: var(--muted); }
+  .collab img { height: 64px; width: auto; background: #fff; border-radius: 16px; padding: 6px 12px; border: 1.5px solid var(--line); }
+  .pz { position: absolute; z-index: 1; stroke-width: .7; filter: drop-shadow(0 34px 44px rgb(18 18 17 / .13)); }
+  .pz.sat { fill: var(--sat); stroke: color-mix(in srgb, var(--sat-ink) 35%, transparent); }
+  .pz.essay { fill: var(--essay); stroke: color-mix(in srgb, var(--essay-ink) 35%, transparent); }
+  .pz.ec { fill: var(--ec); stroke: color-mix(in srgb, var(--ec-ink) 35%, transparent); }
+  .chips { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 46px; }
+  .chip { display: inline-flex; align-items: center; height: 64px; padding: 0 30px; border-radius: 999px; font-size: 30px; font-weight: 600; }
+  .chip.sat { background: var(--sat); color: var(--sat-ink); }
+  .chip.essay { background: var(--essay); color: var(--essay-ink); }
+  .chip.ec { background: var(--ec); color: var(--ec-ink); }
+  .cta { position: relative; z-index: 2; margin-top: auto; display: flex; flex-direction: column; align-items: flex-start; gap: 22px; }
+  .sub { font-size: 28px; color: var(--muted); }
+  .sub b { color: var(--ink); font-weight: 600; }
+</style>
+</head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- деталь из логотипа (src/components/layout/logo-paths.ts) -->
+    <path id="piece" d="M5 17H25V11A11 11 0 0 1 47 11V17H67A5 5 0 0 1 72 22V42H77A11 11 0 0 1 77 64H72V84A5 5 0 0 1 67 89H47V83A11 11 0 0 0 25 83V89H5A5 5 0 0 1 0 84V64H6A11 11 0 0 0 6 42H0V22A5 5 0 0 1 5 17Z" />
+  </defs>
+</svg>
+<section class="slide camp" id="lz-teaser">
+  <div class="top z"><img class="logo" src="../assets/logo.svg" alt="UniMax" /><span class="collab"><span class="x">×</span><img src="launchzone.png" alt="LaunchZone" /></span></div>
+  <svg class="pz sat" viewBox="-4 -4 96 97" style="width: 360px; right: -60px; top: 520px; transform: rotate(-12deg)"><use href="#piece" /></svg>
+  <svg class="pz essay" viewBox="-4 -4 96 97" style="width: 300px; right: 190px; top: 720px; transform: rotate(14deg)"><use href="#piece" /></svg>
+  <svg class="pz ec" viewBox="-4 -4 96 97" style="width: 330px; right: -110px; top: 830px; transform: rotate(32deg)"><use href="#piece" /></svg>
+  <div class="z" style="margin-top: 110px">
+    <div class="eyebrow">Онлайн-буткэмп · старт 1 января</div>
+    <h1 class="h1" style="margin-top: 40px; font-size: 118px; line-height: .98">Собери<br>поступление<br><em>за 3 месяца</em></h1>
+    <div class="chips"><span class="chip sat">SAT</span><span class="chip essay">Эссе</span><span class="chip ec">Свой проект</span></div>
+  </div>
+  <div class="cta">
+    <span class="btn">Напиши «Буткэмп» в директ</span>
+    <span class="sub">Подпишись на <b>@unimaxprep</b> — мест немного</span>
+  </div>
+</section>
+</body></html>
