@@ -1,5 +1,5 @@
-// Рендер слайдов коллабораций в PNG 1080×1350.
-// Запуск: NODE_PATH=$(npm root -g) node marketing/instagram/collab/render.cjs [папка]
+// Рендер рекламных картинок в PNG 1080×1350.
+// Запуск: NODE_PATH=$(npm root -g) node marketing/instagram/ads/render.cjs [папка]
 const { chromium } = require("playwright");
 const { mkdirSync, readdirSync } = require("node:fs");
 const { join, resolve } = require("node:path");
