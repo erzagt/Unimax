@@ -3,6 +3,8 @@ import { ArrowUpRight, MapPin, Paperclip, Video } from "lucide-react";
 import { Badge, Button, Card } from "@/components/ui";
 import { CabinetFrame, Empty, PageTitle } from "@/components/cabinet/CabinetFrame";
 import { Linkify } from "@/components/cabinet/Linkify";
+import { TelegramConnect } from "@/components/cabinet/TelegramConnect";
+import { telegramConfigured } from "@/lib/telegram";
 import type { Session } from "@/lib/auth";
 import {
   ABSENCE_LIMIT,
@@ -60,7 +62,10 @@ async function Schedule({ session }: { session: Session }) {
     .order("starts_at", { ascending: true })
     .limit(300);
   const lessons = (data ?? []) as Lesson[];
-  const { data: markRows } = await session.supabase.from("attendance").select("lesson_id, status").eq("student_id", session.user.id);
+  const [{ data: markRows }, { data: tg }] = await Promise.all([
+    session.supabase.from("attendance").select("lesson_id, status").eq("student_id", session.user.id),
+    session.supabase.from("telegram_links").select("chat_id").eq("user_id", session.user.id).maybeSingle(),
+  ]);
   const marks = new Map(((markRows ?? []) as { lesson_id: string; status: AttendanceStatus }[]).map((m) => [m.lesson_id, m.status]));
   const absences = [...marks.values()].filter((st) => st === "absent").length;
   const now = nowMs();
@@ -75,6 +80,7 @@ async function Schedule({ session }: { session: Session }) {
         text="Время указано по Казахстану. Ссылки на звонок и материалы появляются в карточке занятия."
       />
       <div className="mt-8 space-y-8">
+        {telegramConfigured() && <TelegramConnect linked={Boolean(tg?.chat_id)} />}
         {marks.size > 0 && <AttendanceNote absences={absences} marked={marks.size} />}
         {upcoming.length === 0 ? (
           <Empty>Ближайших занятий пока нет — расписание появится здесь, как только наставник его добавит.</Empty>
