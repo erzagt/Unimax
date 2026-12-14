@@ -89,10 +89,11 @@
 - **Кнопки**: капсулы (`rounded-full`). Primary — чёрная, secondary — белая с тонкой рамкой.
 - **Карточки**: стеклянные (glassmorphism: полупрозрачный белый + `backdrop-blur` + тонкая светлая рамка), мягкие тени.
 - Все токены (цвета, шрифты, отступы, радиусы, тени) — в `globals.css` / конфиге Tailwind. **Хардкод цветов и размеров в компонентах запрещён.**
-- **Тёмная тема**: `<html data-theme="dark">`, те же токены с другими значениями (`[data-theme="dark"]` в `globals.css`), вариант Tailwind `dark:`. Кнопка — `ThemeToggle` (шапки сайта, кабинета, админки), выбор в `localStorage` (`unimax:theme`), по умолчанию светлая; скрипт в `<head>` ставит тему до отрисовки. Текст на чёрных плашках `bg-ink` — `text-canvas` (не `text-white`), чтобы плашки инвертировались в тёмной теме.
+- **Тёмная тема**: `<html data-theme="dark">`, те же токены с другими значениями (`[data-theme="dark"]` в `globals.css`), вариант Tailwind `dark:`. Кнопка — `ThemeToggle` (шапки сайта — на телефоне в мобильном меню, кабинета, админки), выбор в `localStorage` (`unimax:theme`), по умолчанию светлая; скрипт в `<head>` ставит тему до отрисовки. Текст на чёрных плашках `bg-ink` — `text-canvas` (не `text-white`), чтобы плашки инвертировались в тёмной теме.
 - Базовые компоненты (`src/components/ui`): `Button` (капсула; с `href` — ссылка), `Card`, `GlassCard`, `Badge`, `IconTile` (пастельная иконка), `Input`, `Textarea`, `Select`, `Checkbox`, `Section`, `Container`, `Heading` (serif + курсив), `Accordion` (на `<details>`), `AvatarStack`, `Reveal` (анимация появления).
 - Пастельные тона направлений: `sat`, `ielts`, `ec`, `essay` (утилиты `bg-sat`, `text-sat-ink` и т.д.).
 - **Логотип** (`src/components/layout/Logo.tsx`, пути — `logo-paths.ts`): надпись «UniMax» (Montserrat, векторизована из файла основателя) + деталь пазла цветом `--color-brand` (#3D6BFF); в тёмной теме и на тёмных плашках (`inverse`) — одним цветом с текстом. Иконка вкладки — та же деталь (`src/app/icon.svg`). Посты Instagram — `marketing/instagram/` (README там).
+- Шапка сайта (`Navbar.tsx`): гостям — «Войти» (`/login`) рядом с «Подать заявку», вошедшим — «Кабинет»/«Админка»; на телефоне в шапке иконка входа, полная кнопка и переключатель темы — в мобильном меню.
 - Hero: «пазл поступления» — SVG (`AdmissionPuzzle.tsx`, геометрия в `src/lib/puzzle.ts`). Подписи деталей — `content/site.ts → hero.puzzle`.
 - Страницы собираются **только** из базовых компонентов `src/components/ui`. Нужен новый вариант — расширяем компонент, а не пишем разметку с нуля.
 

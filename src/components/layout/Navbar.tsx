@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Menu, UserRound, X } from "lucide-react";
+import { ArrowUpRight, LogIn, Menu, UserRound, X } from "lucide-react";
 import { site } from "@content/site";
 import { Button, Container } from "@/components/ui";
 import { cn } from "@/lib/utils";
@@ -13,10 +13,11 @@ import { useAccount } from "./useAccount";
 export function Navbar() {
   const [open, setOpen] = useState(false);
   const account = useAccount();
-  // «Войти» для гостей — в футере; в шапке показываем только вошедшим
+  // Гостям — «Войти», вошедшим — переход в кабинет или админку
   const accountLink = account.signedIn
-    ? { href: "/auth/home", label: account.isAdmin ? "Админка" : "Кабинет" }
-    : null;
+    ? { href: "/auth/home", label: account.isAdmin ? "Админка" : "Кабинет", icon: UserRound }
+    : { href: "/login", label: "Войти", icon: LogIn };
+  const AccountIcon = accountLink.icon;
 
   useEffect(() => {
     if (!open) return;
@@ -52,18 +53,25 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <ThemeToggle />
-          {accountLink && (
-            <Button
-              href={accountLink.href}
-              variant="secondary"
-              size="sm"
-              iconLeft={<UserRound className="size-4" aria-hidden="true" />}
-              className="hidden sm:inline-flex"
-            >
-              {accountLink.label}
-            </Button>
-          )}
+          {/* На телефоне переключатель темы — в меню, чтобы в шапке поместилась кнопка входа */}
+          <ThemeToggle className="max-sm:hidden" />
+          <Button
+            href={accountLink.href}
+            variant="secondary"
+            size="sm"
+            iconLeft={<AccountIcon className="size-4" aria-hidden="true" />}
+            className="hidden sm:inline-flex"
+          >
+            {accountLink.label}
+          </Button>
+          {/* На телефоне в шапке тесно — только иконка */}
+          <Link
+            href={accountLink.href}
+            aria-label={accountLink.label}
+            className="inline-flex size-10 items-center justify-center rounded-full border border-line-strong bg-surface text-ink transition-colors hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:hidden"
+          >
+            <AccountIcon className="size-4.5" aria-hidden="true" />
+          </Link>
           {/* Кнопка заявки видна всегда, в том числе на телефоне */}
           <Button href={site.cta.href} size="sm" icon={<ArrowUpRight className="size-4 max-sm:hidden" aria-hidden="true" />}>
             {site.cta.label}
@@ -111,18 +119,20 @@ export function Navbar() {
           >
             {site.cta.label}
           </Button>
-          {accountLink && (
-            <Button
-              href={accountLink.href}
-              variant="secondary"
-              onClick={() => setOpen(false)}
-              className="mt-3 w-full"
-              size="lg"
-              iconLeft={<UserRound className="size-4" aria-hidden="true" />}
-            >
-              {accountLink.label}
-            </Button>
-          )}
+          <Button
+            href={accountLink.href}
+            variant="secondary"
+            onClick={() => setOpen(false)}
+            className="mt-3 w-full"
+            size="lg"
+            iconLeft={<AccountIcon className="size-4" aria-hidden="true" />}
+          >
+            {accountLink.label === "Войти" ? "Войти в кабинет" : accountLink.label}
+          </Button>
+          <div className="mt-5 flex items-center justify-between sm:hidden">
+            <span className="text-sm text-muted">Тема оформления</span>
+            <ThemeToggle />
+          </div>
         </Container>
       </div>
     </header>
