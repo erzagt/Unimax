@@ -6,6 +6,7 @@ import { Badge, Card, Container, Heading } from "@/components/ui";
 import { AdminFrame, type AdminAuth } from "@/components/admin/AdminFrame";
 import { QuestionPeek } from "@/components/sat/QuestionPeek";
 import { activeStudentIds, profileNames } from "@/lib/cabinet/admin-queries";
+import { visibleStudentIds } from "@/lib/cabinet/groups";
 import { formatDateTime } from "@/lib/cabinet/shared";
 import { loadMock } from "@/lib/sat/bank";
 import { DIFFICULTY_LABELS, MODULE_SHORT } from "@/lib/sat/bank-shared";
@@ -55,9 +56,10 @@ async function Stats({ auth, id, hw }: { auth: AdminAuth; id: string; hw: string
     );
   }
 
-  const [loaded, rows, students, { data: assignments }] = await Promise.all([
+  const [loaded, rows, students, allStudents, { data: assignments }] = await Promise.all([
     loadMock(id, "full"),
     loadMockAttempts(id, hw),
+    visibleStudentIds(auth),
     activeStudentIds(),
     auth.supabase.from("assignments").select("id, title, due_at").eq("mock_id", id).order("created_at"),
   ]);
@@ -66,8 +68,10 @@ async function Stats({ auth, id, hw }: { auth: AdminAuth; id: string; hw: string
   const current = hw ? homeworks.find((a) => a.id === hw) : null;
   if (hw && !current) notFound();
 
-  const first = firstAttempts(rows);
   const studentSet = new Set(students);
+  // Ученики чужих групп в разбор не попадают; прохождения наставников — да
+  const others = new Set(allStudents.filter((sid) => !studentSet.has(sid)));
+  const first = firstAttempts(rows).filter((a) => !others.has(a.user_id));
   const real = first.filter((a) => studentSet.has(a.user_id));
   // Тестовые прохождения наставников не портят статистику; если учеников ещё нет — показываем их, с пометкой
   const counted = real.length ? real : first;

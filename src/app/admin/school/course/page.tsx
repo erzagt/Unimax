@@ -5,6 +5,7 @@ import { Badge, Button, Card, Container } from "@/components/ui";
 import { AdminFrame, type AdminAuth } from "@/components/admin/AdminFrame";
 import { SchoolNav, StudentName } from "@/components/admin/SchoolNav";
 import { activeStudentIds, pendingCounts, profileNames } from "@/lib/cabinet/admin-queries";
+import { visibleStudentIds } from "@/lib/cabinet/groups";
 import { formatDateTime } from "@/lib/cabinet/shared";
 import { COURSES, getStep, type Course } from "@/lib/course";
 import { cn } from "@/lib/utils";
@@ -44,7 +45,8 @@ async function Progress({ auth, courseId }: { auth: AdminAuth; courseId: string 
   }
 
   const ids = course.steps.map((s) => s.id);
-  const [students, progressRes, worksRes, counts] = await Promise.all([
+  const [students, allStudents, progressRes, worksRes, counts] = await Promise.all([
+    visibleStudentIds(auth),
     activeStudentIds(),
     auth.supabase
       .from("course_progress")
@@ -63,8 +65,10 @@ async function Progress({ auth, courseId }: { auth: AdminAuth; courseId: string 
   const works = (worksRes.data ?? []) as Work[];
   // Ученики с оплаченным доступом + все, кто что-то сдал (тестовые сдачи наставников и админа — с пометкой)
   const studentSet = new Set(students);
+  // Ученики чужих групп (RLS их и так не отдаёт) не попадают в «тестовые»
+  const allSet = new Set(allStudents);
   const testers = [...new Set([...works.map((w) => w.user_id), ...rows.map((r) => r.user_id)])].filter(
-    (id) => !studentSet.has(id),
+    (id) => !studentSet.has(id) && !allSet.has(id),
   );
   const names = await profileNames([...students, ...testers]);
   const byUser = new Map<string, Map<string, Row>>();

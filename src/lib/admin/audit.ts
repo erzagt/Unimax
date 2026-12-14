@@ -39,9 +39,12 @@ export const AUDIT_LABELS: Record<string, string> = {
   mock_question_delete: "Удалил вопрос пробника",
   mock_question_import: "Импортировал вопросы в пробник",
   course_work_review: "Дал отклик на задание курса",
+  group_save: "Сохранил группу",
+  group_delete: "Удалил группу",
+  group_members: "Изменил состав группы",
 };
 
-export type AuditTarget = "user" | "lead" | "lesson" | "assignment" | "submission" | "essay" | "mock" | "course_work";
+export type AuditTarget = "user" | "lead" | "lesson" | "assignment" | "submission" | "essay" | "mock" | "course_work" | "group";
 
 /**
  * Запись в журнал действий админов. Пишется через service role;

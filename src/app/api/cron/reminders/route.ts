@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { activeStudentIds } from "@/lib/cabinet/admin-queries";
+import { loadGroups, studentGroups } from "@/lib/cabinet/groups";
 import { dayKey, formatTime, lessonLink, TRACK_LABELS, type Track } from "@/lib/cabinet/shared";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { esc, safeEqual, sendTelegram, telegramConfigured } from "@/lib/telegram";
@@ -10,8 +11,8 @@ import { esc, safeEqual, sendTelegram, telegramConfigured } from "@/lib/telegram
  * — если крон запускается чаще (Vercel Pro или внешний планировщик каждые 15 минут) — ещё и за час до урока.
  * Каждое напоминание сначала «занимается» строкой в telegram_sent, поэтому повторный запуск дублей не шлёт.
  */
-type Lesson = { id: string; title: string; track: Track; starts_at: string; location: string | null };
-type Assignment = { id: string; title: string; due_at: string | null };
+type Lesson = { id: string; title: string; track: Track; starts_at: string; location: string | null; group_id?: string | null };
+type Assignment = { id: string; title: string; due_at: string | null; group_id?: string | null };
 
 const almatyHour = (d: Date) => Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Almaty", hour: "2-digit", hourCycle: "h23" }).format(d));
 
@@ -37,17 +38,21 @@ export async function GET(request: Request) {
   if (chats.length === 0) return NextResponse.json({ ok: true, sent: 0 });
 
   const in48h = new Date(now.getTime() + 48 * 3600_000).toISOString();
+  // Группы: ученику — только уроки и задания его группы (без миграции групп — все)
+  const [groups, memberOf] = await Promise.all([loadGroups(), studentGroups()]);
+  const g = groups ? ", group_id" : "";
   const [{ data: lessonRows }, { data: dueRows }] = await Promise.all([
     db
       .from("lessons")
-      .select("id, title, track, starts_at, location")
+      .select(`id, title, track, starts_at, location${g}`)
       .gte("starts_at", `${today}T00:00:00+05:00`)
       .lte("starts_at", `${today}T23:59:59+05:00`)
       .order("starts_at"),
-    db.from("assignments").select("id, title, due_at").gt("due_at", now.toISOString()).lte("due_at", in48h).order("due_at"),
+    db.from("assignments").select(`id, title, due_at${g}`).gt("due_at", now.toISOString()).lte("due_at", in48h).order("due_at"),
   ]);
-  const lessons = (lessonRows ?? []) as Lesson[];
-  const due = (dueRows ?? []) as Assignment[];
+  const allLessons = (lessonRows ?? []) as unknown as Lesson[];
+  const due = (dueRows ?? []) as unknown as Assignment[];
+  const mine = (userId: string, row: { group_id?: string | null }) => !groups || (row.group_id ?? null) === (memberOf.get(userId) ?? null);
   const { data: subRows } = due.length
     ? await db.from("submissions").select("assignment_id, student_id").in("assignment_id", due.map((a) => a.id))
     : { data: [] };
@@ -65,13 +70,15 @@ export async function GET(request: Request) {
   let sent = 0;
   const blocked: number[] = [];
   const morning = almatyHour(now) >= 7 && almatyHour(now) < 12;
-  const soon = lessons.filter((l) => {
+  const soonAll = allLessons.filter((l) => {
     const t = Date.parse(l.starts_at) - now.getTime();
     return t > 0 && t <= 75 * 60_000;
   });
 
   for (const { user_id, chat_id } of chats) {
-    const myDue = due.filter((a) => !submitted.has(`${user_id}:${a.id}`));
+    const lessons = allLessons.filter((l) => mine(user_id, l));
+    const soon = soonAll.filter((l) => mine(user_id, l));
+    const myDue = due.filter((a) => mine(user_id, a) && !submitted.has(`${user_id}:${a.id}`));
     const messages: { text: string; kind: "digest" | "lesson"; ref: string }[] = [];
 
     if (morning && (lessons.length > 0 || myDue.length > 0) && (await claim(user_id, "digest", today))) {

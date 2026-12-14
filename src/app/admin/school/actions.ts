@@ -8,8 +8,8 @@ import { getAuth } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { publishedMocks } from "@/lib/sat/bank";
 import { bootcampTemplate, BOOTCAMP_DURATION, lessonStart, type TemplateTrack } from "@/lib/cabinet/bootcamp-schedule";
-import { dayKey, TRACK_LABELS } from "@/lib/cabinet/shared";
-import { activeStudentIds } from "@/lib/cabinet/admin-queries";
+import { dayKey, TRACK_LABELS, type Track } from "@/lib/cabinet/shared";
+import { checkGroup, visibleStudentIds } from "@/lib/cabinet/groups";
 import { plural } from "@/lib/utils";
 import {
   attendanceSchema,
@@ -23,6 +23,11 @@ import {
 
 const NO_ACCESS: ActionState = { status: "error", message: "Нет доступа" };
 const FAILED: ActionState = { status: "error", message: "Не удалось сохранить" };
+const NO_GROUP: ActionState = {
+  status: "error",
+  message: "Эта группа вам не назначена",
+  fieldErrors: { group: "Выберите свою группу" },
+};
 const NO_TRACK: ActionState = {
   status: "error",
   message: "Это направление вам не назначено",
@@ -51,10 +56,13 @@ export async function saveLesson(_prev: ActionState, fd: FormData): Promise<Acti
     durationMin: fd.get("durationMin"),
     location: fd.get("location") ?? "",
     materials: fd.get("materials") ?? "",
+    group: fd.get("group") ?? "",
   });
   if (!parsed.success) return { status: "error", message: "Проверьте поля", fieldErrors: fieldErrorsOf(parsed.error.issues) };
   const v = parsed.data;
   if (!auth.tracks.includes(v.track)) return NO_TRACK;
+  const group = await checkGroup(auth, v.group);
+  if (!group.ok) return NO_GROUP;
   const row = {
     title: v.title,
     track: v.track,
@@ -62,6 +70,7 @@ export async function saveLesson(_prev: ActionState, fd: FormData): Promise<Acti
     duration_min: v.durationMin,
     location: v.location,
     materials: v.materials,
+    ...(group.value !== undefined && { group_id: group.value }),
   };
 
   const res = v.id
@@ -101,20 +110,28 @@ export async function createScheduleFromTemplate(_prev: ActionState, fd: FormDat
     linkSat: fd.get("linkSat") ?? "",
     linkEssay: fd.get("linkEssay") ?? "",
     linkEc: fd.get("linkEc") ?? "",
+    group: fd.get("group") ?? "",
   });
   if (!parsed.success) return { status: "error", message: "Проверьте поля", fieldErrors: fieldErrorsOf(parsed.error.issues) };
   const v = parsed.data;
   if (v.tracks.some((t) => !auth.tracks.includes(t))) return NO_TRACK;
+  const group = await checkGroup(auth, v.group);
+  if (!group.ok) return NO_GROUP;
   const links: Record<TemplateTrack, string | null> = { sat: v.linkSat, essay: v.linkEssay, ec: v.linkEc };
 
   const plan = bootcampTemplate().filter((l) => v.tracks.includes(l.track));
   if (plan.length === 0) return { status: "error", message: "В шаблоне нет занятий" };
-  const { data: existing, error: readError } = await auth.supabase
+  // Дубли считаем внутри группы: у разных групп уроки в один день — это нормально
+  let existingQuery = auth.supabase
     .from("lessons")
     .select("starts_at, track")
     .in("track", v.tracks)
     .gte("starts_at", `${plan[0].date}T00:00:00+05:00`)
     .lte("starts_at", `${plan.at(-1)!.date}T23:59:59+05:00`);
+  if (group.value !== undefined) {
+    existingQuery = group.value ? existingQuery.eq("group_id", group.value) : existingQuery.is("group_id", null);
+  }
+  const { data: existing, error: readError } = await existingQuery;
   if (readError) {
     console.error("[school] шаблон, чтение:", readError.message);
     return FAILED;
@@ -129,6 +146,7 @@ export async function createScheduleFromTemplate(_prev: ActionState, fd: FormDat
       duration_min: BOOTCAMP_DURATION,
       location: links[l.track],
       materials: null,
+      ...(group.value !== undefined && { group_id: group.value }),
     }));
   const skipped = plan.length - rows.length;
   if (rows.length === 0) return { status: "ok", message: "Все занятия шаблона уже есть в расписании" };
@@ -153,22 +171,25 @@ export async function createScheduleFromTemplate(_prev: ActionState, fd: FormDat
 export async function setTrackLink(_prev: ActionState, fd: FormData): Promise<ActionState> {
   const auth = await requireAdmin();
   if (!auth) return NO_ACCESS;
-  const parsed = trackLinkSchema.safeParse({ track: fd.get("track"), link: fd.get("link") ?? "" });
+  const parsed = trackLinkSchema.safeParse({ track: fd.get("track"), link: fd.get("link") ?? "", group: fd.get("group") ?? "" });
   if (!parsed.success) return { status: "error", message: "Проверьте поля", fieldErrors: fieldErrorsOf(parsed.error.issues) };
   const v = parsed.data;
   if (!auth.tracks.includes(v.track)) return NO_TRACK;
-  const { data, error } = await auth.supabase
+  const group = await checkGroup(auth, v.group);
+  if (!group.ok) return NO_GROUP;
+  let query = auth.supabase
     .from("lessons")
     .update({ location: v.link })
     .eq("track", v.track)
-    .gt("starts_at", new Date().toISOString())
-    .select("id");
+    .gt("starts_at", new Date().toISOString());
+  if (group.value !== undefined) query = group.value ? query.eq("group_id", group.value) : query.is("group_id", null);
+  const { data, error } = await query.select("id");
   if (error) {
     console.error("[school] ссылка:", error.message);
     return FAILED;
   }
   const n = data?.length ?? 0;
-  if (n === 0) return { status: "error", message: "Впереди нет занятий этого направления" };
+  if (n === 0) return { status: "error", message: "Впереди нет занятий этого направления в этой группе" };
   await audit(auth.user, "lesson_links", { type: "lesson", id: v.track, label: TRACK_LABELS[v.track] }, { updated: n, link: v.link });
   refresh();
   return { status: "ok", message: `Ссылка обновлена в ${n} ${plural(n, ["занятии", "занятиях", "занятиях"])}` };
@@ -189,14 +210,23 @@ export async function saveAttendance(_prev: ActionState, fd: FormData): Promise<
   if (!parsed.success) return FAILED;
   const v = parsed.data;
 
-  const { data: lesson } = await auth.supabase.from("lessons").select("id, title, track, starts_at").eq("id", v.lessonId).maybeSingle();
+  // Урок виден наставнику под RLS только в его направлениях и группах
+  const { data: lesson } = await auth.supabase.from("lessons").select("*").eq("id", v.lessonId).maybeSingle<{
+    id: string;
+    title: string;
+    track: Track;
+    starts_at: string;
+    group_id?: string | null;
+  }>();
   if (!lesson) return { status: "error", message: "Занятие не найдено" };
   if (!auth.tracks.includes(lesson.track)) return NO_TRACK;
+  if (lesson.group_id !== undefined && !(await checkGroup(auth, lesson.group_id ?? null)).ok) return NO_GROUP;
   if (Date.parse(lesson.starts_at) > Date.now() + 60 * 60_000) {
     return { status: "error", message: "Отмечать можно с начала урока" };
   }
 
-  const allowed = new Set(await activeStudentIds());
+  // Отмечаем только учеников группы урока (без миграции групп — всех видимых)
+  const allowed = new Set(await visibleStudentIds(auth, lesson.group_id === undefined ? undefined : lesson.group_id));
   const rows = v.marks.filter((m) => allowed.has(m.studentId));
   const set = rows.filter((m) => m.status !== "");
   const cleared = rows.filter((m) => m.status === "").map((m) => m.studentId);
@@ -242,6 +272,7 @@ export async function saveAssignment(_prev: ActionState, fd: FormData): Promise<
     dueAt: fd.get("dueAt") ?? "",
     mockId: fd.get("mockId") ?? "",
     mockMode: fd.get("mockMode") ?? "",
+    group: fd.get("group") ?? "",
   });
   if (!parsed.success) return { status: "error", message: "Проверьте поля", fieldErrors: fieldErrorsOf(parsed.error.issues) };
   const v = parsed.data;
@@ -254,7 +285,17 @@ export async function saveAssignment(_prev: ActionState, fd: FormData): Promise<
     if (!mock) return { status: "error", message: "Проверьте поля", fieldErrors: { mockId: "Этот тест не опубликован" } };
     mockMode = v.mockMode && mock.modes.includes(v.mockMode) ? v.mockMode : mock.modes[0];
   }
-  const row = { title: v.title, track, body: v.body, due_at: v.dueAt, mock_id: v.mockId, mock_mode: mockMode };
+  const group = await checkGroup(auth, v.group);
+  if (!group.ok) return NO_GROUP;
+  const row = {
+    title: v.title,
+    track,
+    body: v.body,
+    due_at: v.dueAt,
+    mock_id: v.mockId,
+    mock_mode: mockMode,
+    ...(group.value !== undefined && { group_id: group.value }),
+  };
 
   const res = v.id
     ? await auth.supabase.from("assignments").update(row).eq("id", v.id).select("id").single()

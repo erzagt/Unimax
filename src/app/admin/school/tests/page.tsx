@@ -5,6 +5,7 @@ import { Badge, Card, Container } from "@/components/ui";
 import { AdminFrame, type AdminAuth } from "@/components/admin/AdminFrame";
 import { SchoolNav } from "@/components/admin/SchoolNav";
 import { activeStudentIds, pendingCounts } from "@/lib/cabinet/admin-queries";
+import { visibleStudentIds } from "@/lib/cabinet/groups";
 import { formatDateTime } from "@/lib/cabinet/shared";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { plural } from "@/lib/utils";
@@ -35,7 +36,7 @@ async function Tests({ auth }: { auth: AdminAuth }) {
   }
 
   const db = createAdminClient();
-  const [{ data: attempts }, students] = await Promise.all([
+  const [{ data: attempts }, students, allStudents] = await Promise.all([
     db
       .from("sat_attempts")
       .select("mock_id, user_id, created_at")
@@ -43,10 +44,13 @@ async function Tests({ auth }: { auth: AdminAuth }) {
       .not("mock_id", "is", null)
       .order("created_at", { ascending: false })
       .limit(5000),
+    visibleStudentIds(auth),
     activeStudentIds(),
   ]);
-  const rows = (attempts ?? []) as Row[];
   const studentSet = new Set(students);
+  // Ученики чужих групп не показываются; прохождения наставников (не учеников) — да
+  const others = new Set(allStudents.filter((id) => !studentSet.has(id)));
+  const rows = ((attempts ?? []) as Row[]).filter((r) => !others.has(r.user_id));
   const byMock = new Map<string, { users: Set<string>; students: Set<string>; last: string }>();
   for (const r of rows) {
     const m = byMock.get(r.mock_id) ?? { users: new Set<string>(), students: new Set<string>(), last: r.created_at };

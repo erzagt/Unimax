@@ -5,7 +5,8 @@ import { ArrowLeft, Eye } from "lucide-react";
 import { Badge, Card, Container, Heading } from "@/components/ui";
 import { AdminFrame, type AdminAuth } from "@/components/admin/AdminFrame";
 import { CopyReportLink, CreateReportForm, ReportCommentForm, RevokeReportForm } from "@/components/admin/ReportForms";
-import { activeStudentIds, profileNames } from "@/lib/cabinet/admin-queries";
+import { profileNames } from "@/lib/cabinet/admin-queries";
+import { visibleStudentIds } from "@/lib/cabinet/groups";
 import { REPORT_STAGE_LABELS, REPORT_STAGES, type ReportRow } from "@/lib/cabinet/parent-report";
 import { formatDateTime } from "@/lib/cabinet/shared";
 import { plural } from "@/lib/utils";
@@ -28,7 +29,7 @@ export default function StudentReportsPage({ params }: PageProps<"/admin/school/
 
 async function StudentReports({ auth, studentId }: { auth: AdminAuth; studentId: string }) {
   if (!/^[0-9a-f-]{36}$/i.test(studentId)) notFound();
-  if (!(await activeStudentIds()).includes(studentId)) notFound();
+  if (!(await visibleStudentIds(auth)).includes(studentId)) notFound();
   const [names, { data }] = await Promise.all([
     profileNames([studentId]),
     auth.supabase.from("parent_reports").select("*").eq("student_id", studentId).order("created_at", { ascending: false }),

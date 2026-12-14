@@ -38,6 +38,8 @@ const localDateTime = (required: boolean) =>
     });
 
 const trackSchema = z.enum(TRACKS, { error: "Выберите направление" });
+/** Группа: uuid или пусто («Без группы»). */
+const groupField = z.union([z.uuid(), z.literal("")], { error: "Выберите группу" }).transform((v) => v || null);
 
 // ---------------------------------------------------------------------------
 // Админ
@@ -52,6 +54,7 @@ export const lessonSchema = z.object({
   // «meet.google.com/abc» без https:// тоже станет кнопкой
   location: optionalText(500).transform((v) => (v ? (lessonLink(v) ?? v) : v)),
   materials: optionalText(3000),
+  group: groupField,
 });
 
 // Ссылка на урок: «meet.google.com/abc» без https:// тоже подойдёт.
@@ -76,12 +79,14 @@ export const scheduleTemplateSchema = z.object({
   linkSat: meetLink(false),
   linkEssay: meetLink(false),
   linkEc: meetLink(false),
+  group: groupField,
 });
 
 /** Новая ссылка для всех будущих занятий направления. */
 export const trackLinkSchema = z.object({
   track: trackSchema,
   link: meetLink(true),
+  group: groupField,
 });
 
 /** Отметки урока: id ученика → статус; пустой статус — снять отметку. */
@@ -113,6 +118,7 @@ export const assignmentSchema = z.object({
   // Тест из банка вопросов: id пробника и что проходить
   mockId: z.union([z.uuid(), z.literal("")]).transform((v) => v || null),
   mockMode: z.union([z.enum(["full", "rw", "math"]), z.literal("")]).transform((v) => v || null),
+  group: groupField,
 });
 
 export const reviewSchema = z.object({
@@ -121,6 +127,22 @@ export const reviewSchema = z.object({
 });
 
 export const idSchema = z.object({ id: z.uuid() });
+
+// ---------------------------------------------------------------------------
+// Группы (только админ)
+// ---------------------------------------------------------------------------
+
+export const groupSchema = z.object({
+  id: z.union([z.uuid(), z.literal("")]).transform((v) => v || null),
+  name: text(1, 80, "Назовите группу, например «Январь · группа A»"),
+});
+
+/** Состав группы: отмеченные ученики и наставники. */
+export const groupMembersSchema = z.object({
+  id: z.uuid(),
+  students: z.array(z.uuid()).max(300),
+  teachers: z.array(z.uuid()).max(50),
+});
 
 // ---------------------------------------------------------------------------
 // Ученик

@@ -4,7 +4,8 @@ import { Suspense } from "react";
 import { Container } from "@/components/ui";
 import { AttemptResult } from "@/components/sat/AttemptResult";
 import { getAuth } from "@/lib/auth";
-import { profileNames } from "@/lib/cabinet/admin-queries";
+import { activeStudentIds, profileNames } from "@/lib/cabinet/admin-queries";
+import { visibleStudentIds } from "@/lib/cabinet/groups";
 import { loadMock, publicAttemptSections } from "@/lib/sat/bank";
 import { grade } from "@/lib/sat/grade";
 import { gradeAttempt, type MockAttemptRow } from "@/lib/sat/mock-stats";
@@ -44,6 +45,9 @@ async function Report({
     .eq("id", id)
     .maybeSingle<MockAttemptRow & { test_id: string; mock_id: string | null }>();
   if (!data) notFound();
+  // Ученик чужой группы — не показываем (прохождения наставников открыты)
+  const [visible, allStudents] = await Promise.all([visibleStudentIds(auth), activeStudentIds()]);
+  if (allStudents.includes(data.user_id) && !visible.includes(data.user_id)) notFound();
   const names = await profileNames([data.user_id]);
   const who = names.get(data.user_id) ?? "Ученик";
   // Назад — туда, откуда пришли (сводка пробника или задание)

@@ -1,10 +1,11 @@
 "use server";
 
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { refresh } from "next/cache";
 import { fieldErrorsOf, type ActionState } from "@/lib/action-state";
 import { audit } from "@/lib/admin/audit";
 import { getAuth } from "@/lib/auth";
-import { activeStudentIds } from "@/lib/cabinet/admin-queries";
+import { visibleStudentIds } from "@/lib/cabinet/groups";
 import { newReportToken, REPORT_STAGE_LABELS } from "@/lib/cabinet/parent-report";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { idSchema, reportCommentSchema, reportCreateSchema } from "@/lib/validation/cabinet";
@@ -28,7 +29,9 @@ export async function createReport(_prev: ActionState, fd: FormData): Promise<Ac
   });
   if (!parsed.success) return { status: "error", message: "Проверьте поля", fieldErrors: fieldErrorsOf(parsed.error.issues) };
   const v = parsed.data;
-  if (!(await activeStudentIds()).includes(v.studentId)) return { status: "error", message: "Ученик без оплаченного доступа" };
+  if (!(await visibleStudentIds(auth)).includes(v.studentId)) {
+    return { status: "error", message: "Ученик не из ваших групп или без оплаченного доступа" };
+  }
 
   const { data, error } = await createAdminClient()
     .from("parent_reports")
@@ -44,11 +47,18 @@ export async function createReport(_prev: ActionState, fd: FormData): Promise<Ac
   return { status: "ok", message: "Отчёт создан — скопируйте ссылку ниже и отправьте родителю" };
 }
 
+/** Отчёт виден наставнику под RLS только по ученикам его групп. */
+async function canSee(auth: { supabase: SupabaseClient }, id: string) {
+  const { data } = await auth.supabase.from("parent_reports").select("id").eq("id", id).maybeSingle();
+  return Boolean(data);
+}
+
 export async function saveReportComment(_prev: ActionState, fd: FormData): Promise<ActionState> {
   const auth = await requireStaff();
   if (!auth) return NO_ACCESS;
   const parsed = reportCommentSchema.safeParse({ id: fd.get("id"), comment: fd.get("comment") ?? "" });
   if (!parsed.success) return { status: "error", message: "Проверьте поля", fieldErrors: fieldErrorsOf(parsed.error.issues) };
+  if (!(await canSee(auth, parsed.data.id))) return NO_ACCESS;
   const { data, error } = await createAdminClient()
     .from("parent_reports")
     .update({ comment: parsed.data.comment })
@@ -67,6 +77,7 @@ export async function revokeReport(_prev: ActionState, fd: FormData): Promise<Ac
   if (!auth) return NO_ACCESS;
   const parsed = idSchema.safeParse({ id: fd.get("id") });
   if (!parsed.success) return FAILED;
+  if (!(await canSee(auth, parsed.data.id))) return NO_ACCESS;
   const { data, error } = await createAdminClient()
     .from("parent_reports")
     .update({ revoked_at: new Date().toISOString() })

@@ -4,12 +4,15 @@ import { ChevronRight } from "lucide-react";
 import { Badge, Card, Container } from "@/components/ui";
 import { AdminFrame, type AdminAuth } from "@/components/admin/AdminFrame";
 import { SchoolNav, StudentName } from "@/components/admin/SchoolNav";
-import { activeStudentIds, pendingCounts, profileNames } from "@/lib/cabinet/admin-queries";
+import { pendingCounts, profileNames } from "@/lib/cabinet/admin-queries";
+import { groupContext, groupLabel, scopeHas, studentGroups, visibleStudentIds } from "@/lib/cabinet/groups";
+import { GroupFilter, groupFilterOf } from "@/components/admin/GroupFilter";
 import {
   ABSENCE_LIMIT,
   formatDay,
   formatTime,
   LESSON_COLUMNS,
+  LESSON_GROUP_COLUMNS,
   nowMs,
   TRACK_LABELS,
   TRACK_TONES,
@@ -23,27 +26,47 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function AttendancePage() {
-  return <AdminFrame allowTeacher active="school" next="/admin/school/attendance" render={(auth) => <Attendance auth={auth} />} />;
+export default function AttendancePage({ searchParams }: PageProps<"/admin/school/attendance">) {
+  return (
+    <AdminFrame
+      allowTeacher
+      active="school"
+      next="/admin/school/attendance"
+      render={async (auth) => <Attendance auth={auth} group={(await searchParams).group} />}
+    />
+  );
 }
 
 type Mark = { lesson_id: string; student_id: string; status: AttendanceStatus };
 
-async function Attendance({ auth }: { auth: AdminAuth }) {
+async function Attendance({ auth, group }: { auth: AdminAuth; group: string | string[] | undefined }) {
   const admin = auth.role === "admin";
   const now = nowMs();
-  const [{ data: lessonRows }, { data: markRows }, counts, studentIds] = await Promise.all([
+  const ctx = await groupContext(auth);
+  const filter = groupFilterOf(group, ctx.options);
+  const showGroups = ctx.options.length > 1;
+  const [{ data: lessonRows }, { data: markRows }, counts, visible, memberOf] = await Promise.all([
     auth.supabase
       .from("lessons")
-      .select(LESSON_COLUMNS)
+      .select(ctx.groups ? LESSON_GROUP_COLUMNS : LESSON_COLUMNS)
       .lte("starts_at", new Date(now + 60 * 60_000).toISOString())
       .order("starts_at", { ascending: false })
       .limit(200),
     auth.supabase.from("attendance").select("lesson_id, student_id, status").limit(10000),
     pendingCounts(auth.supabase),
-    activeStudentIds(),
+    visibleStudentIds(auth),
+    studentGroups(),
   ]);
-  const lessons = ((lessonRows ?? []) as Lesson[]).filter((l) => auth.tracks.includes(l.track));
+  const groupOf = (id: string) => memberOf.get(id) ?? null;
+  const studentIds = filter === undefined ? visible : visible.filter((id) => groupOf(id) === filter);
+  const lessons = ((lessonRows ?? []) as unknown as Lesson[]).filter(
+    (l) =>
+      auth.tracks.includes(l.track) &&
+      (!ctx.groups || scopeHas(ctx.scope, l.group_id ?? null)) &&
+      (filter === undefined || (l.group_id ?? null) === filter),
+  );
+  /** Ученики урока: его группы (без миграции групп — все). */
+  const studentsOf = (l: Lesson) => (ctx.groups ? visible.filter((id) => groupOf(id) === (l.group_id ?? null)) : visible);
   const marks = (markRows ?? []) as Mark[];
   const names = await profileNames(studentIds);
 
@@ -64,6 +87,7 @@ async function Attendance({ auth }: { auth: AdminAuth }) {
         Отмечайте учеников на каждом уроке. Правило буткэмпа: {ABSENCE_LIMIT} пропуска без уважительной причины — исключение.
         Ученик видит свои отметки в расписании.
       </p>
+      {showGroups && <GroupFilter options={ctx.options} active={filter} basePath="/admin/school/attendance" />}
 
       {atRisk.length > 0 && (
         <Card padding="md" className="mt-6 border-danger/40">
@@ -118,9 +142,10 @@ async function Attendance({ auth }: { auth: AdminAuth }) {
       ) : (
         <ul className="grid gap-2">
           {lessons.map((l) => {
-            const lm = marks.filter((m) => m.lesson_id === l.id && studentIds.includes(m.student_id));
+            const own = studentsOf(l);
+            const lm = marks.filter((m) => m.lesson_id === l.id && own.includes(m.student_id));
             const absent = lm.filter((m) => m.status === "absent").length;
-            const done = lm.length >= studentIds.length && studentIds.length > 0;
+            const done = lm.length >= own.length && own.length > 0;
             return (
               <li key={l.id}>
                 <Link
@@ -133,6 +158,7 @@ async function Attendance({ auth }: { auth: AdminAuth }) {
                         {formatDay(l.starts_at)}, {formatTime(l.starts_at)}
                       </span>
                       <Badge tone={TRACK_TONES[l.track]}>{TRACK_LABELS[l.track]}</Badge>
+                      {showGroups && <Badge>{groupLabel(ctx.groups, l.group_id)}</Badge>}
                     </span>
                     <span className="min-w-0 font-medium break-words text-ink sm:flex-1">{l.title}</span>
                   </span>
@@ -141,7 +167,7 @@ async function Attendance({ auth }: { auth: AdminAuth }) {
                       <Badge tone="outline">Не отмечен</Badge>
                     ) : (
                       <>
-                        {done ? "Отмечены все" : `${lm.length} из ${studentIds.length}`}
+                        {done ? "Отмечены все" : `${lm.length} из ${own.length}`}
                         {absent > 0 && <span className="block text-danger">{absent} {plural(absent, ["пропуск", "пропуска", "пропусков"])}</span>}
                       </>
                     )}

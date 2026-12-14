@@ -100,8 +100,12 @@ export type Lesson = {
   title: string;
   location: string | null;
   materials: string | null;
+  /** Группа (null — «Без группы»). Есть, если выбрано с LESSON_GROUP_COLUMNS. */
+  group_id?: string | null;
 };
 export const LESSON_COLUMNS = "id, starts_at, duration_min, track, title, location, materials";
+/** С группой — только когда миграция групп применена (loadGroups() не null). */
+export const LESSON_GROUP_COLUMNS = `${LESSON_COLUMNS}, group_id`;
 
 export type Assignment = {
   id: string;
@@ -113,8 +117,13 @@ export type Assignment = {
   /** Тест из банка вопросов (вместо текстового ответа). */
   mock_id: string | null;
   mock_mode: "full" | "rw" | "math" | null;
+  group_id?: string | null;
 };
 export const ASSIGNMENT_COLUMNS = "id, track, title, body, due_at, created_at, mock_id, mock_mode";
+/** Группа в формах «Обучения»: id (null — «Без группы») и название. */
+export type GroupOption = { id: string | null; name: string };
+
+export const ASSIGNMENT_GROUP_COLUMNS = `${ASSIGNMENT_COLUMNS}, group_id`;
 
 export type Submission = {
   id: string;

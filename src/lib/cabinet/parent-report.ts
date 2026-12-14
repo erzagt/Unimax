@@ -1,6 +1,7 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { loadGroups, studentGroups } from "@/lib/cabinet/groups";
 import { COURSES, isStepDone } from "@/lib/course";
 import { PROGRESS_COLUMNS, type StepProgress } from "@/lib/course/types";
 import { modeOfTestId } from "@/lib/sat/tests";
@@ -52,12 +53,21 @@ const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 100) : null)
 
 export async function loadReportData(studentId: string, asOf: string): Promise<ReportData> {
   const db = createAdminClient();
+  // Уроки и задания считаем по группе ученика (без миграции групп — все)
+  const groups = await loadGroups();
+  const groupId = groups ? ((await studentGroups()).get(studentId) ?? null) : undefined;
+  let lessonsQuery = db.from("lessons").select("id", { count: "exact", head: true }).lte("starts_at", asOf);
+  let assignmentsQuery = db.from("assignments").select("id", { count: "exact", head: true }).lte("created_at", asOf);
+  if (groupId !== undefined) {
+    lessonsQuery = groupId ? lessonsQuery.eq("group_id", groupId) : lessonsQuery.is("group_id", null);
+    assignmentsQuery = groupId ? assignmentsQuery.eq("group_id", groupId) : assignmentsQuery.is("group_id", null);
+  }
   const asOfMs = Date.parse(asOf);
   const monthAgo = new Date(asOfMs - 30 * 864e5).toISOString().slice(0, 10);
 
   const [profile, lessons, marks, attempts, progress, works, assignments, subs, essays, practice, activity] = await Promise.all([
     db.from("profiles").select("full_name").eq("id", studentId).maybeSingle(),
-    db.from("lessons").select("id", { count: "exact", head: true }).lte("starts_at", asOf),
+    lessonsQuery,
     db.from("attendance").select("status, lesson_id").eq("student_id", studentId),
     db
       .from("sat_attempts")
@@ -68,7 +78,7 @@ export async function loadReportData(studentId: string, asOf: string): Promise<R
       .limit(10),
     db.from("course_progress").select(PROGRESS_COLUMNS).eq("user_id", studentId).lte("completed_at", asOf),
     db.from("course_work").select("step_id, submitted_at").eq("user_id", studentId).lte("submitted_at", asOf),
-    db.from("assignments").select("id", { count: "exact", head: true }).lte("created_at", asOf),
+    assignmentsQuery,
     db.from("submissions").select("status, submitted_at").eq("student_id", studentId).lte("submitted_at", asOf),
     db.from("essays").select("status, submitted_at").eq("student_id", studentId).not("submitted_at", "is", null).lte("submitted_at", asOf),
     db.from("practice_answers").select("correct, day").eq("user_id", studentId).lte("day", asOf.slice(0, 10)),

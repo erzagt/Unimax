@@ -4,7 +4,8 @@ import { ChevronRight } from "lucide-react";
 import { Badge, Card, Container } from "@/components/ui";
 import { AdminFrame, type AdminAuth } from "@/components/admin/AdminFrame";
 import { SchoolNav } from "@/components/admin/SchoolNav";
-import { activeStudentIds, pendingCounts, profileNames } from "@/lib/cabinet/admin-queries";
+import { pendingCounts, profileNames } from "@/lib/cabinet/admin-queries";
+import { visibleStudentIds } from "@/lib/cabinet/groups";
 import { REPORT_STAGE_LABELS, type ReportRow } from "@/lib/cabinet/parent-report";
 import { formatDateTime } from "@/lib/cabinet/shared";
 
@@ -18,7 +19,7 @@ export default function ReportsPage() {
 }
 
 async function Reports({ auth }: { auth: AdminAuth }) {
-  const studentIds = await activeStudentIds();
+  const studentIds = await visibleStudentIds(auth);
   const [names, counts, { data }] = await Promise.all([
     profileNames(studentIds),
     pendingCounts(auth.supabase),

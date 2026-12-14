@@ -5,8 +5,9 @@ import { ArrowLeft } from "lucide-react";
 import { Badge, Card, Container, Heading } from "@/components/ui";
 import { AdminFrame, type AdminAuth } from "@/components/admin/AdminFrame";
 import { AttendanceForm, type AttendanceRow } from "@/components/admin/AttendanceForm";
-import { activeStudentIds, profileNames } from "@/lib/cabinet/admin-queries";
-import { formatDay, formatTime, LESSON_COLUMNS, nowMs, TRACK_LABELS, TRACK_TONES, type AttendanceStatus, type Lesson } from "@/lib/cabinet/shared";
+import { profileNames } from "@/lib/cabinet/admin-queries";
+import { groupLabel, groupScope, loadGroups, scopeHas, visibleStudentIds } from "@/lib/cabinet/groups";
+import { formatDay, formatTime, LESSON_COLUMNS, LESSON_GROUP_COLUMNS, nowMs, TRACK_LABELS, TRACK_TONES, type AttendanceStatus, type Lesson } from "@/lib/cabinet/shared";
 
 export const metadata: Metadata = {
   title: "Отметка урока — админка UniMax",
@@ -26,11 +27,19 @@ export default function LessonAttendancePage({ params }: PageProps<"/admin/schoo
 
 async function LessonAttendance({ auth, lessonId }: { auth: AdminAuth; lessonId: string }) {
   if (!/^[0-9a-f-]{36}$/i.test(lessonId)) notFound();
-  const { data } = await auth.supabase.from("lessons").select(LESSON_COLUMNS).eq("id", lessonId).maybeSingle();
-  const lesson = data as Lesson | null;
+  const [groups, scope] = await Promise.all([loadGroups(), groupScope(auth)]);
+  // Урок виден наставнику под RLS только в его направлениях и группах
+  const { data } = await auth.supabase
+    .from("lessons")
+    .select(groups ? LESSON_GROUP_COLUMNS : LESSON_COLUMNS)
+    .eq("id", lessonId)
+    .maybeSingle();
+  const lesson = data as unknown as Lesson | null;
   if (!lesson || !auth.tracks.includes(lesson.track)) notFound();
+  if (groups && !scopeHas(scope, lesson.group_id ?? null)) notFound();
 
-  const studentIds = await activeStudentIds();
+  // Отмечаем учеников группы урока
+  const studentIds = await visibleStudentIds(auth, groups ? (lesson.group_id ?? null) : undefined);
   const [names, { data: marks }] = await Promise.all([
     profileNames(studentIds),
     auth.supabase.from("attendance").select("lesson_id, student_id, status").in("student_id", studentIds.length ? studentIds : ["00000000-0000-0000-0000-000000000000"]),
@@ -56,6 +65,7 @@ async function LessonAttendance({ auth, lessonId }: { auth: AdminAuth; lessonId:
         <span className="text-sm text-muted first-letter:uppercase">
           {formatDay(lesson.starts_at)}, {formatTime(lesson.starts_at)}
         </span>
+        {groups && groups.length > 0 && <Badge>{groupLabel(groups, lesson.group_id)}</Badge>}
       </div>
       <Heading as="h1" title={lesson.title} className="mt-3 text-3xl sm:text-4xl" />
 
@@ -63,7 +73,7 @@ async function LessonAttendance({ auth, lessonId }: { auth: AdminAuth; lessonId:
         {!started ? (
           <p className="text-sm text-muted">Отметка откроется с начала урока.</p>
         ) : students.length === 0 ? (
-          <p className="text-sm text-muted">Учеников с оплаченным доступом пока нет.</p>
+          <p className="text-sm text-muted">В группе урока пока нет учеников с оплаченным доступом.</p>
         ) : (
           <AttendanceForm lessonId={lesson.id} students={students} />
         )}

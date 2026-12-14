@@ -14,12 +14,47 @@ import {
   saveLesson,
   setTrackLink,
 } from "@/app/admin/school/actions";
-import { toLocalInput, TRACK_LABELS, TRACKS, type Assignment, type Lesson, type Track } from "@/lib/cabinet/shared";
+import { toLocalInput, TRACK_LABELS, TRACKS, type Assignment, type GroupOption, type Lesson, type Track } from "@/lib/cabinet/shared";
 import { MOCK_MODE_LABELS, type MockOption } from "@/lib/sat/bank-shared";
 
 const trackOptions = (tracks: readonly Track[]) =>
   TRACKS.filter((t) => tracks.includes(t)).map((t) => ({ value: t, label: TRACK_LABELS[t] }));
 const spinner = <Loader2 className="size-4 animate-spin" aria-hidden="true" />;
+
+/**
+ * Группа занятия / задания. Выбор показываем, только когда вариантов больше одного;
+ * один вариант (наставник одной группы) или ни одного (группы ещё не включены) — скрытое поле.
+ */
+function GroupSelect({
+  id,
+  groups = [],
+  value,
+  error,
+  hint,
+  className,
+}: {
+  id: string;
+  groups?: GroupOption[];
+  value?: string | null;
+  error?: string;
+  hint?: string;
+  className?: string;
+}) {
+  if (groups.length <= 1) return <input type="hidden" name="group" value={groups[0]?.id ?? ""} />;
+  const known = groups.some((g) => g.id === (value ?? null));
+  return (
+    <Select
+      name="group"
+      id={id}
+      label="Группа"
+      options={groups.map((g) => ({ value: g.id ?? "", label: g.name }))}
+      defaultValue={known ? (value ?? "") : (groups[0].id ?? "")}
+      error={error}
+      hint={hint}
+      wrapperClassName={className}
+    />
+  );
+}
 
 function Submit({ pending, label }: { pending: boolean; label: string }) {
   return (
@@ -29,7 +64,7 @@ function Submit({ pending, label }: { pending: boolean; label: string }) {
   );
 }
 
-export function LessonForm({ lesson, tracks }: { lesson?: Lesson; tracks: readonly Track[] }) {
+export function LessonForm({ lesson, tracks, groups }: { lesson?: Lesson; tracks: readonly Track[]; groups?: GroupOption[] }) {
   const { state, pending, errors, form } = useFormAction(saveLesson);
   const p = lesson ? `lesson-${lesson.id}` : "lesson-new";
   return (
@@ -46,6 +81,7 @@ export function LessonForm({ lesson, tracks }: { lesson?: Lesson; tracks: readon
         wrapperClassName="sm:col-span-2"
       />
       <Select name="track" id={`${p}-track`} label="Направление" options={trackOptions(tracks)} defaultValue={lesson?.track ?? tracks[0]} error={errors.track} />
+      <GroupSelect id={`${p}-group`} groups={groups} value={lesson?.group_id} error={errors.group} hint="Занятие увидят только ученики этой группы" />
       <Input
         name="startsAt"
         id={`${p}-starts`}
@@ -100,7 +136,7 @@ export type TemplateMonth = { track: "sat" | "essay" | "ec"; month: string; coun
 
 const LINK_FIELDS = { sat: "linkSat", essay: "linkEssay", ec: "linkEc" } as const;
 
-export function ScheduleTemplateForm({ months, hours }: { months: TemplateMonth[]; hours: string }) {
+export function ScheduleTemplateForm({ months, hours, groups }: { months: TemplateMonth[]; hours: string; groups?: GroupOption[] }) {
   const { state, pending, errors, form } = useFormAction(createScheduleFromTemplate);
   return (
     <form {...form} className="grid gap-5">
@@ -109,6 +145,13 @@ export function ScheduleTemplateForm({ months, hours }: { months: TemplateMonth[
         уже есть занятие, пропускаются, поэтому повторное нажатие не создаёт дублей. Потом любое занятие можно
         поправить или удалить.
       </p>
+      <GroupSelect
+        id="tpl-group"
+        groups={groups}
+        error={errors.group}
+        hint="Расписание создаётся для одной группы; для второй группы — нажмите ещё раз со своими ссылками"
+        className="max-w-sm"
+      />
       <ul className="grid gap-3">
         {months.map((m) => (
           <li key={m.track} className="grid gap-3 rounded-tile border border-line p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] sm:items-start">
@@ -156,11 +199,12 @@ export function ScheduleTemplateForm({ months, hours }: { months: TemplateMonth[
   );
 }
 
-export function TrackLinkForm({ tracks }: { tracks: readonly Track[] }) {
+export function TrackLinkForm({ tracks, groups }: { tracks: readonly Track[]; groups?: GroupOption[] }) {
   const { state, pending, errors, form } = useFormAction(setTrackLink, { resetOnOk: true });
   return (
     <form {...form} className="grid gap-4 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.4fr)] sm:items-start">
       <Select name="track" id="link-track" label="Направление" options={trackOptions(tracks)} defaultValue={tracks[0]} error={errors.track} />
+      <GroupSelect id="link-group" groups={groups} error={errors.group} />
       <Input
         name="link"
         id="link-url"
@@ -168,7 +212,8 @@ export function TrackLinkForm({ tracks }: { tracks: readonly Track[] }) {
         placeholder="meet.google.com/abc-defg-hij"
         maxLength={500}
         error={errors.link}
-        hint="Заменит ссылку во всех занятиях направления, которые ещё не начались"
+        hint="Заменит ссылку во всех занятиях направления (и группы), которые ещё не начались"
+        wrapperClassName={groups && groups.length > 1 ? "sm:col-span-2" : undefined}
       />
       <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
         <Submit pending={pending} label="Обновить ссылку" />
@@ -182,9 +227,11 @@ export function AssignmentForm({
   assignment,
   tracks,
   mocks = [],
+  groups,
 }: {
   assignment?: Assignment;
   tracks: readonly Track[];
+  groups?: GroupOption[];
   /** Опубликованные пробники из банка — можно задать тестом (только SAT). */
   mocks?: MockOption[];
 }) {
@@ -238,6 +285,7 @@ export function AssignmentForm({
       ) : (
         <Select name="track" id={`${p}-track`} label="Направление" options={trackOptions(tracks)} defaultValue={assignment?.track ?? tracks[0]} error={errors.track} />
       )}
+      <GroupSelect id={`${p}-group`} groups={groups} value={assignment?.group_id} error={errors.group} hint="Задание увидят только ученики этой группы" />
       <Input
         name="dueAt"
         id={`${p}-due`}

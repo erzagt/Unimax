@@ -7,10 +7,12 @@ import { ActionForm } from "@/components/admin/ActionForm";
 import { AdminFrame, type AdminAuth } from "@/components/admin/AdminFrame";
 import { AssignmentForm, ReviewForm } from "@/components/admin/SchoolForms";
 import { Linkify } from "@/components/cabinet/Linkify";
-import { activeStudentIds, profileNames } from "@/lib/cabinet/admin-queries";
+import { profileNames } from "@/lib/cabinet/admin-queries";
+import { groupContext, groupLabel, scopeHas, visibleStudentIds } from "@/lib/cabinet/groups";
 import { StudentName } from "@/components/admin/SchoolNav";
 import {
   ASSIGNMENT_COLUMNS,
+  ASSIGNMENT_GROUP_COLUMNS,
   formatDateTime,
   SUBMISSION_COLUMNS,
   SUBMISSION_STATUS_LABELS,
@@ -63,12 +65,19 @@ export default function SchoolAssignmentPage({ params }: PageProps<"/admin/schoo
 
 async function AssignmentView({ auth, id }: { auth: AdminAuth; id: string }) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const [{ data: a }, { data: subs }, studentIds] = await Promise.all([
-    auth.supabase.from("assignments").select(ASSIGNMENT_COLUMNS).eq("id", id).maybeSingle<Assignment>(),
+  const ctx = await groupContext(auth);
+  const [{ data: a }, { data: subs }] = await Promise.all([
+    auth.supabase
+      .from("assignments")
+      .select(ctx.groups ? ASSIGNMENT_GROUP_COLUMNS : ASSIGNMENT_COLUMNS)
+      .eq("id", id)
+      .maybeSingle<Assignment>(),
     auth.supabase.from("submissions").select(SUBMISSION_COLUMNS).eq("assignment_id", id).order("submitted_at"),
-    activeStudentIds(),
   ]);
   if (!a || !auth.tracks.includes(a.track)) notFound();
+  if (ctx.groups && !scopeHas(ctx.scope, a.group_id ?? null)) notFound();
+  // Должны сдать — ученики группы задания (без миграции групп — все видимые)
+  const studentIds = await visibleStudentIds(auth, ctx.groups ? (a.group_id ?? null) : undefined);
   const submissions = ((subs ?? []) as Submission[]).sort((x, y) => (x.status === y.status ? 0 : x.status === "submitted" ? -1 : 1));
   const names = await profileNames( [
     ...submissions.map((s) => s.student_id),
@@ -103,6 +112,11 @@ async function AssignmentView({ auth, id }: { auth: AdminAuth; id: string }) {
         <ArrowLeft aria-hidden="true" className="size-4" /> Все задания
       </Link>
       <Heading as="h1" title={a.title} className="mt-4 text-4xl sm:text-5xl" />
+      {ctx.groups && ctx.groups.length > 0 && (
+        <p className="mt-2 text-sm text-muted">
+          Группа: {groupLabel(ctx.groups, a.group_id)} · учеников {studentIds.length}
+        </p>
+      )}
       {a.mock_id && (
         <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted">
           <Badge tone="sat">Тест</Badge>
@@ -223,7 +237,7 @@ async function AssignmentView({ auth, id }: { auth: AdminAuth; id: string }) {
           Изменить задание
         </summary>
         <div className="space-y-5 border-t border-line p-5">
-          <AssignmentForm assignment={a} tracks={auth.tracks} mocks={mocks} />
+          <AssignmentForm assignment={a} tracks={auth.tracks} mocks={mocks} groups={ctx.options} />
           <ActionForm
             action={deleteAssignment}
             fields={{ id: a.id }}
