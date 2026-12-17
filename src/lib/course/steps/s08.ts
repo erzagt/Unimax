@@ -28,6 +28,8 @@ export const step08: CourseStep = {
         "f(x) — правило: подставляешь x, получаешь значение. f(a) = b значит, что точка (a, b) лежит на графике.",
         "f(0) — пересечение с осью y. Корни f(x) = 0 — пересечения с осью x.",
         "В Desmos: введи f(x) = …, потом f(4) — значение появится справа.",
+        "<b>По таблице:</b> f(3) — найди в строке x число 3 и возьми значение под ним. <b>По графику:</b> f(3) — высота точки графика при x = 3.",
+        "<b>Композиция</b> f(g(x)): сначала считай внутреннюю функцию g, результат подставь в f. f(g(2)): g(2) = 5 → f(5). В Desmos введи обе функции и f(g(2)).",
       ],
     },
     {
@@ -43,6 +45,18 @@ export const step08: CourseStep = {
       ],
     },
     { kind: "heading", text: "Экспонента" },
+    {
+      kind: "table",
+      title: "Правила степеней",
+      headers: ["Правило", "Пример"],
+      rows: [
+        ["a<sup>m</sup> · a<sup>n</sup> = a<sup>m+n</sup>", "x<sup>3</sup> · x<sup>4</sup> = x<sup>7</sup>"],
+        ["a<sup>m</sup> / a<sup>n</sup> = a<sup>m−n</sup>", "x<sup>7</sup> / x<sup>2</sup> = x<sup>5</sup>"],
+        ["(a<sup>m</sup>)<sup>n</sup> = a<sup>mn</sup>", "(x<sup>2</sup>)<sup>3</sup> = x<sup>6</sup>"],
+        ["a<sup>−n</sup> = 1 / a<sup>n</sup>; a<sup>0</sup> = 1", "2<sup>−3</sup> = 1/8"],
+        ["a<sup>1/n</sup> = ⁿ√a; a<sup>m/n</sup> = ⁿ√(a<sup>m</sup>)", "8<sup>2/3</sup> = (∛8)<sup>2</sup> = 4"],
+      ],
+    },
     {
       kind: "list",
       items: [
@@ -63,6 +77,24 @@ export const step08: CourseStep = {
       ],
     },
     { kind: "heading", text: "Разберём на примерах" },
+    example(
+      spr({
+        id: "c08-e3",
+        skill: F,
+        difficulty: "medium",
+        passage: "f(x) = 2x − 3,  g(x) = x<sup>2</sup> + 1",
+        prompt: "The functions f and g are defined as shown. What is the value of f(g(3))?",
+        answer: "17",
+        value: 17,
+        explanation: "",
+      }),
+      [
+        "Сначала внутренняя функция: g(3) = 3<sup>2</sup> + 1 = 10.",
+        "Результат подставляем в f: f(10) = 2 · 10 − 3 = 17.",
+        "Ловушка: g(f(3)) — другой порядок. f(3) = 3, g(3) = 10 — получилось бы 10.",
+      ],
+      "Пример · композиция функций",
+    ),
     example(
       mcq({
         id: "c08-e1",
