@@ -10,6 +10,7 @@ const items = [
   { id: "essays", label: "Эссе", href: "/admin/school/essays" },
   { id: "course", label: "Курсы", href: "/admin/school/course" },
   { id: "tests", label: "Пробники", href: "/admin/school/tests" },
+  { id: "errors", label: "Журнал ошибок", href: "/admin/school/errors" },
   { id: "reports", label: "Отчёты родителям", href: "/admin/school/reports" },
 ] as const;
 
@@ -28,7 +29,8 @@ export function SchoolNav({
   const own = tracks.filter((t) => t !== "other");
   const visible = items.filter(
     (i) => (i.id !== "essays" || tracks.includes("essay")) && (i.id !== "course" || tracks.includes("sat") || tracks.includes("essay") || tracks.includes("ec")) &&
-      (i.id !== "tests" || tracks.includes("sat")),
+      (i.id !== "tests" || tracks.includes("sat")) &&
+      (i.id !== "errors" || tracks.includes("sat")),
   );
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">

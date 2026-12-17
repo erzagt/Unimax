@@ -26,6 +26,7 @@ import {
   ScrollText,
   ShieldCheck,
   Timer,
+  NotebookPen,
   Users,
   Boxes,
   Wallet,
@@ -59,6 +60,7 @@ const ICONS: Record<string, LucideIcon> = {
   schedule: CalendarDays,
   homework: ClipboardList,
   tests: Timer,
+  errors: NotebookPen,
   essays: PenLine,
   deadlines: Flag,
   // переходы между кабинетом и админкой
